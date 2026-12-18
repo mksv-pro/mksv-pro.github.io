@@ -81,13 +81,6 @@ knows_about = ["Computational physics", "Nuclear reactions", "Reduced-order mode
 # research interests, in order: the CV's line and the plain page's list
 drawn_to = ["Computational nuclear physics", "Quantum many-body dynamics", "Machine learning for physics",
   "Statistical physics", "Mean-field games &amp; agent-based models", "Macroeconomics", "Algorithm–hardware co-design"]
-# the front page's Research: the objects studied, each with its topics; then the methods that cross them
-research = [
-  ["Nuclear physics", "computational nuclear physics, scattering theory, reduced-order modelling, uncertainty quantification"],
-  ["Quantum computation", "quantum algorithms, many-body dynamics, hybrid classical-quantum methods, algorithm&ndash;hardware co-design"],
-  ["Quantitative economics", "stochastic control, mean-field games, agent-based models, macro-finance"],
-]
-methods = ["statistical physics", "machine learning", "stochastic processes", "numerical analysis and scientific computing"]
 alumni_of = ["Université Paris Cité", "Sorbonne Université", "Université Paris 1 Panthéon-Sorbonne"]
 languages = [["French", "native"], ["English", "fluent"], ["Portuguese", "basic"], ["German", "basic"]]
 

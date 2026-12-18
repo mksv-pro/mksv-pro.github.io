@@ -144,10 +144,10 @@ void main() {
     const SH = 160; let SW = 284; const dyes = [0, 1].map(() => ({ x: tex(3, gl.LINEAR, gl.CLAMP_TO_EDGE), f: gl.createFramebuffer() })); let k = 0;
     const S = { burn: 1, t: 40 + Math.random() * 200, scale: 1, box: [0, 0, 1, 0], hand: [0, 0, 0, 0], last: 0, sy: 0, ready: false, live: 0, cam: [0, 0], lean: [0, 0], shot: null, zoom: 1, ms: [] };
     const size = () => {
-      const w = innerWidth; const h = cv.clientHeight || innerHeight; const d = Math.min(1.25, devicePixelRatio || 1, Math.sqrt(1.3e6 / (w * h))) * S.scale; // (a budget of pixels)
+      const w = innerWidth; const h = cv.clientHeight || innerHeight; const d = Math.min(1, devicePixelRatio || 1, Math.sqrt(0.8e6 / (w * h))) * S.scale; // (a budget of pixels)
       cv.width = Math.round(w * d); cv.height = Math.round(h * d);
       const phone = w < 768; const s = phone ? 1.28 * w : Math.max(0.6 * w, 1.04 * h); S.base = [(w * (phone ? 1.16 : 1.03) - s) / h, (phone ? 0 : -0.05 * s) / h, s / h, phone ? -0.34 : -0.2]; S.box = S.base.slice();
-      const n = Math.max(80, Math.min(420, Math.round((SH * w) / h))); if (n !== SW || !S.sized) { SW = n; S.sized = true; dyes.forEach((q) => { gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, q.x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, SW, SH, 0, gl.RGBA, gl.HALF_FLOAT, null); gl.bindFramebuffer(gl.FRAMEBUFFER, q.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, q.x, 0); }); if (S.ready) warm(); }
+      const n = Math.max(80, Math.min(300, Math.round((SH * w) / h))); if (n !== SW || !S.sized) { SW = n; S.sized = true; dyes.forEach((q) => { gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, q.x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, SW, SH, 0, gl.RGBA, gl.HALF_FLOAT, null); gl.bindFramebuffer(gl.FRAMEBUFFER, q.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, q.x, 0); }); if (S.ready) warm(); }
     };
     const set = (g, w, h, sy) => { gl.useProgram(g.p); gl.viewport(0, 0, w, h); gl.uniform2f(g.u.res, w, h); gl.uniform1f(g.u.t, S.t); gl.uniform1f(g.u.scroll, sy); gl.uniform4f(g.u.box, S.box[0], S.box[1] - sy, S.box[2], S.box[3]); gl.uniform1i(g.u.noise, 0); gl.uniform1i(g.u.paint, 1); gl.uniform1i(g.u.dye, 3); gl.uniform1i(g.u.maps, 5); gl.uniform1i(g.u.worlds, 6); gl.uniform1f(g.u.live, S.live); gl.uniform2f(g.u.cam, ...S.cam); const [a, sd, vr] = [[0, 0, 0, 0], [0, 0, 0, 0], 0]; gl.uniform4f(g.u.acts, ...a); gl.uniform4f(g.u.seeds, ...sd); gl.uniform1f(g.u.variant, vr); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, dyes[k].x); };
     const step = (dt, sy, ds) => { set(flow, SW, SH, sy); gl.bindFramebuffer(gl.FRAMEBUFFER, dyes[1 - k].f); gl.uniform1f(flow.u.dt, dt); gl.uniform1f(flow.u.dscroll, ds); gl.uniform4f(flow.u.hand, ...S.hand); gl.drawArrays(gl.TRIANGLES, 0, 3); k = 1 - k; };
@@ -197,14 +197,14 @@ void main() {
   for (const a of document.querySelectorAll('.side a')) { const i = a.querySelector('i'); const n = [...a.childNodes].find((x) => x.nodeType === 3 && x.textContent.trim()); if (!n) continue; const w = document.createElement('b'); w.style.fontWeight = 'inherit'; w.textContent = n.textContent.trim(); n.replaceWith(' ', w); split(w); w.removeAttribute('aria-label'); if (i) i.after(' '); }
   const heads = [...document.querySelectorAll('.chars')]; heads.forEach(split);
   if (reduce) heads.forEach((h) => h.classList.add('in'));
-  else { const seen = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }, { threshold: 0.5 }); heads.forEach((h) => seen.observe(h)); }
-  // the head drawn back into a frame (a), then laid down and lifted away (b), the page coming up under it
+  else { const seen = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }, { threshold: 0.2 }); heads.forEach((h) => seen.observe(h)); }
+  // the head drawn back into a frame (a), then lifted away (b), the page coming up under it (2D only: a 3D tilt of the canvas cost every frame)
   const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
   const held = ['.field', '.paint', '.hero', '.frame0'].map((q) => $(q)).filter(Boolean); let heldKey = '';
   let outQ = false; const out = () => {
     outQ = false; const p = scrollY / innerHeight; const a = ease(p / 0.75); const b = ease((p - 0.8) / 0.85);
     // (set on the four layers that move, not on the root: a root variable restyles the whole page at every scroll)
-    const v = [['--zs', (1 - 0.5 * a - 0.12 * b).toFixed(4)], ['--zr', `${(62 * b).toFixed(2)}deg`], ['--zy', `${(-0.36 * b * innerHeight).toFixed(1)}px`], ['--zo', (1 - b).toFixed(3)], ['--zf', (a * (1 - b)).toFixed(3)]];
+    const v = [['--zs', (1 - 0.5 * a - 0.12 * b).toFixed(4)], ['--zy', `${(-0.36 * b * innerHeight).toFixed(1)}px`], ['--zo', (1 - b).toFixed(3)], ['--zf', (a * (1 - b)).toFixed(3)]];
     const key = v.map((x) => x[1]).join(); if (key !== heldKey) { heldKey = key; for (const el of held) for (const [k, x] of v) el.style.setProperty(k, x); }
     if (root.classList.contains('past') !== b >= 1) root.classList.toggle('past', b >= 1);
     if (field && !reduce) { const off = b >= 1; if (off !== !!field.off) { field.off = off; field.still = off; if (!off) field.wake(); } } // (out of sight: no frames drawn)
@@ -216,13 +216,10 @@ void main() {
   const measure = () => { for (const c of document.querySelectorAll('.crop')) { const b = c.getBoundingClientRect(); c.dataset.mm = `${mm(b.width)} \u00d7 ${mm(b.height)} MM`; }
     for (const w of document.querySelectorAll('.work')) w.dataset.mm = `${mm(w.offsetHeight)} MM`; };
   measure(); addEventListener('resize', measure);
-  // the engravings' nearer planes fetched only as their section comes near
-  const planes = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('close'); planes.unobserve(e.target); } }, { rootMargin: '100% 0px' });
-  for (const sec of document.querySelectorAll('main > section:not(.hero)')) planes.observe(sec);
   const marks = [...document.querySelectorAll('.crop, .scan')];
   if (reduce) marks.forEach((m) => m.classList.add('in'));
   else { // (a scan is watched through its work or section: clipped shut, it never intersects itself)
-    const seen2 = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { for (const m of e.target.watch) m.classList.add('in'); seen2.unobserve(e.target); } }, { rootMargin: '0px 0px -12% 0px' });
+    const seen2 = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { for (const m of e.target.watch) m.classList.add('in'); seen2.unobserve(e.target); } }, { rootMargin: '0px 0px 10% 0px' });
     for (const m of marks) { const t = m.classList.contains('scan') ? m.closest('article, section') : m; (t.watch ||= []).push(m); seen2.observe(t); } }
 
 
@@ -265,11 +262,6 @@ void main() {
     p.mx.setAttribute('x1', x); p.mx.setAttribute('x2', x); p.my.setAttribute('y1', y); p.my.setAttribute('y2', y);
     p.xy.textContent = `x ${((x - p.x0) / p.u).toFixed(1)}  y ${((y - p.y0) / p.u).toFixed(1)}`;
   }, { passive: true });
-
-  /* ---- the plates drift a little against the page ---- */
-  const drift = [['.piranesi', 0.10], ['.trajectories', -0.07], ['.tycho', 0.06], ['.guericke', -0.05], ['.vitruvius', 0.05], ['.plates', -0.04]].map(([s, r]) => ({ el: $(s), r, planes: [...$(s).querySelectorAll('.pl')] })); // (planes: the nearer parts of an engraving, moving the more)
-  let moved = false; const shift = () => { moved = false; const h = innerHeight; for (const d of drift) { const b = d.el.parentElement.getBoundingClientRect(); if (b.bottom > -h && b.top < 2 * h) { d.el.style.transform = `translate3d(0, ${(b.top * -d.r).toFixed(1)}px, 0)`; for (const [k, pl] of d.planes.entries()) pl.style.transform = `translate3d(${(b.top * 0.012 * (k + 1)).toFixed(1)}px, ${(b.top * -0.07 * (k + 1)).toFixed(1)}px, 0) scale(${1 + 0.03 * (k + 1)})`; } } };
-  if (!reduce) { addEventListener('scroll', () => { if (!moved) { moved = true; requestAnimationFrame(shift); } }, { passive: true }); shift(); }
 
   /* ---- the versions: each with its picture; leaving for one, its colour comes up ---- */
   const nameOf = (a) => a.getAttribute('href').replace(/\/$/, '').split('/').pop();

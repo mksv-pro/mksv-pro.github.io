@@ -189,7 +189,7 @@ CASES = {
     # the page: the field on the graphics card, four ways in the menu, the works, the head gone by
     "home": ("/index.html?glshot", (1600, 900), "sessionStorage.setItem('film', '1'); Front.skip(); await wait(3000); const e = document.querySelector('.else'); e.scrollIntoView(); await wait(1500);"
              " document.querySelectorAll('.ways a')[2].dispatchEvent(new Event('pointerenter')); await wait(900);",
-             "document.documentElement.classList.contains('gl') && document.querySelectorAll('.side li').length === 5 && document.querySelectorAll('.again').length === 2 && document.querySelectorAll('.work').length >= 3 && !document.querySelector('.shot, .fig') && document.documentElement.classList.contains('past')"),
+             "document.documentElement.classList.contains('gl') && document.querySelectorAll('.side li').length === 4 && document.querySelectorAll('.again').length === 2 && document.querySelectorAll('.work').length >= 3 && !document.querySelector('.shot, .fig') && document.documentElement.classList.contains('past')"),
     "home-narrow": ("/index.html?glshot", (820, 1100), "Front.skip(); await wait(4000);" + SNAP_FRONT, "document.documentElement.scrollWidth <= innerWidth"),
     # (firefox --screenshot does not follow a navigation: the page opened is followed in a frame instead)
     "home-castle": ("/index.html", (1920, 1080),

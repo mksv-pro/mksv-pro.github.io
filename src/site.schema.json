@@ -79,8 +79,6 @@
       "properties": {
         "knows_about": { "type": "array", "items": { "type": "string" } },
         "drawn_to": { "type": "array", "items": { "type": "string" } },
-        "research": { "type": "array", "items": { "$ref": "#/$defs/pair" } },
-        "methods": { "type": "array", "items": { "type": "string" } },
         "alumni_of": { "type": "array", "items": { "type": "string" } },
         "languages": { "type": "array", "items": { "$ref": "#/$defs/pair" } }
       }

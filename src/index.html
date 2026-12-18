@@ -51,10 +51,9 @@ description: Mike Silva, graduate student in physics in Paris: complex systems, 
     </header>
     <nav class="side" aria-label="The page">
       <ul>
-        <li><a href="#about" data-key="a"><i>01</i> research</a></li>
+        <li><a href="#about" data-key="a"><i>01</i> about</a></li>
         <li><a href="#work" data-key="w"><i>02</i> works</a></li>
-        <li><a href="#archive" data-key="r"><i>03</i> archive</a></li>
-        <li><a href="#contact" data-key="c"><i>04</i> contact</a></li>
+        <li><a href="#contact" data-key="c"><i>03</i> contact</a></li>
         <li class="misc"><a href="#misc" data-key="e"><i>&#8734;</i> experiments</a></li>
       </ul>
       <button class="again" type="button"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0 10 6 0 12z"/></svg> film</button>
@@ -73,58 +72,38 @@ description: Mike Silva, graduate student in physics in Paris: complex systems, 
 
       <section class="about" id="about" aria-labelledby="about-h">
         <i class="crop" aria-hidden="true"></i>
-        <div class="eng tycho" aria-hidden="true"><i class="pl mid"></i><i class="pl near"></i></div>
-        <p class="tag" aria-hidden="true"><i>01</i><b>Research</b><span>three objects, one set of methods</span></p>
-        <h2 id="about-h" class="chars">Research</h2>
+        <div class="eng tycho" aria-hidden="true"></div>
+        <p class="tag" aria-hidden="true"><i>01</i><b>About</b></p>
+        <h2 id="about-h" class="chars">About</h2>
         <div class="lead">
           <p class="intro scan">{{role}} in {{place}}: complex systems, quantum information, stochastic processes and numerical simulation, from nuclear reactions to economies of interacting agents.</p>
           {{front_seek}}
         </div>
-        {{front_research}}
+        <div class="contact" id="contact">
+{{hub_links}}
+        </div>
         <p class="more"><a href="{{root}}about/">the essentials on one page &rarr;</a></p>
       </section>
 
       <section class="works" id="work" aria-labelledby="work-h">
         <i class="crop" aria-hidden="true"></i>
-        <div class="eng guericke" aria-hidden="true"><i class="pl mid"></i><i class="pl near"></i></div>
-        <p class="tag" aria-hidden="true"><i>02</i><b>Selected works</b><span>completed, in progress, planned</span></p>
+        <div class="eng guericke" aria-hidden="true"></div>
+        <p class="tag" aria-hidden="true"><i>02</i><b>Works</b></p>
         <h2 id="work-h" class="chars">Works</h2>
 {{front_works}}
-      </section>
-
-      <section class="archive" id="archive" aria-labelledby="archive-h">
-        <i class="crop" aria-hidden="true"></i>
-        <p class="tag" aria-hidden="true"><i>03</i><b>Archive</b><span>the record</span></p>
-        <h2 id="archive-h" class="chars">Archive</h2>
-{{front_archive}}
-        <p class="more"><a href="{{root}}cv/Mike_Silva_CV.pdf?v={{v:cv/Mike_Silva_CV.pdf}}">the CV <span class="meta">PDF</span> &rarr;</a></p>
-      </section>
-
-      <section class="contact" id="contact" aria-labelledby="contact-h">
-        <i class="crop" aria-hidden="true"></i>
-        <div class="eng vitruvius" aria-hidden="true"><i class="pl mid"></i><i class="pl near"></i></div>
-        <p class="tag" aria-hidden="true"><i>04</i><b>Contact</b><span>for research</span></p>
-        <h2 id="contact-h" class="chars">Contact</h2>
-{{hub_links}}
-        <p class="where"><b>{{place}}</b><br>48&deg;&thinsp;51&prime;&thinsp;N &middot; 2&deg;&thinsp;21&prime;&thinsp;E</p>
       </section>
 
       <section class="else" id="misc" aria-labelledby="else-h">
         <i class="crop" aria-hidden="true"></i>
         <div class="eng plates" aria-hidden="true"></div>
-        <p class="tag" aria-hidden="true"><i>&#8734;</i><b>Experiments</b><span>apart from the research</span></p>
+        <p class="tag" aria-hidden="true"><i>&#8734;</i><b>Experiments</b></p>
         <h2 id="else-h" class="chars">Experiments</h2>
-        <p class="aside-note scan">Interfaces and places built to be walked through: the same person, told otherwise. Nothing here is needed to read the rest.</p>
         <ul class="ways">
-          <li class="kind">Spatial</li>
-          <li><a href="{{root}}castle/"><span class="n">castle</span><span class="d">a castle to walk through: the record as rooms</span></a></li>
-          <li><a href="{{root}}games/"><span class="n">games</span><span class="d">a siege in a castle town, five against five</span></a></li>
-          <li class="kind">Editorial</li>
-          <li><a href="{{root}}shinbun/"><span class="n">shinbun</span><span class="d">the front page of a Japanese newspaper</span></a></li>
-          <li class="kind">Architectural</li>
-          <li><a href="{{root}}metro/"><span class="n">metro</span><span class="d">a ghost station taken over by a lab</span></a></li>
-          <li class="kind">Generative</li>
-          <li><a href="{{root}}planet/"><span class="n">planet</span><span class="d">a small planet, and the cities on it</span></a></li>
+          <li><a href="{{root}}castle/"><span class="n">castle</span><span class="d">the record as rooms</span></a></li>
+          <li><a href="{{root}}shinbun/"><span class="n">shinbun</span><span class="d">a Japanese front page</span></a></li>
+          <li><a href="{{root}}metro/"><span class="n">metro</span><span class="d">a ghost station</span></a></li>
+          <li><a href="{{root}}planet/"><span class="n">planet</span><span class="d">a small planet</span></a></li>
+          <li><a href="{{root}}games/"><span class="n">games</span><span class="d">a siege, five against five</span></a></li>
         </ul>
       </section>
     </main>
