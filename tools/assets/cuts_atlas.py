@@ -6,8 +6,10 @@ gov.doe.0800012, CC0).
 
   python3 site/tools/assets/cuts_atlas.py      (from EnvS/; needs site/.film/doc/ivy/)
 """
+import subprocess
+import tempfile
 from pathlib import Path
-import subprocess, tempfile
+
 import numpy as np
 from PIL import Image
 

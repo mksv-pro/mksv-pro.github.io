@@ -11,7 +11,9 @@ green) and the depth (blue: Depth Anything V2 small, the faces and the street co
 Coordinates: fractions of the painting, y down.
 """
 from pathlib import Path
-import cv2, numpy as np
+
+import cv2
+import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter as blur
 

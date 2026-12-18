@@ -8,9 +8,15 @@ site/.film/versions/v1.
 
 Sources and licences of the shots: public/home/film-credits.txt. `sheet`: only a contact sheet of the edit.
 """
-import math, subprocess, sys, wave
+import math
+import subprocess
+import sys
+import wave
 from pathlib import Path
-import numpy as np, torch, torch.nn.functional as F
+
+import numpy as np
+import torch
+import torch.nn.functional as F
 
 SITE = Path(__file__).resolve().parents[2]; FOOT = SITE / ".film/footage"; OUT = SITE / ".film"; HOME = SITE / "public/home"
 W, H, FPS, SR = 1280, 720, 30, 48000

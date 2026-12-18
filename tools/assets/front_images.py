@@ -7,10 +7,12 @@ its canvas; the engravings reduced to their ink (ivory, the paper gone to transp
 Plates, computed: the trajectories of charged particles past a nucleus, the wave scattered by it, a volatility surface.
 Previews of the other pages: screenshots of tools/build/smoke.py, in the page's three inks.
 """
-import subprocess, sys
+import subprocess
+import sys
 from pathlib import Path
+
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageOps
 from scipy.ndimage import gaussian_filter, zoom
 from scipy.special import eval_legendre, spherical_jn, spherical_yn
 

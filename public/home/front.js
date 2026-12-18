@@ -321,7 +321,7 @@ void main() {
   }
   /** From the explosion to the page, on the film's own clock (its sound has the same cuts). */
   function cuts() {
-    mode = 'cuts'; const id = cue; const t0 = performance.now(); const from = video.currentTime; let set = false; const ease = (u) => 1 - (1 - u) ** 3;
+    mode = 'cuts'; const id = cue; const t0 = performance.now(); const from = video.currentTime; let set = false;
     const next = (now) => {
       if (id !== cue) return; const t = Math.max((now - t0) / 1000 * (video.paused ? 1 : 0) + from, video.currentTime) - (video.duration - AFTER); reel.classList.add('burn');
       let i = CUTS.length - 1; while (i > 0 && t < CUTS[i]) i -= 1;

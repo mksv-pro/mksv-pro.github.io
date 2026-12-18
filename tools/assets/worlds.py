@@ -9,12 +9,16 @@ finance:  a contagion between banks; a sheaf of prices (both computed). The pain
           the finance tile; the sections of the page show each tile as their illustration (home/front.css, .ill)
 Sources and licences: public/home/film-credits.txt.
 """
-import math, subprocess, sys
+import math
+import subprocess
 from pathlib import Path
-import numpy as np, torch, torch.nn.functional as F
+
+import film
+import numpy as np
+import torch
+import torch.nn.functional as F
 from PIL import Image, ImageDraw
 from scipy.ndimage import gaussian_filter, map_coordinates
-import film
 
 SITE = Path(__file__).resolve().parents[2]; SCI = SITE / ".film/sci"; OUT = SITE / ".film"; HOME = SITE / "public/home"
 N, FPS, T = 512, 30, 12; n = FPS * T; D = film.D; rng = np.random.default_rng(3)

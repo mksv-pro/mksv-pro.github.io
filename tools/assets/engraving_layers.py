@@ -4,8 +4,10 @@ two depths, the page moving each plane at its own pace over the whole engraving 
   uv run --no-sync python site/tools/assets/engraving_layers.py     (from EnvS/; on the Mac: Depth Anything V2 small, Apache 2.0)
 """
 from pathlib import Path
-import numpy as np, torch
-from PIL import Image, ImageFilter
+
+import numpy as np
+import torch
+from PIL import Image
 from scipy.ndimage import gaussian_filter as blur
 from transformers import AutoImageProcessor, AutoModelForDepthEstimation
 

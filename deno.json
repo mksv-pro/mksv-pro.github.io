@@ -1,6 +1,28 @@
 {
   "lint": {
-    "include": ["public/sw.js", "public/home/", "public/castle/js/", "public/siege/js/", "public/emulator/", "public/shinbun/works.js", "public/metro/", "public/planet/", "public/assets/js/", "tools/build/emulator_check.js"],
-    "rules": { "exclude": ["no-var", "prefer-const", "no-inner-declarations", "no-window", "no-window-prefix"] }
+    "include": [
+      "public/sw.js",
+      "public/home/",
+      "public/castle/js/",
+      "public/siege/js/",
+      "public/emulator/",
+      "public/shinbun/works.js",
+      "public/metro/",
+      "public/planet/",
+      "public/assets/js/",
+      "tools/build/emulator_check.js"
+    ],
+    "rules": {
+      "exclude": [
+        "no-var",
+        "prefer-const",
+        "no-inner-declarations",
+        "no-window",
+        "no-window-prefix"
+      ]
+    },
+    "exclude": [
+      "public/planet/vendor/"
+    ]
   }
 }
