@@ -1,0 +1,74 @@
+/* ---- the sections as a cross bar (xmb.js), over ground.js's colours ---- */
+
+/* ---- the cross bar: one screen held while the scroll goes through four categories ---- */
+.xmb-on .xmb { --L: 27vw; --R: 10svh; --Y: 23svh; --T: calc(var(--Y) + var(--R) + 8svh); height: 500svh; margin-top: -100svh; position: relative; }
+.xmb-on .stage { position: sticky; top: 0; height: 100svh; overflow: clip; }
+.xmb-gl { display: none; } .xmb-icons { display: none; }
+.xmb-on .xmb-gl { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.xmb-on .xmb-icons { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.xmb-icons button { position: absolute; left: 0; top: 0; width: 1px; height: 1px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; pointer-events: auto; transform-origin: 0 0; }
+.xmb-icons button:focus-visible { outline: 1px solid var(--cream); outline-offset: 4px; }
+
+.xmb-on .stage > section { position: absolute; inset: 0; margin: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch; gap: 0;
+  padding: var(--T) calc(100vw - var(--L) - min(34vw, 40rem)) 0 var(--L); background: none; will-change: transform, opacity; }
+.xmb-on .stage > section > :is(.crop, .tag) { display: none; }
+.xmb-on .stage > section > h2 { position: absolute; left: calc(var(--L) + 2 * var(--R) + 2.2vw); top: var(--Y); translate: 0 -50%; margin: 0; grid-area: auto; font-size: clamp(2.8rem, 5.4vw, 6.4rem); line-height: 1; }
+.xmb-on .stage .eng { position: absolute; left: 10vw; right: auto; top: 20svh; bottom: auto; width: 62vw; height: 84svh; aspect-ratio: auto; transform: none !important; opacity: .075; background-size: cover; background-position: center;
+  mask: radial-gradient(closest-side, #000, rgb(0 0 0 / .8) 35%, rgb(0 0 0 / .3) 65%, transparent 95%); }
+/* (hung askew, each its own way) */
+.xmb-on .about .eng { rotate: -13deg; translate: -6vw 8svh; } .xmb-on .works .eng { rotate: 9deg; translate: 4vw -14svh; scale: 1.12; } .xmb-on .contact .eng { rotate: 21deg; translate: -12vw 2svh; } .xmb-on .else .eng { rotate: -24deg; translate: 2vw 10svh; scale: 1.15; }
+.atlantis { background-image: url("img/atlantis.webp"); } .xmb-on .stage .plates { background-image: url("img/lens.webp"); }
+html:not(.xmb-on) .atlantis { display: none; }
+.xmb-on .about .lead { display: block; margin: 0; }
+.xmb-on .about .intro { font-size: clamp(1.25rem, 1.75vw, 1.9rem); line-height: 1.3; max-width: none; margin: 0 0 1.4rem; }
+.xmb-on .about .seek, .xmb-on .about .more { margin: 0 0 .9rem; grid-area: auto; }
+.xmb-on .works .work { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); column-gap: .4rem; margin: 0; padding: .75rem 0 .8rem; border: 0; border-top: 1px solid var(--hair); grid-area: auto; cursor: default; }
+.xmb-on .works .work::before, .xmb-on .works .work::after { content: none; }
+.xmb-on .work > * { grid-column: 2; grid-row: auto; margin: 0; }
+.xmb-on .work .num { grid-column: 1; grid-row: 1 / span 2; align-self: start; padding-top: .45rem; }
+.xmb-on .work h3 { font-size: clamp(1.15rem, 1.6vw, 1.65rem); transition: color .25s; }
+.xmb-on .work .meta { margin-top: .3rem; }
+.xmb-on .work :is(.say, .acts) { display: none; }
+.xmb-on .work.on :is(.say, .acts) { display: block; animation: unfold .35s cubic-bezier(.2, .7, .2, 1) both; }
+.xmb-on .work.on .say { margin-top: .6rem; } .xmb-on .work.on .acts { margin-top: .5rem; }
+.xmb-on .work.on h3 { color: var(--orange); }
+@keyframes unfold { from { opacity: 0; translate: 0 -.4rem; } }
+.xmb-on .contact .hub-links { display: flex; flex-direction: column; gap: .25rem; margin: 0; font-size: clamp(1.4rem, 2.3vw, 2.5rem); }
+.xmb-on .else .ways { margin: 0; }
+.xmb-on .else .aside-note { display: none; }
+.side a.here { color: var(--orange); }
+@media (prefers-reduced-motion: reduce) { .xmb-on .work.on :is(.say, .acts) { animation: none; } }
+.xmb-on .stage .scan { clip-path: none; animation: none; } .xmb-on .stage .scan::after { content: none; }
+
+/* ---- the versions as a small terminal: a lit panel under glass, engraved corners, a serif gloss for each line ---- */
+@font-face { font-family: "Plex Mono"; src: url("../assets/fonts/IBMPlexMono-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Plex Mono"; font-weight: 600; src: url("../assets/fonts/IBMPlexMono-SemiBold.woff2") format("woff2"); font-display: swap; }
+.term { --tm: "Plex Mono", ui-monospace, monospace; position: relative; max-width: 40rem; padding: 1.1rem 1.3rem 1rem; font: 400 .92rem/1.5 var(--tm); color: var(--cream);
+  background: linear-gradient(rgb(20 9 13 / .78), rgb(12 5 8 / .86)); border: 1px solid rgb(229 215 200 / .16); box-shadow: 0 0 0 1px rgb(24 11 16 / .6), 0 30px 80px -30px rgb(0 0 0 / .8); backdrop-filter: blur(6px); }
+.term::before, .term::after { content: ""; position: absolute; width: 14px; height: 14px; border: 1px solid var(--cream); opacity: .7; pointer-events: none; }
+.term::before { left: -5px; top: -5px; border-right: 0; border-bottom: 0; } .term::after { right: -5px; bottom: -5px; border-left: 0; border-top: 0; }
+.term-head { margin: 0 0 .8rem; padding-bottom: .65rem; border-bottom: 1px solid rgb(229 215 200 / .12); font-size: .82rem; color: var(--copper); letter-spacing: 0; text-transform: none; }
+.term-head b { color: var(--vermilion); font-weight: 600; } .term-head i { font-style: normal; color: var(--cream); opacity: .6; }
+.caret { display: inline-block; width: .55em; height: 1.05em; margin-left: .35em; vertical-align: -.18em; background: var(--cream); animation: caret 1.1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+.term .ways { margin: 0; padding: 0; list-style: none; display: block; }
+.term .ways li { border: 0; padding: 0; margin: 0; }
+.term .ways a { display: grid; grid-template-columns: 1.7rem 6.4rem minmax(0, 1fr); align-items: baseline; gap: .6rem; padding: .32rem .5rem .32rem .4rem; margin: 0 -.5rem 0 -.4rem; text-decoration: none; border-left: 2px solid transparent; transition: background .15s, border-color .15s; }
+.term .ways .n { font: 600 1.02rem/1.3 var(--tm); letter-spacing: 0; color: var(--cream); }
+.term .ways .d { font: italic 400 1.08rem/1.3 var(--serif); color: var(--cream); opacity: .62; }
+.term kbd { font: 400 .72rem/1 var(--tm); color: var(--copper); border: 1px solid rgb(229 215 200 / .25); padding: .12em .35em; text-align: center; }
+.term .ways a:is(:hover, :focus-visible, .sel) { background: rgb(217 67 54 / .1); border-left-color: var(--vermilion); outline: none; }
+.term .ways a:is(:hover, :focus-visible, .sel) .n { color: var(--vermilion); } .term .ways a:is(:hover, :focus-visible, .sel) .d { opacity: .95; }
+.term .ways a:is(:hover, :focus-visible, .sel) kbd { color: var(--cream); border-color: var(--vermilion); }
+.term-foot { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: .85rem 0 0; padding-top: .6rem; border-top: 1px solid rgb(229 215 200 / .12); font-size: .74rem; color: var(--copper); opacity: .85; }
+.term-foot kbd { margin: 0 .15em; }
+@media (prefers-reduced-motion: reduce) { .caret { animation: none; } }
+@media (max-width: 30rem) { .term .ways a { grid-template-columns: 1.6rem 5.2rem minmax(0, 1fr); } .term .ways .d { font-size: .95rem; } }
+
+/* (the titles: xmb.js draws them in dots; the letters stay underneath for the layout) */
+.dots { position: absolute; top: 50%; translate: 0 -50%; pointer-events: none; } html:not(.dotted) .dots { display: none; }
+.dotted .stage h2 .c { visibility: hidden; } .dotted .stage h2::after { content: none; }
+
+/* ---- the foot laid over the last section, no page below it: the stage never scrolls off, so its veil has no visible end ---- */
+.xmb-on footer { position: absolute; z-index: 3; right: 0; bottom: 0; margin: 0; padding: 0 var(--pad) 1rem; border: 0; }
+.xmb-on footer .again { display: none; }

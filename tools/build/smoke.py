@@ -184,12 +184,16 @@ CASES = {
     "home-open": ("/index.html?film&glshot", (1600, 900), "await wait(1100); window.o = document.documentElement.classList.contains('intro') && Front.mode === 'open';" + SNAP_FRONT, "window.o"),
     # the film burning away on the page
     "home-burn": ("/index.html?film&glshot", (1600, 900), "while (document.querySelector('.reel video').currentTime < .3) await wait(50); Front.skip(); await wait(500); window.m = Front.mode;" + SNAP_FRONT, "window.m === 'burn'"),
+    # the film taken to its explosion: the quench starts by itself, cools, and leaves the page at rest
+    "home-quench": ("/index.html?film&glshot", (1600, 900), "const v = document.querySelector('.reel video'); while (v.currentTime < 1.2) await wait(50); v.currentTime = v.duration - 9.2; for (let i = 0; i < 100 && Front.mode !== 'quench'; i++) await wait(50);"
+                    " window.q = Front.mode === 'quench'; await wait(2500); window.q2 = Front.field.quench && Front.field.quench.t > .5; Front.skip(); for (let i = 0; i < 300 && Front.mode !== 'page'; i++) await wait(50); await wait(1500);" + SNAP_FRONT,
+                    "q && q2 && Front.mode === 'page' && document.documentElement.classList.contains('quenched') && document.querySelector('.reel').hidden"),
     "home-skip": ("/index.html?film&glshot", (1600, 900), "await wait(300); Front.skip(); await wait(4000);" + SNAP_FRONT,
                   "Front.mode === 'page' && document.querySelector('.reel').hidden && !document.documentElement.classList.contains('intro') && getComputedStyle(document.querySelector('h1')).opacity === '1'"),
     # the page: the field on the graphics card, four ways in the menu, the works, the head gone by
-    "home": ("/index.html?glshot", (1600, 900), "sessionStorage.setItem('film', '1'); Front.skip(); await wait(3000); const e = document.querySelector('.else'); e.scrollIntoView(); await wait(1500);"
+    "home": ("/index.html?glshot", (1600, 900), "sessionStorage.setItem('film', '1'); Front.skip(); await wait(3000); Xmb.go('misc', 'instant'); await wait(1500);"
              " document.querySelectorAll('.ways a')[2].dispatchEvent(new Event('pointerenter')); await wait(900);",
-             "document.documentElement.classList.contains('gl') && document.querySelectorAll('.side li').length === 4 && document.querySelectorAll('.again').length === 2 && document.querySelectorAll('.work').length >= 3 && !document.querySelector('.shot, .fig') && document.documentElement.classList.contains('past')"),
+             "document.documentElement.classList.contains('gl') && document.documentElement.classList.contains('grounded') && document.querySelectorAll('.side li').length === 4 && document.querySelectorAll('.again').length === 2 && document.querySelectorAll('.work').length >= 3 && !document.querySelector('.shot, .fig') && document.documentElement.classList.contains('past')"),
     "home-narrow": ("/index.html?glshot", (820, 1100), "Front.skip(); await wait(4000);" + SNAP_FRONT, "document.documentElement.scrollWidth <= innerWidth"),
     # (firefox --screenshot does not follow a navigation: the page opened is followed in a frame instead)
     "home-castle": ("/index.html", (1920, 1080),

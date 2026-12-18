@@ -14,12 +14,12 @@ gov.doe.0800013           Operation Castle (1954; US Dept of Energy)      CC0
 The explosion is Castle Bravo, Bikini Atoll, 1 March 1954, whose fallout reached the people of Rongelap,
 Rongerik and Utirik.
 
-After the film, the page cuts through stills (tools/assets/cuts_atlas.py, home/img/cuts.webp):
-Rapatronic photographs of fireballs, Harold Edgerton and EG&G, 1950s (US government; Wikimedia Commons,
-  "Rapatronic Picture 002", "Rapatronic Picture 007")                    public domain
-gov.doe.0800012           Operation Ivy (1952; US Dept of Energy)         CC0
-  Ivy Mike, Enewetak, 1 November 1952: the first thermonuclear test. Its fireball, its observers, the atoll's
-  chart, and the extent of its fireball laid on a city's map. The island it stood on, Elugelab, was destroyed.
+Before it, from the same film: the camp on Bikini as that explosion left it, a bomb of the same series uncovered,
+and the light on the horizon. The fog, the reversed tones and the white strikes over the ruins are added, after what
+radiation does to film; the counter is synthesised.
+
+After the explosion, computed as it plays (home/quench.js): spins of the XY model in a cooling bath, carrying the
+film's light, then the painting's.
 
 Computed, not filmed: the price (a simulated random walk, no real asset), the condensate (a rotating Bose gas,
 damped Gross-Pitaevskii equation) and the sound.

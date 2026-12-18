@@ -24,7 +24,8 @@
   </script>
   <link rel="preload" href="assets/fonts/Inter-front.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/UnifrakturMaguntia-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="home/front.css?v=6c4152bd">
+  <link rel="stylesheet" href="home/front.css?v=9e790cb7">
+  <link rel="stylesheet" href="home/xmb.css?v=adb1956a">
   <script>
     // The film opens the first page of a visit (?film: again); never for who asked for less motion.
     try { if (/[?&]film\b/.test(location.search) || (!/[?&]act=/.test(location.search) && !sessionStorage.getItem('film') && !matchMedia('(prefers-reduced-motion: reduce)').matches)) document.documentElement.classList.add('intro'); } catch (e) {}
@@ -109,19 +110,20 @@
 <body>
   <div class="front" id="gate">
     <div class="paint"><img src="home/img/boccioni.webp?v=712fb3a8" alt="Umberto Boccioni, Visioni simultanee, 1911: two faces lean from a balcony over a street whose houses and passers-by rush up at them" width="1024" height="1024" fetchpriority="high"></div>
+    <canvas class="ground" aria-hidden="true"></canvas>
     <canvas class="field" aria-hidden="true"></canvas>
     <div class="rules" aria-hidden="true"></div>
 
     <header class="top">
-      <a class="mark" href="./" aria-label="Mike Silva, home"><img src="home/logo.svg?v=96a051bc" alt="MS" width="44" height="44"></a>
+      <a class="mark" href="./" aria-label="Mike Silva, home"><img src="home/logo.svg?v=84e8a14b" alt="a barn owl" width="48" height="48"></a>
       <h1 id="name">Mike Silva</h1>
     </header>
     <nav class="side" aria-label="The page">
       <ul>
-        <li><a href="#about" data-key="a"><i>01</i> about</a></li>
-        <li><a href="#work" data-key="w"><i>02</i> works</a></li>
-        <li><a href="#contact" data-key="c"><i>03</i> contact</a></li>
-        <li class="misc"><a href="#misc" data-key="e"><i>&#8734;</i> experiments</a></li>
+        <li><a href="#about" data-key="a">about</a></li>
+        <li><a href="#work" data-key="w">works</a></li>
+        <li><a href="#contact" data-key="c">contact</a></li>
+        <li><a href="#misc" data-key="e">experiments</a></li>
       </ul>
       <button class="again" type="button"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0 10 6 0 12z"/></svg> film</button>
     </nav>
@@ -131,11 +133,15 @@
         <div class="eng piranesi" aria-hidden="true"></div>
         <div class="eng trajectories" aria-hidden="true"></div>
         <p class="subjects"><span>Nuclear physics,</span> <span>quantum computation,</span> <span>quantitative economics</span></p>
-        <svg class="plot" aria-hidden="true"></svg>
-        <p class="cap"><b>Fig. 1</b> U.&nbsp;Boccioni, <cite>Visioni simultanee</cite>, 1911<br>oil on canvas, 60.5&thinsp;&times;&thinsp;60.5&nbsp;cm &middot; Von der Heydt-Museum, Wuppertal</p>
+        <p class="cap">U.&nbsp;Boccioni, <cite>Visioni simultanee</cite>, 1911<br>oil on canvas, 60.5&thinsp;&times;&thinsp;60.5&nbsp;cm &middot; Von der Heydt-Museum, Wuppertal</p>
         <a class="down" href="#about" aria-label="Down to the page"><span></span></a>
       </section>
       <div class="runway" aria-hidden="true"><i class="stop"></i></div>
+
+      <div class="xmb">
+      <div class="stage">
+        <canvas class="xmb-gl" aria-hidden="true"></canvas>
+        <div class="xmb-icons"><button type="button" data-i="0" aria-label="about"></button><button type="button" data-i="1" aria-label="works"></button><button type="button" data-i="2" aria-label="contact"></button><button type="button" data-i="3" aria-label="experiments"></button></div>
 
       <section class="about" id="about" aria-labelledby="about-h">
         <i class="crop" aria-hidden="true"></i>
@@ -145,14 +151,6 @@
         <div class="lead">
           <p class="intro scan">Graduate student in physics in Paris: complex systems, quantum information, stochastic processes and numerical simulation, from nuclear reactions to economies of interacting agents.</p>
           <p class="seek"><span class="k">seeking</span> <a href="about/#seeking">M2 research internship from <time datetime="2027-03">Mar 2027</time>, then PhD from <time datetime="2027-10">Oct 2027</time></a><br><span class="k">in</span> classical and quantum complex systems</p>
-        </div>
-        <div class="contact" id="contact">
-      <ul class="gate-ln hub-links" style="--i:4">
-        <li><a href="mailto:pro.mikesilva@gmail.com">pro.mikesilva@gmail.com</a></li>
-        <li><a href="cv/Mike_Silva_CV.pdf?v=8f17eb52">CV <span class="meta">PDF</span></a></li>
-        <li><a href="https://github.com/mksv-pro">GitHub</a></li>
-        <li><a href="https://www.linkedin.com/in/mkesilva/">LinkedIn</a></li>
-      </ul>
         </div>
         <p class="more"><a href="about/">the essentials on one page &rarr;</a></p>
       </section>
@@ -188,32 +186,53 @@ aggregation, and the fractal dimension of what it builds.</p>
         </article>
       </section>
 
+      <section class="contact" id="contact" aria-labelledby="contact-h">
+        <i class="crop" aria-hidden="true"></i>
+        <div class="eng atlantis" aria-hidden="true"></div>
+        <p class="tag" aria-hidden="true"><i>03</i><b>Contact</b></p>
+        <h2 id="contact-h" class="chars">Contact</h2>
+      <ul class="gate-ln hub-links" style="--i:4">
+        <li><a href="mailto:pro.mikesilva@gmail.com">pro.mikesilva@gmail.com</a></li>
+        <li><a href="cv/Mike_Silva_CV.pdf?v=8f17eb52">CV <span class="meta">PDF</span></a></li>
+        <li><a href="https://github.com/mksv-pro">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/mkesilva/">LinkedIn</a></li>
+      </ul>
+      </section>
+
       <section class="else" id="misc" aria-labelledby="else-h">
         <i class="crop" aria-hidden="true"></i>
         <div class="eng plates" aria-hidden="true"></div>
         <p class="tag" aria-hidden="true"><i>&#8734;</i><b>Experiments</b></p>
         <h2 id="else-h" class="chars">Experiments</h2>
-        <ul class="ways">
-          <li><a href="castle/"><span class="n">castle</span><span class="d">the record as rooms</span></a></li>
-          <li><a href="shinbun/"><span class="n">shinbun</span><span class="d">a Japanese front page</span></a></li>
-          <li><a href="metro/"><span class="n">metro</span><span class="d">a ghost station</span></a></li>
-          <li><a href="planet/"><span class="n">planet</span><span class="d">a small planet</span></a></li>
-          <li><a href="games/"><span class="n">games</span><span class="d">a siege, five against five</span></a></li>
-        </ul>
+        <div class="term">
+          <p class="term-head" aria-hidden="true"><b>mksv</b>@paris<i>:</i>~/versions<i>$</i> ls -1 --describe<span class="caret"></span></p>
+          <ul class="ways">
+            <li><a href="castle/" data-k="c"><kbd>c</kbd><span class="n">castle</span><span class="d">the record as rooms</span></a></li>
+            <li><a href="shinbun/" data-k="n"><kbd>n</kbd><span class="n">shinbun</span><span class="d">a Japanese front page</span></a></li>
+            <li><a href="metro/" data-k="m"><kbd>m</kbd><span class="n">metro</span><span class="d">a ghost station</span></a></li>
+            <li><a href="planet/" data-k="p"><kbd>p</kbd><span class="n">planet</span><span class="d">a small planet</span></a></li>
+            <li><a href="games/" data-k="g"><kbd>g</kbd><span class="n">games</span><span class="d">a siege, five against five</span></a></li>
+          </ul>
+          <p class="term-foot"><span>press a key, or <kbd>&uarr;</kbd><kbd>&darr;</kbd> then <kbd>Enter</kbd></span><span class="sky"></span></p>
+        </div>
       </section>
+      </div>
+      </div>
     </main>
     <p class="note" aria-hidden="true"></p>
-    <div class="frame0" aria-hidden="true"></div>
 
     <footer>
       <p class="small"><button class="again" type="button">film</button> <a href="home/film-credits.txt">film sources</a> <a href="home/art-credits.txt">picture sources</a></p>
     </footer>
   </div>
   <div class="reel" hidden>
-    <div class="logo"><img src="home/logo.svg?v=96a051bc" alt="MS"><span><b>Mike Silva</b></span></div>
-    <div class="frame"><video playsinline preload="none" data-src="home/film" data-v="v1"></video></div>
+    <div class="logo"><img src="home/logo.svg?v=84e8a14b" alt="a barn owl"><span><b>Mike Silva</b></span></div>
+    <div class="frame"><video playsinline preload="none" data-src="home/film" data-v="v3"></video></div>
     <p class="aside"><a href="about/">about</a> <button class="sound" type="button">mute</button> <button class="skip" type="button">skip</button></p>
   </div>
-  <script src="home/front.js?v=99f4eff3"></script>
+  <script src="home/quench.js?v=82d7acdb" defer></script>
+  <script src="home/front.js?v=e2dfa259"></script>
+  <script src="home/ground.js?v=53f1fac2" defer></script>
+  <script src="home/xmb.js?v=17c11113" defer></script>
 </body>
 </html>

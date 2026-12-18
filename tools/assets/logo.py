@@ -1,16 +1,49 @@
-"""The mark (public/home/logo.svg): MS drawn, not set, on a vermilion square, a seal's place and colour on the
-page's ink. The M from straight strokes meeting at a point, the S from two arcs of one radius, one stroke width
-throughout; legible at 16 px (the tab).
+"""The mark (public/home/logo.svg): a barn owl's head, three-quarter view, after Thomas Bewick's wood engraving
+(The Yellow Owl, History of British Birds, 1797-1804, public domain), drawn on a 24 x 24 grid in a disc: black,
+grey and white. At 48 px a cell is two pixels.
 
   python3 site/tools/assets/logo.py      (from EnvS/)
 """
 from pathlib import Path
 
-SITE = Path(__file__).resolve().parents[2]; INK, VERMILION = "#180b10", "#d94336"
-W = 9  # the stroke
-R = 12.5  # the S's arcs
-M = "M16 76V24l17 30 17-30v52"
-S = f"M85 33a{R} {R} 0 1 0-{R} 14 {R} {R} 0 1 1-{R} 14.5"
-svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="{VERMILION}"/>'
-       f'<path d="{M}{S}" fill="none" stroke="{INK}" stroke-width="{W}" stroke-linejoin="miter"/></svg>\n')
+SITE = Path(__file__).resolve().parents[2]
+COLOUR = {"k": "#180b10", "g": "#8b7f7a", "c": "#e8dbc8"}
+# . outside, k ink, g grey, c cream
+GRID = """
+........kkkkkkkk........
+......kkkkkkkkkkkk......
+.....kkkgkkkgkkkkkkk....
+...kkkgkkkgkkkgkkkgkkk..
+...kkkkkgkkkgkkkgkkkkk..
+..kkkkkccccckkkkccckkkk.
+.kkkkcccccccckkcccccckk.
+.kkkcccccccccckcccccckk.
+kkkkcccckkkccckcckkcckkk
+kkkkccckkkkkcckckkkkckkk
+kkkkccckkckkccgckkckckkk
+kkkkccckkkkkccggkkkkckkk
+kkkkcccckkkcccgggkkcckkk
+kkkkccccccccccggkccckkkk
+kkkkkcccccccccckkccckkkk
+kkkkkkccccccccckcckkkkkk
+.kkkkkkccccccckkckkkkkk.
+.kkkkkgkkcccccgkkkgkkkk.
+..kkgkkkgkkkgkkkgkkkkk..
+...kkkkkkkkkkkgkkkcck...
+...kgkkkkkkkgkkkkccck...
+.....kgkkkgkkkkkcck.....
+......kkgkkkkkkcck......
+........kkkkkkkk........
+""".split()
+assert all(len(r) == len(GRID) == 24 for r in GRID), [len(r) for r in GRID]
+
+N = len(GRID); paths = {k: "" for k in COLOUR}
+for y, row in enumerate(GRID):
+    x = 0
+    while x < N:
+        n = next((i for i in range(x, N) if row[i] != row[x]), N)
+        if row[x] in paths: paths[row[x]] += f"M{x} {y}h{n - x}v1H{x}z"
+        x = n
+svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {N} {N}" shape-rendering="crispEdges">'
+       + "".join(f'<path fill="{COLOUR[k]}" d="{d}"/>' for k, d in paths.items()) + "</svg>\n")
 (SITE / "public/home/logo.svg").write_text(svg); print("logo.svg", len(svg), "bytes")

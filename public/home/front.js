@@ -3,19 +3,14 @@
    and from below) its pigments are let into a slow incompressible flow that carries and cools them; the page's
    gradients are that, computed on a coarse grid and graded as a thermal camera would. Other sources lie further down.
    The painting itself is alive: seen in relief, its strokes running along themselves.
-   The opening: the mark's square opens on the film; from its explosion, cuts on the round of the fire through archive
-   stills only (Edgerton's rapatronic fireballs, Ivy Mike, 1952: its observers, Elugelab before and after), and the
-   disc the fireball covered opens on the page. Skipped, the film burns away, darkest first. */
+   The opening: the mark's square opens on the film; the matter of its explosion, quenched, comes to rest as the page
+   (quench.js). Skipped, the film burns away, darkest first. */
 (() => {
   const root = document.documentElement; const $ = (s) => document.querySelector(s);
   const front = $('.front'); const cv = $('.field'); const paint = $('.paint img'); const reel = $('.reel'); const video = reel.querySelector('video'); const frame = reel.querySelector('.frame');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
-  // From the film's explosion (AFTER s before its end) to the page: when each cut falls (s after it: as in tools/assets/film.py),
-  // what it shows (1 the film, 6 + i the i-th still of home/img/cuts.webp, tools/assets/cuts_atlas.py), its zoom from and
-  // to, and the point held at the centre: each cut matches the last one's round there, and the scale goes on growing.
-  // The last still (the disc the fireball covered) holds on while the page opens from its centre to the corners.
-  const AFTER = 9.7; const CUTS = [3.0, 3.75, 4.4, 4.95, 5.4, 5.8, 6.1, 6.35, 6.6]; const LAST = 8.6;
-  const SCENES = [[1, 1.12, 1.4, 0.5, 0.44], [6, 1.25, 1.6, 0.47, 0.42], [7, 1.2, 1.55, 0.5, 0.6], [8, 1.05, 1.25, 0.5, 0.55], [9, 1.3, 1.6, 0.27, 0.36], [10, 1.4, 1.75, 0.36, 0.38], [11, 1.1, 1.3, 0.43, 0.55], [12, 1.05, 1.12, 0.54, 0.5]];
+  // The film's explosion falls AFTER s before its end; its matter is taken over FROM s later
+  const AFTER = 11.3; const FROM = 2.6;
   const FOCUS = [0.31, 0.49]; // (the shader's zoom, at rest)
 
   /* ---- the field ---- */
@@ -67,7 +62,7 @@ void main() {
 float lum(vec3 k) { return dot(k, vec3(.35, .5, .15)); } float L(vec2 q) { return lum(textureLod(paint, q, 0.).rgb); } float D(vec2 q) { return map(2, q).b; }
 void main() { vec2 q = gl_FragCoord.xy / res, e = vec2(1.6 / 1024., 0.), f = vec2(.012, 0.); vec2 sl = vec2(L(q + e) - L(q - e), L(q + e.yx) - L(q - e.yx)) * .55 + vec2(D(q + f) - D(q - f), D(q + f.yx) - D(q - f.yx)) * 2.2; o = vec4(sl * .5 + .5, lum(textureLod(paint, q, 4.5).rgb), 1.); }`;
   const DRAW = `${COMMON}${LIVING}
-uniform sampler2D dye, film, plate, slopes; uniform float burn, filmAspect, zoomed, rush, iris; uniform vec4 hand, shot; uniform vec2 focus, held; // (shot: kind, zoom, centre; zoomed, focus: the page seen from inside the painting)
+uniform sampler2D dye, film, slopes; uniform float burn, filmAspect, zoomed; uniform vec4 hand; uniform vec2 focus, held; // (zoomed, focus: the page seen from inside the painting)
 const vec3 OBS = vec3(24, 11, 16) / 255., BUR = vec3(53, 19, 33) / 255., DEE = vec3(91, 16, 34) / 255., CRI = vec3(165, 30, 54) / 255., VER = vec3(217, 67, 54) / 255., ORA = vec3(232, 121, 69) / 255., IVO = vec3(229, 215, 200) / 255.;
 vec3 heat(float h) { vec3 c = mix(OBS, BUR, smoothstep(0., .16, h)); c = mix(c, DEE, smoothstep(.12, .3, h)); c = mix(c, CRI, smoothstep(.28, .52, h)); c = mix(c, VER, smoothstep(.5, .74, h)); c = mix(c, ORA, smoothstep(.74, 1., h)); return c; }
 vec3 ember(float v) { return mix(heat(.18 + v * 1.15), vec3(1., .90, .74), smoothstep(.62, 1., v)); }
@@ -93,19 +88,8 @@ vec3 canvas(vec2 q) {
   vec3 rise = texture(slopes, ua).rgb; vec2 sun = normalize(vec2(-.75 + cam.x * 5., -.55 + cam.y * 5.)); vec3 k0 = k; k *= clamp(1. + .6 * dot(rise.rg * 2. - 1.004, sun), .7, 1.3) * volume(s, sun); k = mix(vec3(lum(k)), k, 1.12) * lum(k0) / max(lum(k), .04) * mix(1., lum(k) / max(lum(k0), .04), .6); float l = lum(k); // (light changes the value, never the hue)
   return k;
 }
-/** One of the cuts between the explosion and the page: the film, or an archive still. */
-vec3 cut(vec2 uv) {
-  float ra = res.x / res.y; vec3 c = vec3(0.); int kind = int(shot.x + .5);
-  vec2 f = vec2(uv.x - .5, .5 - uv.y) / (shot.y * (1. + rush)); vec3 k;
-  if (kind == 1) { f *= ra > filmAspect ? vec2(1., filmAspect / ra) : vec2(ra / filmAspect, 1.); vec2 h = .5 / vec2(shot.y); k = texture(film, clamp(shot.zw, h, 1. - h) + f).rgb; }
-  else { float i = float(kind - 6); f *= ra > 16. / 9. ? vec2(1., 16. / 9. / ra) : vec2(ra * 9. / 16., 1.); vec2 h = .5 / vec2(shot.y); vec2 q = clamp(clamp(shot.zw, h, 1. - h) + f, .002, .998); k = texture(plate, (vec2(mod(i, 4.), floor(i / 4.)) + q) / vec2(4., 2.)).rgb; } // (the stills: graded already, in the film's inks)
-  c = k;
-  return c * (1. - .5 * dot(uv - .5, uv - .5) * 1.6);
-}
 void main() {
   vec2 uv = gl_FragCoord.xy / res, p = at(uv), px = gl_FragCoord.xy; float grain = texture(noise, (px + floor(t * 12.) * vec2(37., 91.)) / 256.).b - .5;
-  if (shot.x > .5) { float r = length((uv - .5) * vec2(res.x / res.y, 1.)) - iris; // (in it, the page; its rim a cream line)
-    if (r > 0.) { vec3 c = cut(uv); c = mix(c, IVO, (1. - smoothstep(1., 3., r * res.y)) * step(.001, iris)); o = vec4(c + grain * .09 * (.35 + dot(c, vec3(.4))), 1.); return; } }
   if (zoomed > 1.) { p = focus + (p - held) / zoomed; uv = vec2(p.x * res.y / res.x, 1. - p.y); }
   vec4 d = texture(dye, uv); float fine = texture(noise, (p + vec2(0., scroll)) * 1.3).r;
   // a 45 degree dot screen
@@ -140,43 +124,45 @@ void main() {
     const flow = program(FLOW); const bake = program(BAKE); const draw = program(DRAW.replace('DOT', (2.1 / Math.min(1.5, devicePixelRatio || 1) / 1.35).toFixed(3)));
     const tex = (unit, filter, wrap) => { const x = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, x); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap); return x; };
     tex(0, gl.LINEAR_MIPMAP_LINEAR, gl.REPEAT); tex(1, gl.LINEAR_MIPMAP_LINEAR, gl.CLAMP_TO_EDGE); const dot = () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([24, 11, 16, 0]));
-    tex(2, gl.LINEAR, gl.CLAMP_TO_EDGE); dot(); tex(4, gl.LINEAR, gl.CLAMP_TO_EDGE); dot(); tex(5, gl.LINEAR, gl.CLAMP_TO_EDGE); dot(); tex(6, gl.LINEAR_MIPMAP_LINEAR, gl.CLAMP_TO_EDGE); dot(); tex(7, gl.LINEAR, gl.CLAMP_TO_EDGE); dot();
+    tex(2, gl.LINEAR, gl.CLAMP_TO_EDGE); dot(); tex(4, gl.LINEAR, gl.CLAMP_TO_EDGE); dot(); tex(5, gl.LINEAR, gl.CLAMP_TO_EDGE); dot(); tex(6, gl.LINEAR_MIPMAP_LINEAR, gl.CLAMP_TO_EDGE); dot();
     const SH = 160; let SW = 284; const dyes = [0, 1].map(() => ({ x: tex(3, gl.LINEAR, gl.CLAMP_TO_EDGE), f: gl.createFramebuffer() })); let k = 0;
-    const S = { burn: 1, t: 40 + Math.random() * 200, scale: 1, box: [0, 0, 1, 0], hand: [0, 0, 0, 0], last: 0, sy: 0, ready: false, live: 0, cam: [0, 0], lean: [0, 0], shot: null, zoom: 1, ms: [] };
+    const S = { burn: 1, t: 40 + Math.random() * 200, scale: 1, box: [0, 0, 1, 0], hand: [0, 0, 0, 0], last: 0, sy: 0, ready: false, live: 0, cam: [0, 0], lean: [0, 0], quench: null, zoom: 1, ms: [] };
     const size = () => {
-      const w = innerWidth; const h = cv.clientHeight || innerHeight; const d = Math.min(1, devicePixelRatio || 1, Math.sqrt(0.8e6 / (w * h))) * S.scale; // (a budget of pixels)
+      const w = innerWidth; const h = cv.clientHeight || innerHeight; const d = Math.min(1, devicePixelRatio || 1, Math.sqrt((S.quench ? 1.3e6 : 0.8e6) / (w * h))) * S.scale; // (a budget of pixels)
       cv.width = Math.round(w * d); cv.height = Math.round(h * d);
       const phone = w < 768; const s = phone ? 1.28 * w : Math.max(0.6 * w, 1.04 * h); S.base = [(w * (phone ? 1.16 : 1.03) - s) / h, (phone ? 0 : -0.05 * s) / h, s / h, phone ? -0.34 : -0.2]; S.box = S.base.slice();
       const n = Math.max(80, Math.min(300, Math.round((SH * w) / h))); if (n !== SW || !S.sized) { SW = n; S.sized = true; dyes.forEach((q) => { gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, q.x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, SW, SH, 0, gl.RGBA, gl.HALF_FLOAT, null); gl.bindFramebuffer(gl.FRAMEBUFFER, q.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, q.x, 0); }); if (S.ready) warm(); }
     };
     const set = (g, w, h, sy) => { gl.useProgram(g.p); gl.viewport(0, 0, w, h); gl.uniform2f(g.u.res, w, h); gl.uniform1f(g.u.t, S.t); gl.uniform1f(g.u.scroll, sy); gl.uniform4f(g.u.box, S.box[0], S.box[1] - sy, S.box[2], S.box[3]); gl.uniform1i(g.u.noise, 0); gl.uniform1i(g.u.paint, 1); gl.uniform1i(g.u.dye, 3); gl.uniform1i(g.u.maps, 5); gl.uniform1i(g.u.worlds, 6); gl.uniform1f(g.u.live, S.live); gl.uniform2f(g.u.cam, ...S.cam); const [a, sd, vr] = [[0, 0, 0, 0], [0, 0, 0, 0], 0]; gl.uniform4f(g.u.acts, ...a); gl.uniform4f(g.u.seeds, ...sd); gl.uniform1f(g.u.variant, vr); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, dyes[k].x); };
     const step = (dt, sy, ds) => { set(flow, SW, SH, sy); gl.bindFramebuffer(gl.FRAMEBUFFER, dyes[1 - k].f); gl.uniform1f(flow.u.dt, dt); gl.uniform1f(flow.u.dscroll, ds); gl.uniform4f(flow.u.hand, ...S.hand); gl.drawArrays(gl.TRIANGLES, 0, 3); k = 1 - k; };
-    const show = (sy) => { set(draw, cv.width, cv.height, sy); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.uniform1f(draw.u.burn, S.burn); gl.uniform1i(draw.u.film, 2); gl.uniform1i(draw.u.slopes, 8); gl.uniform1i(draw.u.plate, 7); gl.uniform1f(draw.u.filmAspect, 16 / 9); gl.uniform1f(draw.u.zoomed, S.zoom); gl.uniform4f(draw.u.hand, ...S.hand);
-      const c = S.shot; gl.uniform4f(draw.u.shot, ...(c ? c.slice(0, 4) : [0, 1, 0, 0])); gl.uniform1f(draw.u.rush, c ? c[4] : 0); gl.uniform1f(draw.u.iris, S.iris || 0); const fx = S.box[0] + FOCUS[0] * S.box[2]; const fy = S.box[1] - sy + FOCUS[1] * S.box[2]; gl.uniform2f(draw.u.focus, fx, fy); const e = S.held ?? 1; gl.uniform2f(draw.u.held, fx * e + (innerWidth / innerHeight / 2) * (1 - e), fy * e + 0.5 * (1 - e));
-      if ((S.burn < 1 || (c && c[0] === 1)) && video.readyState >= 2) { gl.activeTexture(gl.TEXTURE2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video); gl.activeTexture(gl.TEXTURE3); } gl.drawArrays(gl.TRIANGLES, 0, 3); };
+    const reelIn = () => { if (video.readyState >= 2) { gl.activeTexture(gl.TEXTURE2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video); gl.activeTexture(gl.TEXTURE3); } };
+    const show = (sy, to = null) => { set(draw, cv.width, cv.height, sy); gl.bindFramebuffer(gl.FRAMEBUFFER, to); gl.uniform1f(draw.u.burn, S.burn); gl.uniform1i(draw.u.film, 2); gl.uniform1i(draw.u.slopes, 8); gl.uniform1f(draw.u.filmAspect, 16 / 9); gl.uniform1f(draw.u.zoomed, S.zoom); gl.uniform4f(draw.u.hand, ...S.hand);
+      const fx = S.box[0] + FOCUS[0] * S.box[2]; const fy = S.box[1] - sy + FOCUS[1] * S.box[2]; gl.uniform2f(draw.u.focus, fx, fy); const e = S.held ?? 1; gl.uniform2f(draw.u.held, fx * e + (innerWidth / innerHeight / 2) * (1 - e), fy * e + 0.5 * (1 - e));
+      if (S.burn < 1) reelIn(); gl.drawArrays(gl.TRIANGLES, 0, 3); };
     const warm = () => { const sy = 0 /* (held: the head stays put in its frame) */; for (let i = 0; i < 150; i += 1) { S.t += 0.1; step(0.1, sy, 0); } }; // (15 s run ahead: the page opens on a field already spread)
     const tick = (now) => {
       requestAnimationFrame(tick); if (document.hidden || !S.ready || S.still) { S.last = now; return; }
-      // the painting moves slowly: drawn every other frame outside the film's cuts (the GPU halved, scrolling keeps its sixty)
-      if (!S.shot && S.burn >= 1 && (S.skip = !S.skip)) return;
+      // the painting moves slowly: drawn every other frame outside the opening (the GPU halved, scrolling keeps its sixty)
+      if (!S.quench && S.burn >= 1 && (S.skip = !S.skip)) return;
       const gap = now - S.last; S.last = now; const dt = Math.min(0.05, gap / 1000); const sy = 0 /* (held: the head stays put in its frame) */; S.t += dt; S.hand[2] *= 0.94; S.hand[3] *= 0.94;
       const w = innerWidth / innerHeight; for (const [i, goal] of [[0, S.hand[0] ? S.hand[0] / w - 0.5 : 0], [1, S.hand[0] ? S.hand[1] - 0.5 : 0]]) { S.lean[i] += (goal - S.lean[i]) * (1 - Math.exp(-dt * 2)); S.cam[i] = 0.10 * S.lean[i] + (i ? 0.03 * Math.cos(S.t * 0.11) + 0.06 * Math.min(1, sy) : 0.05 * Math.sin(S.t * 0.13)); }
 
       S.box = S.base; // (the painting holds still: the whole head is drawn back into a frame instead, front.css --zs)
-      step(dt, sy, sy - S.sy); S.sy = sy; show(sy);
+      step(dt, sy, sy - S.sy); S.sy = sy;
+      if (S.quench) { if (S.quench.t < 5) reelIn(); S.matter.frame(S.quench.t, dt, S.box, (to) => show(sy, to)); } else show(sy);
       // sixty a second, whatever the machine: the picture's grid made coarser when frames stay late (three times running: a page that loads is late too)
-      S.ms.push(gap); S.sum = (S.sum || 0) + gap; if (S.sum > 800) { S.sum = 0; const q = Math.ceil(S.ms.length * 0.92); const m = S.ms.sort((a, b) => a - b).slice(0, q).reduce((a, b) => a + b) / q; S.ms = []; S.fps = 1000 / m; S.slow = m > (S.shot || S.burn < 1 ? 18 : 36) ? (S.slow || 0) + 1 : 0; if (S.slow > 2 && S.scale > 0.6) { S.slow = 0; S.scale *= 0.85; size(); } }
+      S.ms.push(gap); S.sum = (S.sum || 0) + gap; if (S.sum > 800) { S.sum = 0; const q = Math.ceil(S.ms.length * 0.92); const m = S.ms.sort((a, b) => a - b).slice(0, q).reduce((a, b) => a + b) / q; S.ms = []; S.fps = 1000 / m; S.slow = m > (S.quench || S.burn < 1 ? 18 : 36) ? (S.slow || 0) + 1 : 0; if (S.slow > 2 && !S.quench && S.scale > 0.6) { S.slow = 0; S.scale *= 0.85; size(); } }
     };
-    S.wake = () => {}; S.rest = () => {};
+    S.size = size; S.prepare = () => { if (!S.matter && S.ready && window.Quench) S.matter = Quench(gl, program, { noise: 0, maps: 5, film: 2 }); return S.matter; };
+    S.wake = () => {}; S.rest = () => {}; S.snap = () => { show(0); return createImageBitmap(cv); }; // (the picture as it stands, for ground.js)
     addEventListener('pointermove', (e) => { const h = innerHeight; const x = e.clientX / h; const y = e.clientY / h; const f = 6; S.hand = [x, y, Math.max(-0.7, Math.min(0.7, (x - (S.px ?? x)) * f)), Math.max(-0.7, Math.min(0.7, (y - (S.py ?? y)) * f))]; S.px = x; S.py = y; }, { passive: true });
     const noise = new Image(); noise.src = 'home/img/noise.png';
-    const pic = (n) => { const im = new Image(); im.src = `home/img/${n}.webp`; return im; }; const maps = pic('maps'); const plate = pic('cuts');
+    const pic = (n) => { const im = new Image(); im.src = `home/img/${n}.webp`; return im; }; const maps = pic('maps');
     Promise.all([noise, paint, maps].map((x) => x.decode())).then(() => {
       gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, noise); gl.generateMipmap(gl.TEXTURE_2D); gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, paint); gl.generateMipmap(gl.TEXTURE_2D);
       for (const [u, im] of [[5, maps]]) { gl.activeTexture(gl.TEXTURE0 + u); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); }
       const b = tex(8, gl.LINEAR, gl.CLAMP_TO_EDGE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1024, 1024, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); const bf = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, bf); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, b, 0); gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, null);
       set(bake, 1024, 1024, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.deleteFramebuffer(bf); gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, b); gl.activeTexture(gl.TEXTURE3);
-      plate.decode().then(() => { gl.activeTexture(gl.TEXTURE7); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, plate); }, () => {});
       size(); S.ready = true; warm(); S.sy = 0 /* (held: the head stays put in its frame) */; show(S.sy); root.classList.add('gl'); S.still = reduce; S.wake(); if (!reduce) requestAnimationFrame(tick); else addEventListener('scroll', () => show(0 /* (held: the head stays put in its frame) */), { passive: true });
     }).catch((e) => console.warn(e));
     cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); S.ready = false; root.classList.remove('gl'); });
@@ -191,23 +177,24 @@ void main() {
     const over = e.target.closest && e.target.closest('a, button, p, h1'); const n = over ? null : NOTES.find(([a, b, c, d]) => ((x - a) / c) ** 2 + ((y - b) / d) ** 2 < 1); note.classList.toggle('on', !!n); if (n) { note.textContent = n[4]; note.style.transform = `translate(${Math.min(e.clientX + 18, innerWidth - 270)}px, ${Math.min(e.clientY + 22, h - 60)}px)`; }
   }, { passive: true });
 
-  if (/[?&]goto=(\w+)/.test(location.search)) { const id = RegExp.$1; addEventListener('load', () => { setTimeout(() => { const el = document.getElementById(id); if (el) scrollTo({ top: el.offsetTop, behavior: 'instant' }); }, 600); }); }
+  if (/[?&]goto=(\w+)/.test(location.search)) { const id = RegExp.$1; addEventListener('load', () => { setTimeout(() => { const el = document.getElementById(id); if (window.Xmb && Xmb.go(id, 'instant')) return; if (el) scrollTo({ top: el.offsetTop, behavior: 'instant' }); }, 600); }); }
   /* ---- going down: headings struck letter by letter; the head drawn back into a frame ---- */
   const split = (el) => { const t = el.textContent; el.setAttribute('aria-label', t.trim()); el.textContent = ''; [...t].forEach((ch, i) => { const c = document.createElement('span'); c.className = 'c'; c.setAttribute('aria-hidden', 'true'); c.style.setProperty('--i', i); c.textContent = ch; el.append(c); }); };
   for (const a of document.querySelectorAll('.side a')) { const i = a.querySelector('i'); const n = [...a.childNodes].find((x) => x.nodeType === 3 && x.textContent.trim()); if (!n) continue; const w = document.createElement('b'); w.style.fontWeight = 'inherit'; w.textContent = n.textContent.trim(); n.replaceWith(' ', w); split(w); w.removeAttribute('aria-label'); if (i) i.after(' '); }
+  split($('#name'));
   const heads = [...document.querySelectorAll('.chars')]; heads.forEach(split);
   if (reduce) heads.forEach((h) => h.classList.add('in'));
   else { const seen = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }, { threshold: 0.2 }); heads.forEach((h) => seen.observe(h)); }
-  // the head drawn back into a frame (a), then lifted away (b), the page coming up under it (2D only: a 3D tilt of the canvas cost every frame)
+  // the head drawn back (a) and gone (b); the painting itself is then ground.js's
   const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
-  const held = ['.field', '.paint', '.hero', '.frame0'].map((q) => $(q)).filter(Boolean); let heldKey = '';
+  const held = ['.field', '.paint', '.hero'].map((q) => $(q)).filter(Boolean); let heldKey = '';
   let outQ = false; const out = () => {
     outQ = false; const p = scrollY / innerHeight; const a = ease(p / 0.75); const b = ease((p - 0.8) / 0.85);
-    // (set on the four layers that move, not on the root: a root variable restyles the whole page at every scroll)
-    const v = [['--zs', (1 - 0.5 * a - 0.12 * b).toFixed(4)], ['--zy', `${(-0.36 * b * innerHeight).toFixed(1)}px`], ['--zo', (1 - b).toFixed(3)], ['--zf', (a * (1 - b)).toFixed(3)]];
+    // (set on the layers that move, not on the root: a root variable restyles the whole page at every scroll)
+    const v = [['--zs', (1 - 0.5 * a - 0.14 * b).toFixed(4)], ['--zo', (1 - b).toFixed(3)], ['--zh', (1 - ease(p / 0.42)).toFixed(3)]];
     const key = v.map((x) => x[1]).join(); if (key !== heldKey) { heldKey = key; for (const el of held) for (const [k, x] of v) el.style.setProperty(k, x); }
     if (root.classList.contains('past') !== b >= 1) root.classList.toggle('past', b >= 1);
-    if (field && !reduce) { const off = b >= 1; if (off !== !!field.off) { field.off = off; field.still = off; if (!off) field.wake(); } } // (out of sight: no frames drawn)
+    if (field && !reduce) { const off = p > 0.012; if (off !== !!field.off) { field.off = off; field.still = off; if (!off) field.wake(); } } // (left: it stops where it is)
   };
   addEventListener('scroll', () => { if (!outQ) { outQ = true; requestAnimationFrame(out); } }, { passive: true }); addEventListener('resize', out); out();
 
@@ -222,46 +209,6 @@ void main() {
     const seen2 = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { for (const m of e.target.watch) m.classList.add('in'); seen2.unobserve(e.target); } }, { rootMargin: '0px 0px 10% 0px' });
     for (const m of marks) { const t = m.classList.contains('scan') ? m.closest('article, section') : m; (t.watch ||= []).push(m); seen2.observe(t); } }
 
-
-  /* ---- the painting as a plate: its edges ruled in centimetres (60.5 cm a side), Fig. 1 at their corner, its parts
-     lettered and led out into the dark on its left, its two centre lines; the pointer read off the rules ---- */
-  const plot = $('.plot'); const CM = 60.5; const PARTS = [['a', 0.31, 0.52, 'two faces, at a balcony'], ['b', 0.66, 0.27, 'the houses lean in over them'], ['c', 0.36, 0.67, 'the street below, its passers-by']];
-  let plate = null; // (the box: left, top, side, in px; the rules' place; the pointer's marks)
-  const svg = (tag, a, text) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; plot.append(e); return e; };
-  function chart() {
-    if (!plot) return; const w = innerWidth; const h = innerHeight; plot.textContent = ''; plate = null; if (w < 768) return;
-    plot.setAttribute('viewBox', `0 0 ${w} ${h}`); const rem = parseFloat(getComputedStyle(root).fontSize); const pad = Math.min(2.6 * rem, Math.max(1.1 * rem, 0.024 * w));
-    const s = Math.max(0.6 * w, 1.04 * h); const x0 = Math.round(w * 1.03 - s); const y0 = -0.05 * s; const u = s / CM; // (as front.js S.base: where the field draws it)
-    const top = Math.round(pad + 4.4 * rem); const right = w - pad; const cap = $('.cap'); const foot = Math.round((cap ? cap.getBoundingClientRect().top : h - 4 * rem) - 1.4 * rem);
-    // the rules: a tick a centimetre, longer every 5, numbered every 10, from the painting's own edges
-    svg('line', { class: 'r', x1: x0, y1: top, x2: right, y2: top }); svg('line', { class: 'r', x1: x0, y1: top, x2: x0, y2: foot });
-    for (let c = 0; c <= CM; c += 1) {
-      const x = Math.round(x0 + c * u); const l = c % 10 === 0 ? 9 : c % 5 === 0 ? 6 : 3; if (x <= right) { svg('line', { class: 't', x1: x, y1: top, x2: x, y2: top - l }); if (c % 10 === 0 && c && x < right - 20) svg('text', { class: 'n', x, y: top - 13, 'text-anchor': 'middle' }, c); }
-      const y = Math.round(y0 + c * u); if (y > top && y < foot) { svg('line', { class: 't', x1: x0, y1: y, x2: x0 - l, y2: y }); if (c % 10 === 0) svg('text', { class: 'n', x: x0 - 13, y: y + 3, 'text-anchor': 'end' }, c); }
-    }
-    svg('path', { class: 'r', d: `M${right} ${top}v${10}M${right} ${foot}v${-10}h${-10}M${x0} ${foot}h${10}` }); // (the plate's other corners)
-    svg('text', { class: 'no', x: x0 - 13, y: top - 13, 'text-anchor': 'end' }, 'Fig. 1'); svg('text', { class: 'n', x: right, y: top - 24, 'text-anchor': 'end' }, 'cm');
-    const xy = svg('text', { class: 'xy', x: x0 - 13, y: top + 16, 'text-anchor': 'end' }, '');
-    // the centre lines, the construction under the picture
-    const cx = Math.round(x0 + s / 2); const cy = Math.round(y0 + s / 2); svg('line', { class: 'c', x1: cx, y1: top, x2: cx, y2: foot }); svg('line', { class: 'c', x1: x0, y1: cy, x2: right, y2: cy });
-    // the parts, led out left past the rule to where there is room
-    const room = x0 - 30 - (pad + 14 * rem);
-    for (const [k, px, py, say] of PARTS) {
-      const x = Math.round(x0 + px * s); const y = Math.round(y0 + py * s); if (y < top + 30 || y > foot - 10 || x > right - 10) continue;
-      svg('circle', { cx: x, cy: y, r: 7, class: 'l' }); svg('circle', { cx: x, cy: y, r: 1.6, class: 'dot' }); svg('line', { class: 'l', x1: x - 7, y1: y, x2: x0 - 30, y2: y });
-      svg('text', { class: 'k', x: x0 - 36, y: y + 3.5, 'text-anchor': 'end' }, k); if (room > 190) svg('text', { class: 'say', x: x0 - 50, y: y + 4.5, 'text-anchor': 'end' }, say);
-    }
-    const mx = svg('line', { class: 'hit', x1: 0, y1: top, x2: 0, y2: top - 9, visibility: 'hidden' }); const my = svg('line', { class: 'hit', x1: x0, y1: 0, x2: x0 - 9, y2: 0, visibility: 'hidden' });
-    plate = { x0, y0, s, u, top, right, foot, xy, mx, my };
-  }
-  chart(); document.fonts.ready.then(chart); let charting = 0; addEventListener('resize', () => { clearTimeout(charting); charting = setTimeout(chart, 120); });
-  addEventListener('pointermove', (e) => {
-    if (!plate || e.pointerType === 'touch') return; const p = plate; const x = e.clientX; const y = e.clientY;
-    const on = scrollY < innerHeight * 0.3 && x >= p.x0 && x <= p.right && y >= p.top && y <= p.foot;
-    for (const m of [p.mx, p.my]) m.setAttribute('visibility', on ? 'visible' : 'hidden'); if (!on) { p.xy.textContent = ''; return; }
-    p.mx.setAttribute('x1', x); p.mx.setAttribute('x2', x); p.my.setAttribute('y1', y); p.my.setAttribute('y2', y);
-    p.xy.textContent = `x ${((x - p.x0) / p.u).toFixed(1)}  y ${((y - p.y0) / p.u).toFixed(1)}`;
-  }, { passive: true });
 
   /* ---- the versions: each with its picture; leaving for one, its colour comes up ---- */
   const nameOf = (a) => a.getAttribute('href').replace(/\/$/, '').split('/').pop();
@@ -292,7 +239,7 @@ void main() {
 
   async function open() {
     const id = cue += 1; const on = () => id === cue && mode === 'open'; mode = 'open'; if (field) field.wake(); hushed = false; try { sessionStorage.setItem('film', '1'); } catch { /* (it will play again) */ }
-    scrollTo(0, 0); root.classList.remove('set'); root.classList.add('intro'); reel.className = 'reel'; reel.hidden = false; frame.style.clipPath = ''; for (const x of frame.getAnimations()) x.cancel();
+    scrollTo(0, 0); root.classList.remove('set', 'quenched'); root.classList.add('intro'); reel.className = 'reel'; reel.hidden = false; frame.style.clipPath = ''; for (const x of frame.getAnimations()) x.cancel();
     if (navigator.connection && navigator.connection.saveData) { mode = 'page'; reveal(); return; }
     const kind = video.canPlayType('video/webm; codecs="av01.0.08M.08, opus"') ? 'webm' : 'mp4'; video.src = `${video.dataset.src}.${kind}?v=${video.dataset.v || 0}`; video.load(); // (v: which cut, so that a browser holding another one fetches this one)
     const can = new Promise((r) => { video.oncanplay = () => r(true); video.onerror = () => r(false); });
@@ -305,24 +252,20 @@ void main() {
     play().catch(() => { if (on()) burn(700); });
     const d = seal.getBoundingClientRect(); const box = `${d.top}px ${innerWidth - d.right}px ${innerHeight - d.bottom}px ${d.left}px`;
     go(tag, [{ opacity: 1 }, { opacity: 0 }], 260); go(seal, [{ opacity: 1 }, { opacity: 0 }], 500);
-    await go(frame, [{ clipPath: `inset(${box})` }, { clipPath: 'inset(0px 0px 0px 0px)' }], 1100, 'cubic-bezier(.7,0,.2,1)'); if (!on()) return; reel.classList.add('open'); for (const q of frame.getAnimations()) q.cancel(); frame.style.clipPath = 'none';
+    await go(frame, [{ clipPath: `inset(${box} round 50%)` }, { clipPath: 'inset(0px 0px 0px 0px round 0%)' }], 1100, 'cubic-bezier(.7,0,.2,1)'); if (!on()) return; reel.classList.add('open'); for (const q of frame.getAnimations()) q.cancel(); frame.style.clipPath = 'none';
     let last = -1; let still = 0; const watch = () => { // (the end near: it burns; stuck on a slow line: on to the page)
-      if (!on()) return; if (video.ended) { burn(900); return; } if (video.currentTime > video.duration - AFTER + CUTS[0]) { if (field && field.ready) cuts(); else burn(900); return; }
+      if (!on()) return; if (video.ended) { burn(900); return; } if (field && video.currentTime > 1) field.prepare();
+      if (video.currentTime > video.duration - AFTER + FROM) { if (field && field.matter) quench(); else burn(900); return; }
       still = video.currentTime === last && !document.hidden ? still + 1 : 0; last = video.currentTime; if (still > 240) { burn(900); return; } requestAnimationFrame(watch);
     }; watch();
   }
-  /** From the explosion to the page, on the film's own clock (its sound has the same cuts). */
-  function cuts() {
-    mode = 'cuts'; const id = cue; const t0 = performance.now(); const from = video.currentTime; let set = false;
+  /** From the explosion to the page: the quench, on the film's own clock (its sound goes on under it). */
+  let rush = 1; function quench() {
+    mode = 'quench'; const id = cue; const base = video.duration - AFTER + FROM; const M = field.matter; let last = performance.now(); let set = false; rush = 1; M.reset(); field.quench = { t: 0 }; field.size();
     const next = (now) => {
-      if (id !== cue) return; const t = Math.max((now - t0) / 1000 * (video.paused ? 1 : 0) + from, video.currentTime) - (video.duration - AFTER); reel.classList.add('burn');
-      let i = CUTS.length - 1; while (i > 0 && t < CUTS[i]) i -= 1;
-      if (i < SCENES.length) { const [kind, a, b, x, y] = SCENES[i]; const u = Math.min(1, Math.max(0, (t - CUTS[i]) / (CUTS[i + 1] - CUTS[i]))); field.shot = [kind, a * (b / a) ** u, x, y, 0.05 * Math.exp(-u * 14)]; } else {
-        const [kind, , b, x, y] = SCENES[SCENES.length - 1]; const u = Math.min(1, (t - CUTS[i]) / (LAST - CUTS[i])); const e = u < 0.5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2;
-        const z = 1 + 0.12 * u; field.shot = u < 1 ? [kind, b * z, x, y, 0] : null; field.iris = e * (Math.hypot(innerWidth / innerHeight / 2, 0.5) + 0.01); if (!set && u > 0.35) { set = true; reveal(); }
-        if (u >= 1) { field.iris = 0; if (video.ended || t > AFTER - 0.1) { end(); return; } }
-      }
-      requestAnimationFrame(next);
+      if (id !== cue) return; const dt = Math.min(0.1, (now - last) / 1000); last = now; let t = field.quench.t + dt * rush; if (rush === 1 && !video.paused && !video.ended) t += (video.currentTime - base - t) * 0.06; field.quench.t = Math.max(field.quench.t, t);
+      if (t > 0.05) reel.classList.add('burn'); if (rush > 1) video.volume = Math.max(0, video.volume - dt * 1.2);
+      if (t > 7.0 && !set) { set = true; root.classList.add('quenched'); reveal(); } if (t >= M.END) { end(); return; } requestAnimationFrame(next);
     }; requestAnimationFrame(next);
   }
   /** The film burns away in `ms`, and the page sets itself behind. */
@@ -336,8 +279,8 @@ void main() {
     }; requestAnimationFrame(next);
   }
   function reveal() { root.classList.add('set'); root.classList.remove('intro'); if (mode === 'page') end(); }
-  function end() { mode = 'page'; if (field) { field.shot = null; field.iris = 0; field.zoom = 1; field.held = 1; field.rest(); } reel.hidden = true; video.pause(); video.volume = 1; }
-  function skip() { if (mode === 'page' && root.classList.contains('intro')) { reveal(); return; } if (mode === 'open') { cue += 1; burn(1100); } else if (mode === 'cuts') { cue += 1; reveal(); end(); } }
+  function end() { mode = 'page'; if (field) { const was = field.quench; field.quench = null; if (was) field.size(); field.zoom = 1; field.held = 1; field.rest(); } reel.hidden = true; video.pause(); video.volume = 1; }
+  function skip() { if (mode === 'page' && root.classList.contains('intro')) { reveal(); return; } if (mode === 'open') { cue += 1; burn(1100); } else if (mode === 'quench') rush = 4; }
   reel.querySelector('.skip').addEventListener('click', skip); for (const b of document.querySelectorAll('.again')) b.addEventListener('click', open);
   window.Front = { skip, field, get mode() { return mode; } }; // (the tests')
   const ready = document.fonts ? Promise.race([document.fonts.load('700 80px "Inter front"'), wait(1500)]) : Promise.resolve();

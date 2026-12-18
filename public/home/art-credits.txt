@@ -11,6 +11,17 @@ Otto von Guericke's hemispheres at Magdeburg (Experimenta nova, 1672)
 Tycho Brahe's mural quadrant (Astronomiae instauratae mechanica, 1598)
   File:Mauerquadrant.jpg
 
+Prepared by tools/assets/plates.py:
+Giovanni Battista Piranesi, Carceri d'invenzione, XIV, The Gothic Arch, second edition, 1761
+  File:Giovanni Battista Piranesi - Le Carceri d'Invenzione - Second Edition - 1761 - 14 - The Gothic Arch.jpg
+Athanasius Kircher, the subterranean fires, and Atlantis (Mundus subterraneus, 1665 and 1678)
+  File:Kircher Mundus Subterraneus fire canals.jpg
+  File:Atlantis Kircher Mundus subterraneus 1678.jpg
+Johannes Hevelius, the long telescope (Machinae coelestis, 1673)
+  File:Houghton Typ 620.73.451 - Johannes Hevelius, Machinae coelestis, 1673.jpg
+Robert Hooke, cloth under the lens (Micrographia, 1665)
+  File:Micrographia Schem 3.jpg
+
 Passed into, on the page (tools/assets/painting.py):
 Umberto Boccioni, La citta che sale, 1910, Museum of Modern Art, New York
   File:The City Rises by Umberto Boccioni 1910.jpg
@@ -22,3 +33,11 @@ The painting's depth: Depth Anything V2 (small; Apache 2.0), corrected by hand.
 
 Computed: the trajectories (Coulomb and Woods-Saxon forces), the scattered wave (partial waves on a hard
 sphere), the volatility surface (SVI) and its price paths (Heston).
+
+The sections' marbles (The Metropolitan Museum of Art, New York, open access, CC0), redrawn as lines and a raster
+Antonio Canova, Perseus with the Head of Medusa, 1804-6, Fletcher Fund, 1967 (67.110.1): DP249452, DP250603
+  https://www.metmuseum.org/art/collection/search/204758
+Jean-Baptiste Carpeaux, Ugolino and His Sons, 1865-67, 1967 (67.250): DP247541, DP247544
+  https://www.metmuseum.org/art/collection/search/204812
+
+The mark: a barn owl redrawn in pixels after Thomas Bewick, The Yellow Owl, wood engraving, History of British Birds (1797-1804), public domain, Wikimedia Commons (Bewick Thomas Barn Owl Tyto alba.png)

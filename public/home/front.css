@@ -28,14 +28,12 @@ html.intro { overflow: hidden; }
 
 /* ---- the head, and the pages: a column, fixed, at mid-height ---- */
 .top { position: absolute; inset: 0 0 auto; z-index: 3; display: flex; align-items: center; gap: 1rem; padding: var(--pad) var(--pad) 0; }
-.mark { flex: none; } .mark img { display: block; width: 2.75rem; height: 2.75rem; }
+.mark { flex: none; } .mark img { display: block; width: 3rem; height: 3rem; }
 h1 { font-weight: 600; font-size: 1.05rem; line-height: 1; letter-spacing: -.02em; }
-.side { position: fixed; z-index: 4; left: calc(var(--pad) + 2.2vw); top: 50%; translate: 0 -50%; font-weight: 500; font-size: 1.5rem; line-height: 1; letter-spacing: -.015em; }
-.side a { position: relative; display: flex; align-items: baseline; gap: .8rem; padding: .62rem 0; text-decoration: none; transition: color .2s, transform .3s cubic-bezier(.2, .7, .2, 1); }
-.side i { font: 400 .8rem/1 var(--mono); letter-spacing: 0; color: var(--copper); transition: color .2s; }
-.side a:is(:hover, :focus-visible) { color: var(--vermilion); transform: translateX(.35rem); } .side a:is(:hover, :focus-visible) i { color: var(--vermilion); }
-.side .misc { margin-top: .5rem; font-size: .8em; } .side .misc a { color: var(--copper); } .side .misc a:hover { color: var(--vermilion); }
-.side .again { display: flex; align-items: baseline; gap: .7rem; margin-top: .9rem; padding: .75rem .6rem .48rem 0; border-top: 1px solid var(--cream); text-decoration: none; transition: color .2s; } .side svg { width: .62rem; margin-right: .16rem; fill: var(--vermilion); } .side .again:hover { color: var(--vermilion); }
+.side { position: fixed; z-index: 4; left: calc(var(--pad) + 5.5vw); top: 50%; translate: 0 -50%; font: italic 400 clamp(1.35rem, 1.8vw, 1.95rem)/1 var(--serif); letter-spacing: 0; }  /* (one hand, one size, one colour: the prose's) */
+.side a { position: relative; display: flex; align-items: baseline; padding: .5rem 0; text-decoration: none; transition: color .2s, transform .3s cubic-bezier(.2, .7, .2, 1); }
+.side a:is(:hover, :focus-visible) { color: var(--vermilion); transform: translateX(.35rem); }
+.side .again { display: flex; align-items: baseline; gap: .45rem; padding: .5rem 0; font: inherit; letter-spacing: 0; text-decoration: none; transition: color .2s; } .side svg { order: 1; width: .45em; fill: var(--vermilion); } .side .again:hover { color: var(--vermilion); }
 .side, .top, .cap, .subjects { text-shadow: 0 0 4px rgb(24 11 16 / .9); }
 
 /* ---- the first screen ---- */
@@ -92,6 +90,8 @@ footer ul { display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; } footer .small {
 .set .front :is(.top, .side, .rules) { transition: opacity .9s .7s; }
 .set .subjects span { animation: up .9s cubic-bezier(.16, .9, .2, 1) .25s both; } .set .subjects span + span { animation-delay: .36s; } .set .subjects span + span + span { animation-delay: .47s; }
 .set :is(.lead, .cap) { animation: up .9s cubic-bezier(.16, .9, .2, 1) .8s both; }
+.quenched :is(.side a, #name) .c { animation: settle 1.5s cubic-bezier(.2, .7, .2, 1) calc(.5s + var(--i) * 45ms) backwards; } /* (the letters are spins too: they fall into line last) */
+@keyframes settle { 0% { opacity: 0; transform: rotate(calc(70deg + var(--i) * 137deg)); } 45% { opacity: 1; transform: rotate(calc(-26deg + var(--i) * 11deg)); } 72% { transform: rotate(9deg); } }
 .set .hero .eng { animation: show 1.6s ease-out .5s backwards; }
 @keyframes up { from { opacity: 0; transform: translateY(2.2rem); } } @keyframes show { from { opacity: 0; } }
 .reel { position: fixed; inset: 0; z-index: 5; overflow: hidden; background: var(--ink); }
@@ -114,8 +114,8 @@ footer ul { display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; } footer .small {
 /* ---- a phone: the painting first, the pages in a bar at the foot ---- */
 @media (max-width: 48rem) {
   :root { --gut: var(--pad); }
-  .side { inset: auto 0 0; top: auto; translate: none; display: flex; justify-content: space-between; align-items: center; padding: .2rem var(--pad) calc(.2rem + env(safe-area-inset-bottom)); background: rgb(24 11 16 / .92); border-top: 1px solid var(--hair); font-size: clamp(.78rem, 3.6vw, 1rem); } .side ul { display: contents; } .side i, .side span { display: none; } .side a { padding: .8rem 0; } .side a:is(:hover, :focus-visible) { transform: none; }
-  .side .again { margin: 0; padding: .8rem 0; border: 0; gap: .25rem; } .side svg { width: .5rem; margin: 0; } footer { padding-bottom: 5rem; }
+  .side { inset: auto 0 0; top: auto; translate: none; display: flex; justify-content: space-between; align-items: center; padding: .2rem var(--pad) calc(.2rem + env(safe-area-inset-bottom)); background: rgb(24 11 16 / .92); border-top: 1px solid var(--hair); font-size: clamp(1rem, 4.6vw, 1.3rem); } .side ul { display: contents; } .side a { padding: .8rem 0; } .side a:is(:hover, :focus-visible) { transform: none; }
+  .side .again { margin: 0; padding: .8rem 0; } footer { padding-bottom: 5rem; }
   .paint img { width: 128vw; right: -16vw; top: 0; }
   .hero { padding-top: 58svh; padding-bottom: 5rem; } .subjects { grid-column: 1 / 13; white-space: normal; }
   .lead { grid-column: 1 / 13; grid-template-columns: 1fr; gap: 1rem; } .cap { grid-column: 1 / 13; grid-row: 3; margin-top: 1.4rem; justify-self: start; text-align: left; }
@@ -132,6 +132,7 @@ html { scroll-behavior: smooth; } @media (prefers-reduced-motion: reduce) { html
 .down span::after { content: ""; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: var(--cream); animation: fall 1.8s cubic-bezier(.6, 0, .3, 1) infinite; }
 .down:hover span::after { background: var(--vermilion); }
 @keyframes fall { to { top: 100%; } }
+#name .c { display: inline-block; white-space: pre; }
 .side a .c { display: inline-block; white-space: pre; transition: transform .35s cubic-bezier(.2, .7, .2, 1); transition-delay: calc(var(--i) * 28ms); }
 .side a:is(:hover, :focus-visible) .c { transform: translateY(-.22em); }
 @media (prefers-reduced-motion: reduce) { }
@@ -172,18 +173,13 @@ html { scroll-behavior: smooth; } @media (prefers-reduced-motion: reduce) { html
 .plates { right: 0; top: -4vh; width: 56vw; aspect-ratio: 15 / 11; background-image: url("img/trajectories.webp"); opacity: .35; mask: radial-gradient(44% 56% at 64% 47%, #000 30%, transparent); }
 @media (max-width: 48rem) { .about, .works, .contact, .else { padding-top: 8vh; padding-bottom: 5vh; } .tag span { display: none; } :is(.tycho, .guericke) { width: 120vw; } .plates { width: 140vw; } }
 
-/* ---- the head of the page drawn back into a frame (front.js sets --zs scale, --zy lift, --zo, --zf frame) ---- */
-.hero { position: sticky; top: 0; height: 100svh; min-height: 0; box-sizing: border-box; }
-.field, .paint, .hero, .frame0 { transform-origin: 50% 50%; transform: translateY(var(--zy, 0px)) scale(var(--zs, 1)); }
+/* ---- the head of the page drawn back into a frame (front.js sets --zs scale, --zo, --zh opacity; the painting then goes on in ground.js) ---- */
+.hero { position: sticky; top: 0; height: 100svh; min-height: 0; box-sizing: border-box; overflow: clip; }
+.field, .paint, .hero { transform-origin: 50% 50%; transform: scale(var(--zs, 1)); }
 .field, .hero { will-change: transform, opacity; }
-.hero, .frame0 { opacity: var(--zo, 1); } .gl .paint { opacity: 0; } .past .hero { visibility: hidden; }
+.hero { opacity: var(--zo, 1); } .ground-ok .hero { opacity: var(--zh, 1); } .grounded .field { opacity: 0; }
+.ground { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -4; pointer-events: none; visibility: hidden; } .grounded .ground { visibility: visible; } .gl .paint { opacity: 0; } .past .hero { visibility: hidden; }
 .runway { height: 95svh; position: relative; } .stop { position: absolute; top: -18svh; height: 1px; width: 1px; }
-.frame0 { position: fixed; inset: 0; z-index: -1; pointer-events: none; outline: 2px solid rgb(229 215 200 / calc(var(--zf, 0) * .9)); outline-offset: -1px; }
-.frame0::before { content: ""; position: absolute; inset: -44px; opacity: var(--zf, 0); background-repeat: no-repeat;
-  background-image: linear-gradient(var(--cream) 0 0), linear-gradient(var(--cream) 0 0), linear-gradient(var(--cream) 0 0), linear-gradient(var(--cream) 0 0), linear-gradient(var(--cream) 0 0), linear-gradient(var(--cream) 0 0), linear-gradient(var(--cream) 0 0), linear-gradient(var(--cream) 0 0);
-  background-size: 30px 2px, 2px 30px, 30px 2px, 2px 30px, 30px 2px, 2px 30px, 30px 2px, 2px 30px;
-  background-position: 0 44px, 44px 0, 100% 44px, calc(100% - 44px) 0, 0 calc(100% - 44px), 44px 100%, 100% calc(100% - 44px), calc(100% - 44px) 100%; }
-.frame0::after { content: "FIG. 0 \2014  THE PAGE, HELD \00B7  \56F3\3007"; position: absolute; left: 0; top: calc(100% + 26px); font: 400 1.1rem/1 var(--sans); letter-spacing: .1em; color: var(--copper); opacity: var(--zf, 0); white-space: nowrap; }
 .front, .hero { background-clip: padding-box; }
 
 
@@ -197,26 +193,15 @@ h2 { font-family: var(--black); font-weight: 400; letter-spacing: 0; line-height
 h1, .reel .logo b { font: 400 1.6rem/1 var(--black); letter-spacing: .01em; }
 .reel .logo b { font-size: clamp(1.7rem, 3.2vmin, 2.4rem); }
 /* metadata: small, spaced capitals, figures that line up */
-:is(.side i, .subjects, .cap, .where, .num, .meta, .seek, .tag, figcaption, footer .small, .about .more, .about li::before, .contact .hub-links .meta, .note, .crop::after, .work::before, .frame0::after) {
+:is(.subjects, .cap, .where, .num, .meta, .seek, .tag, figcaption, footer .small, .about .more, .about li::before, .contact .hub-links .meta, .note, .crop::after, .work::before) {
   font-family: var(--sans); font-weight: 500; font-size: .68rem; line-height: 1.6; letter-spacing: .09em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
 .seek a { text-transform: none; letter-spacing: .02em; font-size: 1.1em; }
-.frame0::after { font-size: 1.1rem; }
 /* prose and quotations */
 :is(.intro, .say, .aside-note, .ways .d, cite) { font-family: var(--serif); font-style: italic; font-weight: 400; text-transform: none; letter-spacing: 0; }
 .ways .d { font-size: 1.05rem; line-height: 1.35; color: var(--cream); }
 .cap cite { font-size: 1.45em; letter-spacing: 0; } .cap b { font-weight: 600; color: var(--vermilion); margin-right: .6em; }
 
-/* ---- the painting as a plate (front.js chart): its edges measured in centimetres, Fig. 1, its parts lettered and
-   led out into the dark it floats in, two lines of construction; a pointer over it is read off the rules ---- */
-.plot { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: visible; }
-.plot line, .plot path, .plot circle { stroke: var(--cream); stroke-width: 1; fill: none; shape-rendering: crispEdges; vector-effect: non-scaling-stroke; }
-.plot .r { opacity: .55; } .plot .t { opacity: .4; } .plot .c { opacity: .22; stroke-dasharray: 2 5; } .plot .l { opacity: .7; } .plot circle { shape-rendering: auto; }
-.plot .dot { fill: var(--cream); stroke: none; } .plot .hit { stroke: var(--vermilion); opacity: 1; stroke-width: 1.5; }
-.plot text { font: 500 9px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; fill: var(--cream); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: rgb(24 11 16 / .85); stroke-width: 3px; stroke-linejoin: round; }
-.plot .n { opacity: .6; } .plot .k { fill: var(--vermilion); } .plot .no { font-size: 11px; font-weight: 600; fill: var(--vermilion); } .plot .xy { opacity: .85; }
-.plot .say { font: italic 400 15px/1 var(--serif); letter-spacing: 0; text-transform: none; }
-.set .plot { animation: show 1.4s ease-out 1.1s backwards; }
-@media (max-width: 48rem) { .plot { display: none; } .cap br { display: none; } }
+@media (max-width: 48rem) { .cap br { display: none; } }
 
 /* 1: each heading struck letter by letter on a ruled line, the rule gone once it is set */
 .chars { position: relative; }
