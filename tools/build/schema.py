@@ -91,6 +91,12 @@ def references(d):
             out.append((["work", i, "at"], f"no experience with arms {w['at']!r}"))
         if w.get("img") and not (PUBLIC / "assets" / "img" / w["img"]).exists():
             out.append((["work", i, "img"], f"assets/img/{w['img']} is missing"))
+    brief = {e["arms"] for e in d["experience"] if e.get("arms") and e.get("brief")}
+    for i, t in enumerate(d["themes"]):
+        for ref in t["on"]:
+            kind, key = ref.split(":")
+            if key not in (works if kind == "work" else brief):
+                out.append((["themes", i, "on"], f"no {ref!r}" if kind == "work" else f"no experience {key!r} with a brief"))
     if len(works) != len(d["work"]):
         out.append((["work"], "two works share an id"))
     for i, p in enumerate(d["publications"]):

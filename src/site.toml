@@ -303,6 +303,7 @@ kind = "research"
 from = "2024-09"
 to = "2025-01"
 role = "Visiting research student · with Pierre Cardaliaguet"
+brief = "Mean-field games applied to monetary shocks in an economy with sticky prices."
 text = """Mean-field games applied to economics: how monetary shocks propagate in a
 general-equilibrium economy with sticky prices, through coupled
 Hamilton–Jacobi–Bellman and Fokker–Planck equations."""
@@ -319,10 +320,31 @@ kind = "research"
 from = "2023-06"
 to = "2023-08"
 role = "Research assistant · with Julia Cagé"
+brief = "Building part of a dataset of French radio and television broadcasts, for <i>Hosting Media Bias</i>."
 text = """For <i>Hosting Media Bias: Evidence from the Universe of French Broadcasts, 2002-2020</i>
 (Cagé, Hengel, Hervé &amp; Urvoy), where I am thanked as a research assistant: built part of the
 dataset of French radio and television shows, hosts and guests, used to measure who slants the news."""
 actions = [{ label = "paper", href = "https://www.econstor.eu/bitstream/10419/316855/1/cesifo1_wp11741.pdf" }]
+
+# ---- themes (the front page's Works): the research themes, each with the pieces of work (`work:` + id) and the
+# experiences (`exp:` + arms) done on it. What each is about in one sentence (a work's `text`, an experience's
+# `brief`), never a result: those are in the reports.
+
+[[themes]]
+title = "Computational nuclear physics"
+on = ["work:nuclear-emulators"]
+
+[[themes]]
+title = "Mean-field games"
+on = ["work:hybrid-quantum", "exp:ceremade"]
+
+[[themes]]
+title = "Statistical physics &amp; agent-based models"
+on = ["work:urban-morphogenesis"]
+
+[[themes]]
+title = "Empirical economics"
+on = ["exp:sciencespo"]
 
 # ---- work (cards in Work: an illumination `img`, a short text, links out): each piece of work once,
 # its outputs as actions; `at`: the experience it was done in (its arms id), if any ---------
@@ -333,9 +355,7 @@ title = "Hybrid classical-quantum algorithms"
 date = "2027"
 status = "planned"
 role = "With Mathieu Laurière · mean-field games"
-text = """Algorithms that share the work between classical and quantum processors, in two parts:
-the first for mean-field games, with Mathieu Laurière (2027); the second for nuclear physics, to be
-confirmed."""
+text = """Algorithms that share the work between classical and quantum processors, for mean-field games."""
 
 [[work]]
 id = "nuclear-emulators"
@@ -346,9 +366,7 @@ date = "2026"
 status = "completed"
 role = "M1 internship"
 alt = "Illumination of a plane wave scattering off a nucleus"
-text = """A coupled-channel scattering solver and two emulators (RBM, LROM) that reproduce it
-within 0.5&nbsp;% at the median, at a fraction of its cost, to make uncertainty quantification on
-optical potentials affordable."""
+text = """Emulators of nuclear reaction models, for uncertainty quantification on optical potentials."""
 actions = [
   { label = 'report <span class="meta">PDF</span>', href = "{{url:report}}" },
   { label = "code", href = "{{url:report_code}}" },
@@ -367,8 +385,7 @@ date = "2026-01"
 status = "ongoing"
 role = "With Raphael Raynaud · Université Paris Cité"
 alt = "Illumination of a diffusion-limited aggregation cluster in gold on green"
-text = """An agent-based city grown from Schelling segregation and diffusion-limited
-aggregation, and the fractal dimension of what it builds."""
+text = """An agent-based model of a growing city, from Schelling segregation and diffusion-limited aggregation."""
 
 # ---- publications & reports (`bib`: a file under assets/bib/, copied by the [bib] link) -
 

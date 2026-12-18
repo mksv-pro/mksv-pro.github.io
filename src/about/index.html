@@ -1,6 +1,7 @@
 <!--page
 path: about/index.html
 tab: none
+image: assets/img/og-about.png
 title: Mike Silva · graduate student in physics
 description: Mike Silva, graduate student in physics in Paris: the M2 internship and PhD sought, experience, projects and degrees.
 -->
@@ -20,7 +21,11 @@ description: Mike Silva, graduate student in physics in Paris: the M2 internship
   <meta property="og:description" content="{{description}}">
   <meta property="og:url" content="{{canonical}}">
   <meta property="og:image" content="{{og_image}}">
-  <link rel="icon" href="{{root}}assets/img/monogram.svg" type="image/svg+xml">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{name}}, {{role}}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="{{root}}home/logo.svg?v={{v:home/logo.svg}}" type="image/svg+xml">
   <link rel="preload" href="{{root}}assets/fonts/Lato-Light.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{root}}about/about.css?v={{v:about/about.css}}">
 </head>
@@ -28,7 +33,6 @@ description: Mike Silva, graduate student in physics in Paris: the M2 internship
   <header class="top">
     <span class="brand">{{name}}</span>
     <nav aria-label="Site">
-      <a class="home" href="{{home}}">&larr; Home</a>
       <a href="{{root}}cv/Mike_Silva_CV.pdf?v={{v:cv/Mike_Silva_CV.pdf}}">CV</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -45,7 +49,7 @@ description: Mike Silva, graduate student in physics in Paris: the M2 internship
   <footer class="foot" id="contact" data-spot="contact">
     <p>email: <a href="mailto:{{email}}">{{email}}</a></p>
     <p>CV: <a href="{{root}}cv/Mike_Silva_CV.pdf?v={{v:cv/Mike_Silva_CV.pdf}}">PDF</a> &middot; code: <a href="{{github}}">GitHub</a> &middot; <a href="{{linkedin}}">LinkedIn</a></p>
-    <nav class="also" aria-label="The same, elsewhere"><span>This page, otherwise:</span><ul>{{elsewhere:about}}</ul></nav>
+    <nav class="also" aria-label="The same, elsewhere"><span>This page, otherwise:</span><ul><li><a href="{{home}}">home</a></li>{{elsewhere:about}}</ul></nav>
   </footer>
   <script src="{{root}}assets/js/elsewhere.js?v={{v:assets/js/elsewhere.js}}" defer></script>
   <script src="{{root}}about/field.js?v={{v:about/field.js}}" defer></script>

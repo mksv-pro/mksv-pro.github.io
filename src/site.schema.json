@@ -122,10 +122,17 @@
         "properties": {
           "org": { "type": "string" }, "kind": { "enum": ["research", "industry", "teaching", "other"] },
           "from": { "$ref": "#/$defs/date" }, "to": { "$ref": "#/$defs/date" }, "role": { "$ref": "#/$defs/html" },
-          "text": { "$ref": "#/$defs/html" }, "logo": { "type": "string", "pattern": "^[a-z0-9-]+\\.png$" }, "actions": { "$ref": "#/$defs/actions" }, "arms": { "$ref": "#/$defs/id" },
+          "text": { "$ref": "#/$defs/html" }, "brief": { "$ref": "#/$defs/html" }, "logo": { "type": "string", "pattern": "^[a-z0-9-]+\\.png$" }, "actions": { "$ref": "#/$defs/actions" }, "arms": { "$ref": "#/$defs/id" },
           "city": { "type": "string" }, "cv_org": { "type": "string" }, "cv_role": { "type": "string" },
           "cv_text": { "type": "string" }, "cv_bullets": { "type": "array", "items": { "type": "string" } }, "cv_skip": { "type": "boolean" }
         }
+      }
+    },
+    "themes": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["title", "on"], "additionalProperties": false,
+        "properties": { "title": { "type": "string" }, "on": { "type": "array", "items": { "type": "string", "pattern": "^(work|exp):[a-z0-9-]+$" } } }
       }
     },
     "work": {

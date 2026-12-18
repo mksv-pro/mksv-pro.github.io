@@ -16,7 +16,7 @@
   <meta property="og:image" content="https://mksv-pro.github.io/assets/img/og.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#180b10">
-  <link rel="icon" href="home/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="home/logo.svg?v=84e8a14b" type="image/svg+xml">
   <link rel="alternate" type="application/atom+xml" title="Mike Silva: news" href="feed.xml">
   <script>
     // Links from before the castle had its own page (a section, a preview): they go on to it.
@@ -25,7 +25,7 @@
   <link rel="preload" href="assets/fonts/Inter-front.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/UnifrakturMaguntia-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="home/front.css?v=9e790cb7">
-  <link rel="stylesheet" href="home/xmb.css?v=adb1956a">
+  <link rel="stylesheet" href="home/xmb.css?v=5506ae40">
   <script>
     // The film opens the first page of a visit (?film: again); never for who asked for less motion.
     try { if (/[?&]film\b/.test(location.search) || (!/[?&]act=/.test(location.search) && !sessionStorage.getItem('film') && !matchMedia('(prefers-reduced-motion: reduce)').matches)) document.documentElement.classList.add('intro'); } catch (e) {}
@@ -162,27 +162,49 @@
         <h2 id="work-h" class="chars">Works</h2>
         <article class="work w1">
           <p class="num" aria-hidden="true">01</p>
-          <h3>Hybrid classical-quantum algorithms</h3>
-          <p class="meta"><span class="st planned">planned</span> <time datetime="2027">2027</time> &middot; With Mathieu Laurière · mean-field games</p>
-          <p class="say scan">Algorithms that share the work between classical and quantum processors, in two parts:
-the first for mean-field games, with Mathieu Laurière (2027); the second for nuclear physics, to be
-confirmed.</p>
+          <h3>Computational nuclear physics</h3>
+          <ul class="pieces">
+            <li>
+              <p class="what"><b>Computational emulation of nuclear dynamics</b> <span class="meta">IJCLab &middot; <time datetime="2026">2026</time></span></p>
+              <p class="say">Emulators of nuclear reaction models, for uncertainty quantification on optical potentials. <span class="who">With Chloé Hebborn &amp; Patrick McGlynn.</span></p>
+              <p class="acts"><a href="https://github.com/mksv-pro/Mike-M1-Internship-IJCLab-2026/blob/main/docs/memoire_M1.pdf">report PDF</a> <a href="https://github.com/mksv-pro/Mike-M1-Internship-IJCLab-2026">code</a> <a href="emulator/">demo</a></p>
+            </li>
+          </ul>
         </article>
         <article class="work w2">
           <p class="num" aria-hidden="true">02</p>
-          <h3>Computational emulation of nuclear dynamics</h3>
-          <p class="meta"><span class="st completed">completed</span> <time datetime="2026">2026</time> &middot; M1 internship</p>
-          <p class="say scan">A coupled-channel scattering solver and two emulators (RBM, LROM) that reproduce it
-within 0.5&nbsp;% at the median, at a fraction of its cost, to make uncertainty quantification on
-optical potentials affordable.</p>
-          <p class="acts"><a href="https://github.com/mksv-pro/Mike-M1-Internship-IJCLab-2026/blob/main/docs/memoire_M1.pdf">report PDF</a> <a href="https://github.com/mksv-pro/Mike-M1-Internship-IJCLab-2026">code</a> <a href="emulator/">demo</a></p>
+          <h3>Mean-field games</h3>
+          <ul class="pieces">
+            <li>
+              <p class="what"><b>Hybrid classical-quantum algorithms</b> <span class="meta"><time datetime="2027">2027</time>, planned</span></p>
+              <p class="say">Algorithms that share the work between classical and quantum processors, for mean-field games. <span class="who">With Mathieu Laurière.</span></p>
+            </li>
+            <li>
+              <p class="what"><b>CEREMADE</b> <span class="meta"><time datetime="2024-09">Sep 2024</time>&ndash;<time datetime="2025-01">Jan 2025</time></span></p>
+              <p class="say">Mean-field games applied to monetary shocks in an economy with sticky prices. <span class="who">With Pierre Cardaliaguet.</span></p>
+            </li>
+          </ul>
         </article>
         <article class="work w3">
           <p class="num" aria-hidden="true">03</p>
-          <h3>Urban morphogenesis</h3>
-          <p class="meta"><span class="st ongoing">in progress</span> <time datetime="2026-01">Jan 2026</time> &middot; With Raphael Raynaud · Université Paris Cité</p>
-          <p class="say scan">An agent-based city grown from Schelling segregation and diffusion-limited
-aggregation, and the fractal dimension of what it builds.</p>
+          <h3>Statistical physics &amp; agent-based models</h3>
+          <ul class="pieces">
+            <li>
+              <p class="what"><b>Urban morphogenesis</b> <span class="meta">Université Paris Cité &middot; <time datetime="2026-01">Jan 2026</time>, in progress</span></p>
+              <p class="say">An agent-based model of a growing city, from Schelling segregation and diffusion-limited aggregation. <span class="who">With Raphael Raynaud.</span></p>
+            </li>
+          </ul>
+        </article>
+        <article class="work w4">
+          <p class="num" aria-hidden="true">04</p>
+          <h3>Empirical economics</h3>
+          <ul class="pieces">
+            <li>
+              <p class="what"><b>Sciences Po Paris</b> <span class="meta"><time datetime="2023-06">Jun</time>&ndash;<time datetime="2023-08">Aug 2023</time></span></p>
+              <p class="say">Building part of a dataset of French radio and television broadcasts, for <i>Hosting Media Bias</i>. <span class="who">With Julia Cagé.</span></p>
+              <p class="acts"><a href="https://www.econstor.eu/bitstream/10419/316855/1/cesifo1_wp11741.pdf">paper</a></p>
+            </li>
+          </ul>
         </article>
       </section>
 
@@ -227,7 +249,7 @@ aggregation, and the fractal dimension of what it builds.</p>
   </div>
   <div class="reel" hidden>
     <div class="logo"><img src="home/logo.svg?v=84e8a14b" alt="a barn owl"><span><b>Mike Silva</b></span></div>
-    <div class="frame"><video playsinline preload="none" data-src="home/film" data-v="v3"></video></div>
+    <div class="frame"><video playsinline preload="none" data-src="home/film" data-v="v4"></video></div>
     <p class="aside"><a href="about/">about</a> <button class="sound" type="button">mute</button> <button class="skip" type="button">skip</button></p>
   </div>
   <script src="home/quench.js?v=82d7acdb" defer></script>

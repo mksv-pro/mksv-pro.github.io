@@ -196,10 +196,6 @@ def quenched(m):
     out = np.clip((end - .05 - s) / 2.2, 0, 1) ** 1.4; hot = np.where(s < 2.6, 1, np.exp(-(s - 2.6) * .85)); gust = 1 + .25 * np.sin(2 * np.pi * (2.3 * S + np.array([0, .4])) + 2 * np.sin(2 * np.pi * .7 * S))
     b += .95 * (np.sin(2 * np.pi * (31 * x + 16 * (1 - np.exp(-x / .22)))) * np.exp(-x / 1.5))[:, None]                                      # the blast
     b += band(18, 130, m) * (.95 * np.exp(-x / 3.2))[:, None] + band(160, 2200, m) * (.55 * ease(.3 - HOLD, 1.2) * (1 - ease(2.2, 5.2)))[:, None] * gust   # its roar, spreading
-    n = rng.poisson(900 * hot * ease(1.5, 2.8) / SR); grains = np.zeros((m, 2))                                                                   # the spins turning over
-    for k in np.flatnonzero(n):
-        L = min(700, m - k); f = 10 ** rng.uniform(2.7, 3.75); pan = rng.uniform(.1, .9); g = np.sin(2 * np.pi * f * x[:L]) * np.exp(-x[:L] / .0028) * rng.uniform(.2, 1) ** 2; grains[k:k + L] += g[:, None] * [1 - pan, pan]
-    b += .30 * grains
     chord = np.array([73.42, 110, 146.83, 220, 293.66, 369.99, 440, 659.26]); apart = 1 - ease(3.0, 7.4); drift = np.cumsum(rng.standard_normal((m // 480 + 2, 30)), axis=0); drift -= np.linspace(0, 1, len(drift))[:, None] * drift[-1]
     for v in range(30):                                                                                                                          # the voices falling into line
         f = chord[v % 8] * (1 + .0012 * rng.normal()); off = rng.uniform(-1.1, 1.1) * apart + .035 * hot * np.interp(x, np.arange(len(drift)) * .01, drift[:, v]); pan = rng.uniform(.1, .9)
@@ -226,7 +222,7 @@ def geiger(n):
 
 def sound(path):
     """Rumble and metal under the fire, a blow at each cut, the price's ticks; then the quench, as the page shows it:
-    the blast and its roar, a crackle of spins as dense as the bath is hot, and thirty voices each at its own pitch
+    the blast and its roar, and thirty voices each at its own pitch
     and wavering, drawn into tune as it cools; low blows under them, and one chord is what is left."""
     cuts = np.cumsum([0] + [s[2] for s in SHOTS]) / FPS; boom = cuts[-1]; T = boom + AFTER / FPS
     t = np.arange(int(T * SR)) / SR; a = np.zeros((len(t), 2)); n0 = int(boom * SR)
@@ -247,7 +243,7 @@ def sound(path):
 
 if __name__ == "__main__":
     if "sound" in sys.argv:                       # (the sound made again from the explosion on; the pictures and what comes before, whichever the cut, left as they are)
-        snd = OUT / "film.wav"; sound(snd); old = OUT / "film-old.wav"; src = HOME / "film.mp4"; subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-ar", str(SR), "-ac", "2", old], check=True)
+        snd = OUT / "film.wav"; old = OUT / "film-old.wav"; src = HOME / "film.mp4"; subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", snd if snd.exists() else src, "-ar", str(SR), "-ac", "2", old], check=True); sound(snd)
         x, y = (np.frombuffer(wave.open(str(f), "rb").readframes(1 << 30), "<i2").reshape(-1, 2) for f in (old, snd)); k = int(AFTER / FPS * SR)
         n = round(float(subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=duration", "-of", "csv=p=0", src])) * SR) - k
         with wave.open(str(snd), "wb") as f: f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes(np.vstack([x[:n], y[len(y) - k:]]).astype("<i2").tobytes())

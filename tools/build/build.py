@@ -281,18 +281,33 @@ def shinbun_quest():
 
 
 def front_works():
-    """The works on the front page: a numeral, the title, what it is, its outputs."""
-    out = []
-    for n, p in enumerate(DATA["work"], 1):
-        acts = " ".join(f'<a href="{a["href"]}">{re.sub(r"<[^>]+>", "", a["label"]).strip()}</a>' for a in p.get("actions", []))
-        out.append(f"""        <article class="work w{n}">
+    """The works on the front page, by research theme: under each, the projects and experiences, a sentence and their links."""
+    works = {w["id"]: w for w in DATA["work"]}
+    posts = {e["arms"]: e for e in DATA["experience"] if e.get("arms")}
+
+    def item(ref):
+        kind, key = ref.split(":")
+        e = posts[key] if kind == "exp" else posts.get(works[key].get("at"))
+        w = works[key] if kind == "work" else None
+        head = w["title"] if w else e["org"]
+        parts = (w["role"].split(" · ") if w and not e else e["role"].split(" · ")); who = next(x for x in parts if x.lower().startswith("with "))
+        place = e["org"] if w and e else next((x for x in parts if x.startswith("Université")), "") if w else ""
+        date = when(w["date"]) if w else span(e["from"], e.get("to"))
+        state = f', {STATUS[w["status"]]}' if w and w.get("status") in ("planned", "ongoing") else ""
+        acts = " ".join(f'<a href="{a["href"]}">{re.sub(r"<[^>]+>", "", a["label"]).strip()}</a>' for a in (w or e).get("actions", []))
+        return f"""            <li>
+              <p class="what"><b>{head}</b> <span class="meta">{place + " &middot; " if place else ""}{date}{state}</span></p>
+              <p class="say">{w["text"] if w else e["brief"]} <span class="who">{who[:1].upper()}{who[1:]}.</span></p>{f"""
+              <p class="acts">{acts}</p>""" if acts else ""}
+            </li>"""
+
+    return "\n".join(f"""        <article class="work w{n}">
           <p class="num" aria-hidden="true">{n:02d}</p>
-          <h3>{p["title"]}</h3>
-          <p class="meta"><span class="st {p.get("status", "")}">{STATUS.get(p.get("status"), "")}</span> {when(p["date"])} &middot; {p["role"]}</p>
-          <p class="say scan">{p["text"]}</p>{f"""
-          <p class="acts">{acts}</p>""" if acts else ""}
-        </article>""")
-    return "\n".join(out)
+          <h3>{t["title"]}</h3>
+          <ul class="pieces">
+{chr(10).join(item(r) for r in t["on"])}
+          </ul>
+        </article>""" for n, t in enumerate(DATA["themes"], 1))
 
 
 STATUS = {"completed": "completed", "ongoing": "in progress", "planned": "planned"}
@@ -754,7 +769,7 @@ def plain_body():
         for e in DATA["experience"]]))
     body.append(section("projects", "Projects", [
         plain_entry(f'<b>{p["title"]}</b>, {p["role"][0].lower()}{re.sub(r" · | &middot; ", ", ", p["role"])[1:]}, {when(p["date"])}',
-                    first_sentence(p.get("cv_text") or p["text"]), links(p), spot_work(p))
+                    first_sentence(p["text"]), links(p), spot_work(p))
         for p in DATA["work"] if not p.get("at")]))
     body.append(section("publications", "Publications", [
         plain_entry(f'<a href="{p["href"]}">{p["title"]}</a>', p["venue"] + ".", "")
@@ -825,7 +840,7 @@ def render(src):
         "description": meta["description"],
         "msg": meta.get("msg") or DATA["news"][0]["msg"],
         "canonical": url_of(rel),
-        "og_image": SITE + "assets/img/og.png",
+        "og_image": SITE + meta.get("image", "assets/img/og.png"),
         "name_tag": "h1" if is_castle else "p",
         "name": s["name"], "role": s["role"], "place": s["place"],
         "email": s["email"], "github": s["github"], "linkedin": s.get("linkedin", ""),

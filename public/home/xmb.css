@@ -40,6 +40,12 @@ html:not(.xmb-on) .atlantis { display: none; }
 @media (prefers-reduced-motion: reduce) { .xmb-on .work.on :is(.say, .acts) { animation: none; } }
 .xmb-on .stage .scan { clip-path: none; animation: none; } .xmb-on .stage .scan::after { content: none; }
 
+/* (Works: a theme, under it its pieces; the sentence and the links come with the theme pointed at) */
+.pieces { margin-top: .3rem; } .pieces li + li { margin-top: .3rem; } .pieces .who { color: var(--copper); } .pieces .acts a { margin-right: .6em; }
+.xmb-on .works .work { padding: .6rem 0 .65rem; }
+.pieces b { font: 500 .98rem/1.35 var(--sans); letter-spacing: 0; } .work .pieces .meta { display: inline; border: 0; padding: 0; margin: 0 0 0 .5em; }
+.xmb-on .work.on .pieces .say { margin-top: .15rem; font-size: 1.08rem; } .xmb-on .work.on .pieces .acts { margin-top: .2rem; }
+
 /* ---- the versions as a small terminal: a lit panel under glass, engraved corners, a serif gloss for each line ---- */
 @font-face { font-family: "Plex Mono"; src: url("../assets/fonts/IBMPlexMono-Regular.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "Plex Mono"; font-weight: 600; src: url("../assets/fonts/IBMPlexMono-SemiBold.woff2") format("woff2"); font-display: swap; }
