@@ -3,9 +3,9 @@
    and from below) its pigments are let into a slow incompressible flow that carries and cools them; the page's
    gradients are that, computed on a coarse grid and graded as a thermal camera would. Other sources lie further down.
    The painting itself is alive: seen in relief, its strokes running along themselves.
-   The opening: the mark's dial opens on the film; from its explosion, cuts on the round of the fire through archive
+   The opening: the mark's square opens on the film; from its explosion, cuts on the round of the fire through archive
    stills only (Edgerton's rapatronic fireballs, Ivy Mike, 1952: its observers, Elugelab before and after), and the
-   crater left where the island was opens, as the dial did, on the page. Skipped, the film burns away, darkest first. */
+   disc the fireball covered opens on the page. Skipped, the film burns away, darkest first. */
 (() => {
   const root = document.documentElement; const $ = (s) => document.querySelector(s);
   const front = $('.front'); const cv = $('.field'); const paint = $('.paint img'); const reel = $('.reel'); const video = reel.querySelector('video'); const frame = reel.querySelector('.frame');
@@ -13,7 +13,7 @@
   // From the film's explosion (AFTER s before its end) to the page: when each cut falls (s after it: as in tools/assets/film.py),
   // what it shows (1 the film, 6 + i the i-th still of home/img/cuts.webp, tools/assets/cuts_atlas.py), its zoom from and
   // to, and the point held at the centre: each cut matches the last one's round there, and the scale goes on growing.
-  // The last still (the disc the fireball covered) holds on while the page opens from its centre, as the dial did, to the corners.
+  // The last still (the disc the fireball covered) holds on while the page opens from its centre to the corners.
   const AFTER = 9.7; const CUTS = [3.0, 3.75, 4.4, 4.95, 5.4, 5.8, 6.1, 6.35, 6.6]; const LAST = 8.6;
   const SCENES = [[1, 1.12, 1.4, 0.5, 0.44], [6, 1.25, 1.6, 0.47, 0.42], [7, 1.2, 1.55, 0.5, 0.6], [8, 1.05, 1.25, 0.5, 0.55], [9, 1.3, 1.6, 0.27, 0.36], [10, 1.4, 1.75, 0.36, 0.38], [11, 1.1, 1.3, 0.43, 0.55], [12, 1.05, 1.12, 0.54, 0.5]];
   const FOCUS = [0.31, 0.49]; // (the shader's zoom, at rest)
@@ -104,7 +104,7 @@ vec3 cut(vec2 uv) {
 }
 void main() {
   vec2 uv = gl_FragCoord.xy / res, p = at(uv), px = gl_FragCoord.xy; float grain = texture(noise, (px + floor(t * 12.) * vec2(37., 91.)) / 256.).b - .5;
-  if (shot.x > .5) { float r = length((uv - .5) * vec2(res.x / res.y, 1.)) - iris; // (in it, the page; its rim a cream line, as the dial's)
+  if (shot.x > .5) { float r = length((uv - .5) * vec2(res.x / res.y, 1.)) - iris; // (in it, the page; its rim a cream line)
     if (r > 0.) { vec3 c = cut(uv); c = mix(c, IVO, (1. - smoothstep(1., 3., r * res.y)) * step(.001, iris)); o = vec4(c + grain * .09 * (.35 + dot(c, vec3(.4))), 1.); return; } }
   if (zoomed > 1.) { p = focus + (p - held) / zoomed; uv = vec2(p.x * res.y / res.x, 1. - p.y); }
   vec4 d = texture(dye, uv); float fine = texture(noise, (p + vec2(0., scroll)) * 1.3).r;
@@ -243,7 +243,7 @@ void main() {
       const y = Math.round(y0 + c * u); if (y > top && y < foot) { svg('line', { class: 't', x1: x0, y1: y, x2: x0 - l, y2: y }); if (c % 10 === 0) svg('text', { class: 'n', x: x0 - 13, y: y + 3, 'text-anchor': 'end' }, c); }
     }
     svg('path', { class: 'r', d: `M${right} ${top}v${10}M${right} ${foot}v${-10}h${-10}M${x0} ${foot}h${10}` }); // (the plate's other corners)
-    svg('text', { class: 'fig', x: x0 - 13, y: top - 13, 'text-anchor': 'end' }, 'Fig. 1'); svg('text', { class: 'n', x: right, y: top - 24, 'text-anchor': 'end' }, 'cm');
+    svg('text', { class: 'no', x: x0 - 13, y: top - 13, 'text-anchor': 'end' }, 'Fig. 1'); svg('text', { class: 'n', x: right, y: top - 24, 'text-anchor': 'end' }, 'cm');
     const xy = svg('text', { class: 'xy', x: x0 - 13, y: top + 16, 'text-anchor': 'end' }, '');
     // the centre lines, the construction under the picture
     const cx = Math.round(x0 + s / 2); const cy = Math.round(y0 + s / 2); svg('line', { class: 'c', x1: cx, y1: top, x2: cx, y2: foot }); svg('line', { class: 'c', x1: x0, y1: cy, x2: right, y2: cy });
@@ -304,16 +304,16 @@ void main() {
     if (navigator.connection && navigator.connection.saveData) { mode = 'page'; reveal(); return; }
     const kind = video.canPlayType('video/webm; codecs="av01.0.08M.08, opus"') ? 'webm' : 'mp4'; video.src = `${video.dataset.src}.${kind}?v=${video.dataset.v || 0}`; video.load(); // (v: which cut, so that a browser holding another one fetches this one)
     const can = new Promise((r) => { video.oncanplay = () => r(true); video.onerror = () => r(false); });
-    const logo = reel.querySelector('.logo'); const dial = logo.querySelector('img'); const tag = logo.querySelector('span'); for (const x of [dial, tag, logo, frame]) for (const q of x.getAnimations()) q.cancel();
+    const logo = reel.querySelector('.logo'); const seal = logo.querySelector('img'); const tag = logo.querySelector('span'); for (const x of [seal, tag, logo, frame]) for (const q of x.getAnimations()) q.cancel();
     const go = (el, k, ms, easing = 'cubic-bezier(.6,0,.1,1)') => el.animate(k, { duration: ms, easing, fill: 'forwards' }).finished.catch(() => {});
-    // the dial opens, turning, as an aperture; the name is drawn out from its middle; then the film is the dial opened wide
-    go(dial, [{ transform: 'rotate(-150deg) scale(.7)' }, { transform: 'none' }], 900, 'cubic-bezier(.2,.8,.1,1)'); await go(dial, [{ clipPath: 'circle(0 at 50% 50%)' }, { clipPath: 'circle(50% at 50% 50%)' }], 700); await wait(250); if (!on()) return;
+    // the seal cut from its middle out; the name drawn out from its middle; then the film is the seal opened wide
+    await go(seal, [{ clipPath: 'inset(50% 0 50% 0)' }, { clipPath: 'inset(0 0 0 0)' }], 520, 'cubic-bezier(.7,0,.2,1)'); await wait(250); if (!on()) return;
     await go(tag, [{ clipPath: 'inset(0 50%)', letterSpacing: '.3em' }, { clipPath: 'inset(0 0%)', letterSpacing: '0em' }], 650); await wait(650); if (!on()) return;
     const film = await Promise.race([can, wait(6000).then(() => false)]); if (!on()) return; if (!film) { burn(700); return; }
     play().catch(() => { if (on()) burn(700); });
-    const d = dial.getBoundingClientRect(); const cx = d.left + d.width / 2; const cy = d.top + d.height / 2; const far = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy));
-    go(tag, [{ opacity: 1 }, { opacity: 0 }], 260); go(dial, [{ transform: 'none', opacity: 1 }, { transform: 'rotate(90deg) scale(1.35)', opacity: 0, offset: 0.45 }, { transform: 'rotate(90deg) scale(1.35)', opacity: 0 }], 1100);
-    await go(frame, [{ clipPath: `circle(${d.width / 2}px at ${cx}px ${cy}px)` }, { clipPath: `circle(${far}px at ${cx}px ${cy}px)` }], 1100, 'cubic-bezier(.7,0,.2,1)'); if (!on()) return; reel.classList.add('open'); for (const q of frame.getAnimations()) q.cancel(); frame.style.clipPath = 'none';
+    const d = seal.getBoundingClientRect(); const box = `${d.top}px ${innerWidth - d.right}px ${innerHeight - d.bottom}px ${d.left}px`;
+    go(tag, [{ opacity: 1 }, { opacity: 0 }], 260); go(seal, [{ opacity: 1 }, { opacity: 0 }], 500);
+    await go(frame, [{ clipPath: `inset(${box})` }, { clipPath: 'inset(0px 0px 0px 0px)' }], 1100, 'cubic-bezier(.7,0,.2,1)'); if (!on()) return; reel.classList.add('open'); for (const q of frame.getAnimations()) q.cancel(); frame.style.clipPath = 'none';
     let last = -1; let still = 0; const watch = () => { // (the end near: it burns; stuck on a slow line: on to the page)
       if (!on()) return; if (video.ended) { burn(900); return; } if (video.currentTime > video.duration - AFTER + CUTS[0]) { if (field && field.ready) cuts(); else burn(900); return; }
       still = video.currentTime === last && !document.hidden ? still + 1 : 0; last = video.currentTime; if (still > 240) { burn(900); return; } requestAnimationFrame(watch);

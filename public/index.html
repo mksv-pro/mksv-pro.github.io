@@ -24,7 +24,7 @@
   </script>
   <link rel="preload" href="assets/fonts/Inter-front.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/UnifrakturMaguntia-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="home/front.css?v=08e47100">
+  <link rel="stylesheet" href="home/front.css?v=1a17a3eb">
   <script>
     // The film opens the first page of a visit (?film: again); never for who asked for less motion.
     try { if (/[?&]film\b/.test(location.search) || (!/[?&]act=/.test(location.search) && !sessionStorage.getItem('film') && !matchMedia('(prefers-reduced-motion: reduce)').matches)) document.documentElement.classList.add('intro'); } catch (e) {}
@@ -113,15 +113,16 @@
     <div class="rules" aria-hidden="true"></div>
 
     <header class="top">
-      <a class="mark" href="./" aria-label="Mike Silva, home"><img src="home/logo.svg?v=14a95d03" alt="MS" width="44" height="44"></a>
+      <a class="mark" href="./" aria-label="Mike Silva, home"><img src="home/logo.svg?v=96a051bc" alt="MS" width="44" height="44"></a>
       <h1 id="name">Mike Silva</h1>
     </header>
     <nav class="side" aria-label="The page">
       <ul>
-        <li><a href="#about" data-key="a"><i>01</i> about</a></li>
+        <li><a href="#about" data-key="a"><i>01</i> research</a></li>
         <li><a href="#work" data-key="w"><i>02</i> works</a></li>
-        <li><a href="#contact" data-key="c"><i>03</i> contact</a></li>
-        <li class="misc"><a href="#misc" data-key="m"><i>&#8734;</i> misc</a></li>
+        <li><a href="#archive" data-key="r"><i>03</i> archive</a></li>
+        <li><a href="#contact" data-key="c"><i>04</i> contact</a></li>
+        <li class="misc"><a href="#misc" data-key="e"><i>&#8734;</i> experiments</a></li>
       </ul>
       <button class="again" type="button"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0 10 6 0 12z"/></svg> film</button>
     </nav>
@@ -130,7 +131,7 @@
       <section class="hero" aria-labelledby="name">
         <div class="eng piranesi" aria-hidden="true"></div>
         <div class="eng trajectories" aria-hidden="true"></div>
-        <p class="subjects"><span>Nuclear physics,</span> <span>quantum computing,</span> <span>quantitative finance</span></p>
+        <p class="subjects"><span>Nuclear physics,</span> <span>quantum computation,</span> <span>quantitative economics</span></p>
         <svg class="plot" aria-hidden="true"></svg>
         <p class="cap"><b>Fig. 1</b> U.&nbsp;Boccioni, <cite>Visioni simultanee</cite>, 1911<br>oil on canvas, 60.5&thinsp;&times;&thinsp;60.5&nbsp;cm &middot; Von der Heydt-Museum, Wuppertal</p>
         <a class="down" href="#about" aria-label="Down to the page"><span></span></a>
@@ -140,33 +141,30 @@
       <section class="about" id="about" aria-labelledby="about-h">
         <i class="crop" aria-hidden="true"></i>
         <div class="eng tycho" aria-hidden="true"><i class="pl mid"></i><i class="pl near"></i></div>
-        <p class="tag" aria-hidden="true"><i>01</i><b>Who</b><span lang="ja">概要</span></p>
-        <h2 id="about-h" class="chars">About</h2>
+        <p class="tag" aria-hidden="true"><i>01</i><b>Research</b><span>three objects, one set of methods</span></p>
+        <h2 id="about-h" class="chars">Research</h2>
         <div class="lead">
           <p class="intro scan">Graduate student in physics in Paris: complex systems, quantum information, stochastic processes and numerical simulation, from nuclear reactions to economies of interacting agents.</p>
           <p class="seek"><span class="k">seeking</span> <a href="about/#seeking">M2 research internship from <time datetime="2027-03">Mar 2027</time>, then PhD from <time datetime="2027-10">Oct 2027</time></a><br><span class="k">in</span> classical and quantum complex systems</p>
         </div>
-        <ol>
-          <li>Computational nuclear physics</li>
-          <li>Quantum many-body dynamics</li>
-          <li>Machine learning for physics</li>
-          <li>Statistical physics</li>
-          <li>Mean-field games &amp; agent-based models</li>
-          <li>Macroeconomics</li>
-          <li>Algorithm–hardware co-design</li>
+        <ol class="domains">
+          <li><i>01</i><b>Nuclear physics</b><span>computational nuclear physics, scattering theory, reduced-order modelling, uncertainty quantification</span></li>
+          <li><i>02</i><b>Quantum computation</b><span>quantum algorithms, many-body dynamics, hybrid classical-quantum methods, algorithm&ndash;hardware co-design</span></li>
+          <li><i>03</i><b>Quantitative economics</b><span>stochastic control, mean-field games, agent-based models, macro-finance</span></li>
         </ol>
+        <p class="methods"><b>Across them</b> statistical physics, machine learning, stochastic processes, numerical analysis and scientific computing</p>
         <p class="more"><a href="about/">the essentials on one page &rarr;</a></p>
       </section>
 
       <section class="works" id="work" aria-labelledby="work-h">
         <i class="crop" aria-hidden="true"></i>
         <div class="eng guericke" aria-hidden="true"><i class="pl mid"></i><i class="pl near"></i></div>
-        <p class="tag" aria-hidden="true"><i>02</i><b>What</b><span lang="ja">研究</span></p>
+        <p class="tag" aria-hidden="true"><i>02</i><b>Selected works</b><span>completed, in progress, planned</span></p>
         <h2 id="work-h" class="chars">Works</h2>
         <article class="work w1">
           <p class="num" aria-hidden="true">01</p>
           <h3>Hybrid classical-quantum algorithms</h3>
-          <p class="meta"><time datetime="2027">2027</time> &middot; With Mathieu Laurière · mean-field games</p>
+          <p class="meta"><span class="st planned">planned</span> <time datetime="2027">2027</time> &middot; With Mathieu Laurière · mean-field games</p>
           <p class="say scan">Algorithms that share the work between classical and quantum processors, in two parts:
 the first for mean-field games, with Mathieu Laurière (2027); the second for nuclear physics, to be
 confirmed.</p>
@@ -174,7 +172,7 @@ confirmed.</p>
         <article class="work w2">
           <p class="num" aria-hidden="true">02</p>
           <h3>Computational emulation of nuclear dynamics</h3>
-          <p class="meta"><time datetime="2026">2026</time> &middot; M1 internship</p>
+          <p class="meta"><span class="st completed">completed</span> <time datetime="2026">2026</time> &middot; M1 internship</p>
           <p class="say scan">A coupled-channel scattering solver and two emulators (RBM, LROM) that reproduce it
 within 0.5&nbsp;% at the median, at a fraction of its cost, to make uncertainty quantification on
 optical potentials affordable.</p>
@@ -183,16 +181,46 @@ optical potentials affordable.</p>
         <article class="work w3">
           <p class="num" aria-hidden="true">03</p>
           <h3>Urban morphogenesis</h3>
-          <p class="meta"><time datetime="2026-01">Jan 2026</time> &middot; With Raphael Raynaud · Université Paris Cité</p>
+          <p class="meta"><span class="st ongoing">in progress</span> <time datetime="2026-01">Jan 2026</time> &middot; With Raphael Raynaud · Université Paris Cité</p>
           <p class="say scan">An agent-based city grown from Schelling segregation and diffusion-limited
 aggregation, and the fractal dimension of what it builds.</p>
         </article>
       </section>
 
+      <section class="archive" id="archive" aria-labelledby="archive-h">
+        <i class="crop" aria-hidden="true"></i>
+        <p class="tag" aria-hidden="true"><i>03</i><b>Archive</b><span>the record</span></p>
+        <h2 id="archive-h" class="chars">Archive</h2>
+        <div class="rec"><h3>Education</h3>
+          <ol>
+            <li><span class="d">2026–2027 (expected)</span><span class="t">MSc Physics of Complex Systems</span><span class="w">Université Paris-Saclay</span></li>
+            <li><span class="d">2026–2027 (expected)</span><span class="t">MSc Quantum Information</span><span class="w">Sorbonne Université</span></li>
+            <li><span class="d">2026–2027 (expected)</span><span class="t">MSc Economics &amp; Finance</span><span class="w">Université Paris Dauphine-PSL</span></li>
+            <li><span class="d">2025–2026</span><span class="t">BSc Economics &amp; Finance, third year (L3)</span><span class="w">Université Paris Dauphine-PSL</span></li>
+            <li><span class="d">2025–2026</span><span class="t"><a href="https://odf.u-paris.fr/fr/offre-de-formation/master-XB/sciences-technologies-sante-STS/physique-fondamentale-et-applications-K2VO0C50/master-physique-fondamentale-et-applications-m1-parcours-physique-fondamentale-JS1X77U1.html">MSc Fundamental Physics</a>, first year, <i>mention Bien</i></span><span class="w">Université Paris Cité</span></li>
+            <li><span class="d">2021–2025</span><span class="t"><a href="https://sciences.sorbonne-universite.fr/en/Masters/masters-degree-mathematics-and-applications">MSc Mathematics</a>, first year; <a href="https://sciences.sorbonne-universite.fr/en/node/3647">BSc Physics and Mathematics (double major)</a></span><span class="w">Sorbonne Université</span></li>
+            <li><span class="d">2022–2025</span><span class="t">BA Economics and Political Science</span><span class="w">Université Paris 1 Panthéon-Sorbonne</span></li>
+          </ol>
+        </div>
+        <div class="rec"><h3>Research posts</h3>
+          <ol>
+            <li><span class="d"><time datetime="2026-06">Jun</time>&ndash;<time datetime="2026-07">Jul 2026</time></span><span class="t">Research intern · with Chloé Hebborn &amp; Patrick McGlynn</span><span class="w">IJCLab</span></li>
+            <li><span class="d"><time datetime="2024-09">Sep 2024</time>&ndash;<time datetime="2025-01">Jan 2025</time></span><span class="t">Visiting research student · with Pierre Cardaliaguet</span><span class="w">CEREMADE</span></li>
+            <li><span class="d"><time datetime="2023-06">Jun</time>&ndash;<time datetime="2023-08">Aug 2023</time></span><span class="t">Research assistant · with Julia Cagé</span><span class="w">Sciences Po Paris</span></li>
+          </ol>
+        </div>
+        <div class="rec"><h3>Reports</h3>
+          <ol>
+            <li><span class="d"></span><span class="t"><a href="https://github.com/mksv-pro/Mike-M1-Internship-IJCLab-2026/blob/main/docs/memoire_M1.pdf">Computational Emulation of Nuclear Dynamics</a></span><span class="w">M1 research internship report, IJCLab &amp; Université Paris Cité (2026)</span></li>
+          </ol>
+        </div>
+        <p class="more"><a href="cv/Mike_Silva_CV.pdf?v=8f17eb52">the CV <span class="meta">PDF</span> &rarr;</a></p>
+      </section>
+
       <section class="contact" id="contact" aria-labelledby="contact-h">
         <i class="crop" aria-hidden="true"></i>
         <div class="eng vitruvius" aria-hidden="true"><i class="pl mid"></i><i class="pl near"></i></div>
-        <p class="tag" aria-hidden="true"><i>03</i><b>Where</b><span lang="ja">連絡</span></p>
+        <p class="tag" aria-hidden="true"><i>04</i><b>Contact</b><span>for research</span></p>
         <h2 id="contact-h" class="chars">Contact</h2>
       <ul class="gate-ln hub-links" style="--i:4">
         <li><a href="mailto:pro.mikesilva@gmail.com">pro.mikesilva@gmail.com</a></li>
@@ -206,15 +234,19 @@ aggregation, and the fractal dimension of what it builds.</p>
       <section class="else" id="misc" aria-labelledby="else-h">
         <i class="crop" aria-hidden="true"></i>
         <div class="eng plates" aria-hidden="true"></div>
-        <p class="tag" aria-hidden="true"><i>&#8734;</i><b>Else</b><span lang="ja">雑録</span></p>
-        <h2 id="else-h" class="chars">Misc</h2>
-        <p class="aside-note scan">Experiments: the same person, told otherwise.</p>
+        <p class="tag" aria-hidden="true"><i>&#8734;</i><b>Experiments</b><span>apart from the research</span></p>
+        <h2 id="else-h" class="chars">Experiments</h2>
+        <p class="aside-note scan">Interfaces and places built to be walked through: the same person, told otherwise. Nothing here is needed to read the rest.</p>
         <ul class="ways">
-          <li><a href="castle/"><span class="n">castle</span><span class="d">a castle to walk through</span></a></li>
-          <li><a href="shinbun/"><span class="n">shinbun</span><span class="d">the front page of a Japanese newspaper</span></a></li>
-          <li><a href="metro/"><span class="n">metro</span><span class="d">a ghost station taken over by a lab</span></a></li>
-          <li><a href="planet/"><span class="n">planet</span><span class="d">a small planet, and the cities on it</span></a></li>
+          <li class="kind">Spatial</li>
+          <li><a href="castle/"><span class="n">castle</span><span class="d">a castle to walk through: the record as rooms</span></a></li>
           <li><a href="games/"><span class="n">games</span><span class="d">a siege in a castle town, five against five</span></a></li>
+          <li class="kind">Editorial</li>
+          <li><a href="shinbun/"><span class="n">shinbun</span><span class="d">the front page of a Japanese newspaper</span></a></li>
+          <li class="kind">Architectural</li>
+          <li><a href="metro/"><span class="n">metro</span><span class="d">a ghost station taken over by a lab</span></a></li>
+          <li class="kind">Generative</li>
+          <li><a href="planet/"><span class="n">planet</span><span class="d">a small planet, and the cities on it</span></a></li>
         </ul>
       </section>
     </main>
@@ -226,10 +258,10 @@ aggregation, and the fractal dimension of what it builds.</p>
     </footer>
   </div>
   <div class="reel" hidden>
-    <div class="logo"><img src="home/logo.svg?v=14a95d03" alt="MS"><span><b>Mike Silva</b></span></div>
+    <div class="logo"><img src="home/logo.svg?v=96a051bc" alt="MS"><span><b>Mike Silva</b></span></div>
     <div class="frame"><video playsinline preload="none" data-src="home/film" data-v="v1"></video></div>
     <p class="aside"><a href="about/">about</a> <button class="sound" type="button">mute</button> <button class="skip" type="button">skip</button></p>
   </div>
-  <script src="home/front.js?v=e479402d"></script>
+  <script src="home/front.js?v=840c1e8b"></script>
 </body>
 </html>

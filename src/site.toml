@@ -81,6 +81,13 @@ knows_about = ["Computational physics", "Nuclear reactions", "Reduced-order mode
 # research interests, in order: the CV's line and the plain page's list
 drawn_to = ["Computational nuclear physics", "Quantum many-body dynamics", "Machine learning for physics",
   "Statistical physics", "Mean-field games &amp; agent-based models", "Macroeconomics", "Algorithm–hardware co-design"]
+# the front page's Research: the objects studied, each with its topics; then the methods that cross them
+research = [
+  ["Nuclear physics", "computational nuclear physics, scattering theory, reduced-order modelling, uncertainty quantification"],
+  ["Quantum computation", "quantum algorithms, many-body dynamics, hybrid classical-quantum methods, algorithm&ndash;hardware co-design"],
+  ["Quantitative economics", "stochastic control, mean-field games, agent-based models, macro-finance"],
+]
+methods = ["statistical physics", "machine learning", "stochastic processes", "numerical analysis and scientific computing"]
 alumni_of = ["Université Paris Cité", "Sorbonne Université", "Université Paris 1 Panthéon-Sorbonne"]
 languages = [["French", "native"], ["English", "fluent"], ["Portuguese", "basic"], ["German", "basic"]]
 
@@ -331,6 +338,7 @@ actions = [{ label = "paper", href = "https://www.econstor.eu/bitstream/10419/31
 id = "hybrid-quantum"
 title = "Hybrid classical-quantum algorithms"
 date = "2027"
+status = "planned"
 role = "With Mathieu Laurière · mean-field games"
 text = """Algorithms that share the work between classical and quantum processors, in two parts:
 the first for mean-field games, with Mathieu Laurière (2027); the second for nuclear physics, to be
@@ -342,6 +350,7 @@ img = "illum-nuclear.png"
 at = "ijclab"
 title = "Computational emulation of nuclear dynamics"
 date = "2026"
+status = "completed"
 role = "M1 internship"
 alt = "Illumination of a plane wave scattering off a nucleus"
 text = """A coupled-channel scattering solver and two emulators (RBM, LROM) that reproduce it
@@ -362,6 +371,7 @@ cv_role = "Université Paris Cité, supervised by Raphael Raynaud"
 cv_text = "Agent-based model coupling Schelling segregation with diffusion-limited aggregation: emergent morphologies and fractal dimension; extension with reinforcement learning under way."
 title = "Urban morphogenesis"
 date = "2026-01"
+status = "ongoing"
 role = "With Raphael Raynaud · Université Paris Cité"
 alt = "Illumination of a diffusion-limited aggregation cluster in gold on green"
 text = """An agent-based city grown from Schelling segregation and diffusion-limited

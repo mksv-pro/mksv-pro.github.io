@@ -288,15 +288,38 @@ def front_works():
         out.append(f"""        <article class="work w{n}">
           <p class="num" aria-hidden="true">{n:02d}</p>
           <h3>{p["title"]}</h3>
-          <p class="meta">{when(p["date"])} &middot; {p["role"]}</p>
+          <p class="meta"><span class="st {p.get("status", "")}">{STATUS.get(p.get("status"), "")}</span> {when(p["date"])} &middot; {p["role"]}</p>
           <p class="say scan">{p["text"]}</p>{f"""
           <p class="acts">{acts}</p>""" if acts else ""}
         </article>""")
     return "\n".join(out)
 
 
-def front_fields():
-    return "\n".join(f"          <li>{x}</li>" for x in DATA["person"]["drawn_to"])
+def front_research():
+    """The objects studied, numbered, each with its topics; then the methods that cross them (person.research, .methods)."""
+    rows = "\n".join(f'          <li><i>{n:02d}</i><b>{name}</b><span>{topics}</span></li>'
+                     for n, (name, topics) in enumerate(DATA["person"]["research"], 1))
+    return f"""<ol class="domains">
+{rows}
+        </ol>
+        <p class="methods"><b>Across them</b> {", ".join(DATA["person"]["methods"])}</p>"""
+
+
+STATUS = {"completed": "completed", "ongoing": "in progress", "planned": "planned"}
+
+
+def front_archive():
+    """The record, as on the CV and in the castle (one source: site.toml): education, research posts, reports."""
+    def rows(items):
+        return "\n".join(f'            <li><span class="d">{d}</span><span class="t">{t}</span><span class="w">{w}</span></li>' for d, t, w in items)
+    edu = [(e["dates"], e["degree"], e["school"]) for e in DATA["education"]]
+    exp = [(span(e["from"], e.get("to")), e["role"], e["org"]) for e in DATA["experience"]]
+    pub = [(when(q["date"]) if q.get("date") else "", f'<a href="{q["href"]}">{q["title"]}</a>', q["venue"]) for q in DATA["publications"]]
+    return "\n".join(f"""        <div class="rec"><h3>{h}</h3>
+          <ol>
+{rows(x)}
+          </ol>
+        </div>""" for h, x in (("Education", edu), ("Research posts", exp), ("Reports", pub)))
 
 
 def front_seek():
@@ -803,7 +826,8 @@ BLOCKS = {
     "shinbun_quest": shinbun_quest,
     "shinbun_works": shinbun_works,
     "front_works": front_works,
-    "front_fields": front_fields,
+    "front_research": front_research,
+    "front_archive": front_archive,
     "front_seek": front_seek,
     "timeline": timeline,
     "drawn_to": lambda: "\n".join(f"                <li>{x}</li>" for x in DATA["person"]["drawn_to"]),

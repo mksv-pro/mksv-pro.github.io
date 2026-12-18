@@ -1,32 +1,16 @@
-"""The mark (public/home/logo.svg): a dial, the round left where Elugelab was (Ivy Mike, 1 November 1952: the film's
-end and the cut into the page), graduated as an instrument, an index at the top, MS in blackletter (the type of the
-name and of the section titles, UnifrakturMaguntia) as outlines
-(an <img> cannot load the page's fonts). Dark inside, so that it reads on any tab.
+"""The mark (public/home/logo.svg): MS drawn, not set, on a vermilion square, a seal's place and colour on the
+page's ink. The M from straight strokes meeting at a point, the S from two arcs of one radius, one stroke width
+throughout; legible at 16 px (the tab).
 
-  uv run --no-sync python site/tools/assets/logo.py      (from EnvS/; fontTools + brotli for the woff2)
+  python3 site/tools/assets/logo.py      (from EnvS/)
 """
-import math
 from pathlib import Path
 
-from fontTools.pens.svgPathPen import SVGPathPen
-from fontTools.pens.transformPen import TransformPen
-from fontTools.ttLib import TTFont
-
-SITE = Path(__file__).resolve().parents[2]; INK, CREAM, VERMILION = "#180b10", "#e5d7c8", "#d94336"
-font = TTFont(SITE / "public/assets/fonts/UnifrakturMaguntia-Regular.woff2"); gs = font.getGlyphSet(); cmap = font.getBestCmap(); upm = font["head"].unitsPerEm
-
-def word(text, size, cx, baseline, track=0.):
-    """text set at size (units of the viewBox), centred on cx: one path."""
-    names = [cmap[ord(c)] for c in text]; adv = [gs[n].width * size / upm for n in names]; w = sum(adv) + track * (len(names) - 1)
-    pen = SVGPathPen(gs); x = cx - w / 2
-    for n, a in zip(names, adv):
-        gs[n].draw(TransformPen(pen, (size / upm, 0, 0, -size / upm, x, baseline))); x += a + track
-    return pen.getCommands()
-
-ticks = []
-for i in range(72):   # every 5 degrees; every 30 a longer one; none under the index
-    if i == 0: continue
-    a = math.radians(i * 5); r0 = 46.2; r1 = 41.6 if i % 6 == 0 else 43.9
-    ticks.append(f"M{50 + r0 * math.sin(a):.2f} {50 - r0 * math.cos(a):.2f}L{50 + r1 * math.sin(a):.2f} {50 - r1 * math.cos(a):.2f}")
-svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48.6" fill="{INK}" stroke="{CREAM}" stroke-width="1.6"/><path d="{''.join(ticks)}" stroke="{CREAM}" stroke-width=".8" stroke-linecap="butt" opacity=".8"/><path d="M50 3.2L52.2 7.6H47.8Z" fill="{VERMILION}"/><path d="{word("MS", 38, 50, 61.5, -.3)}" fill="{CREAM}"/></svg>'''
+SITE = Path(__file__).resolve().parents[2]; INK, VERMILION = "#180b10", "#d94336"
+W = 9  # the stroke
+R = 12.5  # the S's arcs
+M = "M16 76V24l17 30 17-30v52"
+S = f"M85 33a{R} {R} 0 1 0-{R} 14 {R} {R} 0 1 1-{R} 14.5"
+svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="{VERMILION}"/>'
+       f'<path d="{M}{S}" fill="none" stroke="{INK}" stroke-width="{W}" stroke-linejoin="miter"/></svg>\n')
 (SITE / "public/home/logo.svg").write_text(svg); print("logo.svg", len(svg), "bytes")

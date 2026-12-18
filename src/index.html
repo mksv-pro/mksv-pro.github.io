@@ -51,10 +51,11 @@ description: Mike Silva, graduate student in physics in Paris: complex systems, 
     </header>
     <nav class="side" aria-label="The page">
       <ul>
-        <li><a href="#about" data-key="a"><i>01</i> about</a></li>
+        <li><a href="#about" data-key="a"><i>01</i> research</a></li>
         <li><a href="#work" data-key="w"><i>02</i> works</a></li>
-        <li><a href="#contact" data-key="c"><i>03</i> contact</a></li>
-        <li class="misc"><a href="#misc" data-key="m"><i>&#8734;</i> misc</a></li>
+        <li><a href="#archive" data-key="r"><i>03</i> archive</a></li>
+        <li><a href="#contact" data-key="c"><i>04</i> contact</a></li>
+        <li class="misc"><a href="#misc" data-key="e"><i>&#8734;</i> experiments</a></li>
       </ul>
       <button class="again" type="button"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0 10 6 0 12z"/></svg> film</button>
     </nav>
@@ -63,7 +64,7 @@ description: Mike Silva, graduate student in physics in Paris: complex systems, 
       <section class="hero" aria-labelledby="name">
         <div class="eng piranesi" aria-hidden="true"></div>
         <div class="eng trajectories" aria-hidden="true"></div>
-        <p class="subjects"><span>Nuclear physics,</span> <span>quantum computing,</span> <span>quantitative finance</span></p>
+        <p class="subjects"><span>Nuclear physics,</span> <span>quantum computation,</span> <span>quantitative economics</span></p>
         <svg class="plot" aria-hidden="true"></svg>
         <p class="cap"><b>Fig. 1</b> U.&nbsp;Boccioni, <cite>Visioni simultanee</cite>, 1911<br>oil on canvas, 60.5&thinsp;&times;&thinsp;60.5&nbsp;cm &middot; Von der Heydt-Museum, Wuppertal</p>
         <a class="down" href="#about" aria-label="Down to the page"><span></span></a>
@@ -73,30 +74,36 @@ description: Mike Silva, graduate student in physics in Paris: complex systems, 
       <section class="about" id="about" aria-labelledby="about-h">
         <i class="crop" aria-hidden="true"></i>
         <div class="eng tycho" aria-hidden="true"><i class="pl mid"></i><i class="pl near"></i></div>
-        <p class="tag" aria-hidden="true"><i>01</i><b>Who</b><span lang="ja">概要</span></p>
-        <h2 id="about-h" class="chars">About</h2>
+        <p class="tag" aria-hidden="true"><i>01</i><b>Research</b><span>three objects, one set of methods</span></p>
+        <h2 id="about-h" class="chars">Research</h2>
         <div class="lead">
           <p class="intro scan">{{role}} in {{place}}: complex systems, quantum information, stochastic processes and numerical simulation, from nuclear reactions to economies of interacting agents.</p>
           {{front_seek}}
         </div>
-        <ol>
-{{front_fields}}
-        </ol>
+        {{front_research}}
         <p class="more"><a href="{{root}}about/">the essentials on one page &rarr;</a></p>
       </section>
 
       <section class="works" id="work" aria-labelledby="work-h">
         <i class="crop" aria-hidden="true"></i>
         <div class="eng guericke" aria-hidden="true"><i class="pl mid"></i><i class="pl near"></i></div>
-        <p class="tag" aria-hidden="true"><i>02</i><b>What</b><span lang="ja">研究</span></p>
+        <p class="tag" aria-hidden="true"><i>02</i><b>Selected works</b><span>completed, in progress, planned</span></p>
         <h2 id="work-h" class="chars">Works</h2>
 {{front_works}}
+      </section>
+
+      <section class="archive" id="archive" aria-labelledby="archive-h">
+        <i class="crop" aria-hidden="true"></i>
+        <p class="tag" aria-hidden="true"><i>03</i><b>Archive</b><span>the record</span></p>
+        <h2 id="archive-h" class="chars">Archive</h2>
+{{front_archive}}
+        <p class="more"><a href="{{root}}cv/Mike_Silva_CV.pdf?v={{v:cv/Mike_Silva_CV.pdf}}">the CV <span class="meta">PDF</span> &rarr;</a></p>
       </section>
 
       <section class="contact" id="contact" aria-labelledby="contact-h">
         <i class="crop" aria-hidden="true"></i>
         <div class="eng vitruvius" aria-hidden="true"><i class="pl mid"></i><i class="pl near"></i></div>
-        <p class="tag" aria-hidden="true"><i>03</i><b>Where</b><span lang="ja">連絡</span></p>
+        <p class="tag" aria-hidden="true"><i>04</i><b>Contact</b><span>for research</span></p>
         <h2 id="contact-h" class="chars">Contact</h2>
 {{hub_links}}
         <p class="where"><b>{{place}}</b><br>48&deg;&thinsp;51&prime;&thinsp;N &middot; 2&deg;&thinsp;21&prime;&thinsp;E</p>
@@ -105,15 +112,19 @@ description: Mike Silva, graduate student in physics in Paris: complex systems, 
       <section class="else" id="misc" aria-labelledby="else-h">
         <i class="crop" aria-hidden="true"></i>
         <div class="eng plates" aria-hidden="true"></div>
-        <p class="tag" aria-hidden="true"><i>&#8734;</i><b>Else</b><span lang="ja">雑録</span></p>
-        <h2 id="else-h" class="chars">Misc</h2>
-        <p class="aside-note scan">Experiments: the same person, told otherwise.</p>
+        <p class="tag" aria-hidden="true"><i>&#8734;</i><b>Experiments</b><span>apart from the research</span></p>
+        <h2 id="else-h" class="chars">Experiments</h2>
+        <p class="aside-note scan">Interfaces and places built to be walked through: the same person, told otherwise. Nothing here is needed to read the rest.</p>
         <ul class="ways">
-          <li><a href="{{root}}castle/"><span class="n">castle</span><span class="d">a castle to walk through</span></a></li>
-          <li><a href="{{root}}shinbun/"><span class="n">shinbun</span><span class="d">the front page of a Japanese newspaper</span></a></li>
-          <li><a href="{{root}}metro/"><span class="n">metro</span><span class="d">a ghost station taken over by a lab</span></a></li>
-          <li><a href="{{root}}planet/"><span class="n">planet</span><span class="d">a small planet, and the cities on it</span></a></li>
+          <li class="kind">Spatial</li>
+          <li><a href="{{root}}castle/"><span class="n">castle</span><span class="d">a castle to walk through: the record as rooms</span></a></li>
           <li><a href="{{root}}games/"><span class="n">games</span><span class="d">a siege in a castle town, five against five</span></a></li>
+          <li class="kind">Editorial</li>
+          <li><a href="{{root}}shinbun/"><span class="n">shinbun</span><span class="d">the front page of a Japanese newspaper</span></a></li>
+          <li class="kind">Architectural</li>
+          <li><a href="{{root}}metro/"><span class="n">metro</span><span class="d">a ghost station taken over by a lab</span></a></li>
+          <li class="kind">Generative</li>
+          <li><a href="{{root}}planet/"><span class="n">planet</span><span class="d">a small planet, and the cities on it</span></a></li>
         </ul>
       </section>
     </main>

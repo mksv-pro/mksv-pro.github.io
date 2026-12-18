@@ -38,7 +38,7 @@ CANVAS = "(() => { const c = document.querySelector('.plate-img canvas'); if (!c
          " const t = document.createElement('canvas'); t.width = c.width; t.height = c.height; const g = t.getContext('2d'); g.drawImage(c, 0, 0);" \
          " const d = g.getImageData(0, 0, c.width, c.height).data; let mn = 255, mx = 0;" \
          " for (let i = 0; i < d.length; i += 4 * 97) { mn = Math.min(mn, d[i]); mx = Math.max(mx, d[i]); } return mx - mn > 40; })()"
-SHIN_LIVE = "(() => { const cs = [...document.querySelectorAll('.work canvas.live')]; return cs.length === 3" \
+SHIN_LIVE = "(() => { const cs = [...document.querySelectorAll('.work canvas.live')]; return cs.length > 0 && cs.length === document.querySelectorAll('.work img[data-live]').length" \
             " && [...document.querySelectorAll('.work img[data-live]')].every((i) => !i.getClientRects().length) && cs.every((c) => {" \
             " const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let mn = 255, mx = 0;" \
             " for (let i = 0; i < d.length; i += 4 * 31) { mn = Math.min(mn, d[i]); mx = Math.max(mx, d[i]); } return mx - mn > 100; }); })()"
@@ -189,7 +189,7 @@ CASES = {
     # the page: the field on the graphics card, four ways in the menu, the works, the head gone by
     "home": ("/index.html?glshot", (1600, 900), "sessionStorage.setItem('film', '1'); Front.skip(); await wait(3000); const e = document.querySelector('.else'); e.scrollIntoView(); await wait(1500);"
              " document.querySelectorAll('.ways a')[2].dispatchEvent(new Event('pointerenter')); await wait(900);",
-             "document.documentElement.classList.contains('gl') && document.querySelectorAll('.side li').length === 4 && document.querySelectorAll('.again').length === 2 && document.querySelectorAll('.work').length >= 3 && !document.querySelector('.shot, .fig') && document.documentElement.classList.contains('past')"),
+             "document.documentElement.classList.contains('gl') && document.querySelectorAll('.side li').length === 5 && document.querySelectorAll('.again').length === 2 && document.querySelectorAll('.work').length >= 3 && !document.querySelector('.shot, .fig') && document.documentElement.classList.contains('past')"),
     "home-narrow": ("/index.html?glshot", (820, 1100), "Front.skip(); await wait(4000);" + SNAP_FRONT, "document.documentElement.scrollWidth <= innerWidth"),
     # (firefox --screenshot does not follow a navigation: the page opened is followed in a frame instead)
     "home-castle": ("/index.html", (1920, 1080),
@@ -243,7 +243,7 @@ CASES = {
     # the same place elsewhere: a key left by another version (assets/js/elsewhere.js), the page (framed) opened on it
     "hop-metro": ("/metro/index.html", (1280, 900), "if (window !== top) await new Promise(() => {}); sessionStorage.setItem('elsewhere-spot', 'contact'); const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:99'; f.src = location.pathname; document.body.append(f); await wait(3500); window.d = f.contentDocument; window.w = f.contentWindow;", "d.documentElement.dataset.spotNow === \'contact\' && !d.querySelector(\'.card\').hidden"),
     "hop-about": ("/about/index.html", (1280, 900), "if (window !== top) await new Promise(() => {}); sessionStorage.setItem('elsewhere-spot', 'exp:sciencespo'); const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:99'; f.src = location.pathname; document.body.append(f); await wait(1500); window.d = f.contentDocument; window.w = f.contentWindow;", "d.querySelector('[data-spot~=\\'exp:sciencespo\\']').classList.contains('spot-here') && d.querySelector('[data-spot~=\\'exp:sciencespo\\']').getBoundingClientRect().bottom <= w.innerHeight"),
-    "hop-castle": ("/castle/index.html", (1280, 900), "if (window !== top) await new Promise(() => {}); sessionStorage.setItem('elsewhere-spot', 'work:n-body'); const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:99'; f.src = location.pathname; document.body.append(f); await wait(4000); window.d = f.contentDocument; window.w = f.contentWindow;", "w.location.hash === '#n-body'"),
+    "hop-castle": ("/castle/index.html", (1280, 900), "if (window !== top) await new Promise(() => {}); sessionStorage.setItem('elsewhere-spot', 'work:hybrid-quantum'); const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:99'; f.src = location.pathname; document.body.append(f); await wait(4000); window.d = f.contentDocument; window.w = f.contentWindow;", "w.location.hash === '#hybrid-quantum'"),
     # the planet (2D canvas, planet/index.html) at night: no filter over it
     "planet-2d-night": ("/planet/index.html?h=23&w=clear", (1440, 900), "await wait(4000);" + SNAP_WORLD, "true"),
     **{f"planet-2d-{n}": (f"/planet/index.html?h=12&w=clear&perf{qq}", (1440, 900), "await wait(9000);" + SNAP_WORLD, "true")
