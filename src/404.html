@@ -9,6 +9,15 @@ msg: You fall through a trap door!
 <!doctype html>
 <html lang="en" data-theme="dark">
 <head>
+  <script>
+    // a version's missing page: its own lost page (the castle's: this one, its dungeon)
+    (function () {
+      var p = location.pathname, m = p.match(/^\/(about|emulator|shinbun|metro)\//);
+      if (/^\/castle\//.test(p)) return;
+      var v = m ? (m[1] === 'emulator' ? 'about' : m[1]) + '/' : '';
+      location.replace('/' + v + 'lost.html?p=' + encodeURIComponent(p));
+    })();
+  </script>
 {{> head}}
   <meta name="robots" content="noindex">
 </head>

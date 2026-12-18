@@ -91,7 +91,7 @@
           "logo": { "type": "string", "pattern": "^[a-z0-9-]+\\.png$" },
           "school": { "type": "string" }, "city": { "type": "string" }, "degree": { "$ref": "#/$defs/html" },
           "dates": { "type": "string" }, "href": { "type": "string" }, "coursework": { "type": "string" }, "now": { "type": "boolean" },
-          "arms": { "$ref": "#/$defs/id" }, "about": { "type": "string" },
+          "arms": { "$ref": "#/$defs/id" }, "about": { "type": "string" }, "id": { "$ref": "#/$defs/id" },
           "cv_degree": { "type": "string" }, "cv_dates": { "type": "string" }, "cv_skip": { "type": "boolean" }
         }
       }
@@ -131,7 +131,7 @@
     "work": {
       "type": "array",
       "items": {
-        "type": "object", "required": ["id", "img", "title", "date", "role", "alt", "text"], "additionalProperties": false,
+        "type": "object", "required": ["id", "title", "date", "role", "text"], "additionalProperties": false,
         "properties": {
           "id": { "$ref": "#/$defs/id" }, "img": { "type": "string", "pattern": "^illum-[a-z0-9-]+\\.png$" },
           "at": { "$ref": "#/$defs/id" }, "title": { "type": "string" }, "date": { "$ref": "#/$defs/date" },

@@ -2383,6 +2383,11 @@
         candle(cx0 + cbw - 3, ctop - 2, true); // (on the cabinet: to read by at night)
       }
       deco.push({ type: 'orrery', x: orX, y: floorY(0.1) - 14 });
+      { // Foucault's pendulum, hung from the dome over a ring of pegs on the floor
+        const rr = 15; const x = S(0.7); const y = floorY(0.52);
+        deco.push({ type: 'foucault', x, y, r: rr }); reserved.push(box(x - rr - 2, y - 8, 2 * rr + 5, 15));
+        extra.push({ t: { kind: 'foucault', label: "Foucault's pendulum", get html() { return cards.foucault(); } }, b: box(x - rr - 1, y - 9, 2 * rr + 3, 16) });
+      }
       { // the loom: two posts from the floor, a beam at the top and one at the foot, the weave between
         const w = 22; const h = 28; const x = S(0.05); const y0 = yf - h - 14;
         rect(x - 3, y0 - 4, 2, yf - y0 + 4, I.TIMBER); rect(x + w + 1, y0 - 4, 2, yf - y0 + 4, I.TIMBER); // the posts
@@ -3285,6 +3290,8 @@ qqqqqTqqq
   /* ---- the rooms' other experiments: a Galton board (schoolroom), Conway's Life (library). State
      kept between visits. */
   let galton = null; let life = null;
+  /** The angle Foucault's plane has turned by since it was let go, at noon or midnight (rad): 2 pi sin(latitude) a sidereal day. */
+  const foucault = () => { const c = clockFn(); const h = (c.getHours() % 12) + c.getMinutes() / 60 + c.getSeconds() / 3600; return (2 * Math.PI * Math.sin(48.85 * deg) * h) / 23.934; };
   function galtonOf(rows) {
     if (!galton || galton.rows !== rows) galton = { rows, bins: new Array(rows + 1).fill(0), ball: null, n: 0 };
     return galton;
@@ -3452,6 +3459,7 @@ qqqqqTqqq
     },
     slits: () => `<h3>Young's slits, one photon at a time</h3><p>A lamp so faint that one photon at a time crosses two slits to the screen. Each lands at one spot, at random; no single one interferes. Only the count shows the stripes: each photon went through both slits (Taylor 1909; Tonomura's electrons, 1989).</p><p>${slits ? slits.hits.length : 0} on the screen.</p>`,
     realm: (regions) => `<h3>The map of the realm</h3><p>Each project, a region of its own; a road from one to the next where they share a method.</p><ul>${regions.map((r) => `<li>${r}</li>`).join('')}</ul>`,
+    foucault: () => `<h3>Foucault's pendulum</h3><p>The bob keeps its plane of swing while the floor turns under it: at the latitude of Paris the plane seems to go round clockwise by 360&deg; &times; sin 48.85&deg; a sidereal day, 11.3&deg; an hour, as Foucault showed under the dome of the Panth&eacute;on in 1851.</p><p>Let go at noon and at midnight, it has now turned by ${(foucault() / deg).toFixed(0)}&deg; and knocked down the pegs in its way; they are stood up again each time.</p>`,
     galton: () => {
       const g = galton; const tot = g ? g.bins.reduce((a, v) => a + v, 0) : 0;
       const C = (n, k) => { let c = 1; for (let j = 0; j < k; j += 1) c = (c * (n - j)) / (j + 1); return c; };
@@ -4312,7 +4320,7 @@ qqqqqTqqq
     if (look.night > 0.2) { // the castle's windows and the village's, lit; the signal fire on the parapet
       [[92, 0], [-18, 1]].forEach(([a, k]) => { const x = sx(xAt((a + 360) % 360)); const y = yh + (k ? Math.round(0.2 * H) - 6 : Math.round(0.07 * H) - 10);
         for (let j = 0; j < 3; j += 1) blend(x + j * 4 - 4, y - (j % 2), [255, 200, 110], look.night, false); });
-      const f = pano.fire; const x = sx(f.x); const hot = reduce || Math.random() < 0.6;
+      const f = pano.fire; const x = sx(f.x); const hot = reduce || held() < 0.6;
       put(x, f.y, pack(hex(FIRE[hot ? 7 : 5])), false); put(x, f.y - 1, pack(hex(FIRE[hot ? 5 : 4])), false); put(x + (hot ? 1 : -1), f.y - 2, pack(hex(FIRE[3])), false);
       for (let y = -6; y <= 4; y += 1) for (let dx = -6; dx <= 6; dx += 1) { const q = Math.hypot(dx, y) / 6; if (q < 1 && bayer(x + dx, f.y + y) < (1 - q) * 0.8) blend(x + dx, f.y + y, [255, 160, 70], 0.35 * look.night, false); }
     }
@@ -5028,7 +5036,7 @@ qqqqqTqqq
       for (let k = 0; k < b.g.length; k += 1) {
         const v = b.g[k]; if (v < 2) continue;
         const X = b.x0 + (k % b.w) * 2; const Y = Math.round(scene.hill[X]) + 3 + Math.floor(k / b.w) * 2;
-        const c = v === 2 ? pack(hex(FIRE[(reduce || Math.random() < 0.5) ? 7 : 5])) : pal32[I.DIRT_SH];
+        const c = v === 2 ? pack(hex(FIRE[(reduce || held() < 0.5) ? 7 : 5])) : pal32[I.DIRT_SH];
         put(mx(X), Y, c, false); put(mx(X) + 1, Y, c, false); if (v === 2) put(mx(X), Y - 1, pack(hex(FIRE[4])), false);
       }
     }
@@ -5097,7 +5105,7 @@ qqqqqTqqq
     { // what the weather leaves on the meadow: rings on the puddles while it rains, footprints in the snow
       const go1 = (x, y) => x - M + groundOff(y);
       if (WET[weather.kind] && !reduce && snowCover() < 0.2 && scene.puddles.length) for (let k = 0; k < 5; k += 1) {
-        const q = scene.puddles[Math.floor(Math.random() * scene.puddles.length)];
+        const q = scene.puddles[Math.floor(held() * scene.puddles.length)];
         if (q.q < 0.6) { put(go1(q.x, q.y), q.y, pal32[I.WATER_HI], false); put(go1(q.x, q.y) + 1, q.y, pal32[I.WATER_HI], false); }
       }
       if (snowCover() > 0.05) scene.prints.forEach((f) => put(f.l === L.GROUND ? go1(f.x, f.y) : mx(f.x), f.y, pal32[I.SNOW_SH], false));
@@ -5347,7 +5355,7 @@ qqqqqTqqq
         if (lv > 0) put(fx0 + x, fy0 + y, fc[lv], false);
       }
     }
-    for (let x = -3; x <= 3; x += 1) put(fxs + x, fire.y, fc[(reduce || Math.random() < 0.5) ? 5 : 3], false);
+    for (let x = -3; x <= 3; x += 1) put(fxs + x, fire.y, fc[(reduce || held() < 0.5) ? 5 : 3], false);
     scene.embers.forEach((e) => {
       const f = e.age / e.life;
       put(e.x + go, e.y, fc[f < 0.3 ? 7 : f < 0.65 ? 5 : 3], false);
@@ -5824,7 +5832,7 @@ qqqqqTqqq
       const bm = interior.beam;
       if (!interior.dust) { const cells = []; for (let i = 0; i < bm.length; i += 7) if (bm[i] === 1) cells.push(i); interior.dust = Array.from({ length: Math.min(24, cells.length) }, () => { const i = cells[Math.floor(Math.random() * cells.length)]; return { x: i % W, y: Math.floor(i / W), ph: Math.random() * 6 }; }); }
       interior.dust.forEach((m) => {
-        if (!reduce) { m.x += Math.sin(t * 0.3 + m.ph) * 0.05; m.y += Math.cos(t * 0.23 + m.ph * 2) * 0.04 + 0.01; }
+        if (!reduce) { m.x += (Math.sin(t * 0.3 + m.ph) * 0.05) / DRAWS; m.y += (Math.cos(t * 0.23 + m.ph * 2) * 0.04 + 0.01) / DRAWS; }
         const i = Math.round(m.y) * W + Math.round(m.x);
         if (bm[i] === 1) blend(m.x, m.y, [255, 246, 214], 0.22 + 0.18 * Math.sin(t * 1.3 + m.ph)); // (a few, faint: many bright ones drew the shaft as a dotted column)
       });
@@ -5916,6 +5924,16 @@ qqqqqTqqq
         if (e < 0.7) for (let k = 0; k < 9; k += 1) { const a = -Math.PI / 2 + (k - 4) * 0.28; const v = 14 + (k * 7) % 9; const x = d.x + 6 + Math.cos(a) * v * e; const y = d.y + Math.sin(a) * v * e + 22 * e * e; put(x, y, pack(k % 3 ? [255, 210, 90] : [255, 250, 220])); }
       } else if (d.type === 'eyepiece') { // at night a star caught in the eyepiece, twinkling
         if (look.night > 0.4) { const a = reduce ? 0.8 : 0.55 + 0.45 * Math.sin(t * 5.3); blend(d.x + 1, d.y, [255, 250, 220], a); blend(d.x, d.y, [200, 220, 255], a * 0.5); blend(d.x + 2, d.y, [200, 220, 255], a * 0.5); }
+      } else if (d.type === 'foucault') {
+        const turned = foucault(); const PEGS = 32; const sx = Math.cos(turned); const sy = 0.36 * Math.sin(turned);
+        for (let k = 0; k < PEGS; k += 1) { // (a peg stands until the plane has come to it, from either end)
+          const a = (2 * Math.PI * (k + 0.5)) / PEGS; const x = d.x + d.r * Math.cos(a); const y = d.y + 0.36 * d.r * Math.sin(a);
+          if (a % Math.PI < turned) put(x, y, P('TIMBER_HI')); else { put(x, y, P('GOLD_SH')); put(x, y - 1, P('GOLD')); }
+        }
+        const s = reduce ? 0.8 : Math.sin(1.5 * t); const bx = d.x + (d.r - 1) * sx * s; const by = d.y - 4 + (d.r - 1) * sy * s - 1.5 * s * s; // (1.5 rad/s: a wire of 4.4 m)
+        for (let x = -2; x <= 2; x += 1) blend(bx + x, by + 5, [0, 0, 0], 0.35);
+        for (let y = 0; y < by - 1; y += 1) blend(d.x + ((bx - d.x) * y) / by, y, [205, 180, 120], 0.45);
+        for (let y = -1; y <= 1; y += 1) for (let x = -1; x <= 1; x += 1) put(bx + x, by + y, P(x + y < 0 ? 'GOLD_HI' : x + y > 0 ? 'GOLD_SH' : 'GOLD')); put(bx, by + 2, P('GOLD_SH'));
       } else if (d.type === 'orrery') { // brass rings, the sun, three planets at their own speeds
         put(d.x, d.y + 7, P('TIMBER_SH')); put(d.x, d.y + 6, P('GOLD_SH')); put(d.x - 2, d.y + 8, P('TIMBER_SH')); put(d.x + 2, d.y + 8, P('TIMBER_SH'));
         put(d.x, d.y, pack([255, 210, 90]));
@@ -5962,13 +5980,13 @@ qqqqqTqqq
       } else if (d.type === 'cinema') { // the film's frame on the sheet, flickering; the beam from the lantern
         const fm = real.melies; if (!fm || !fm.film) return;
         if (!cinemaT0) cinemaT0 = t; const k = Math.floor((t - cinemaT0) * fm.fps) % fm.n; const per = (fm.w * fm.h) / 4;
-        const flick = reduce ? 1 : 0.86 + 0.14 * Math.random(); const G = [16, 92, 176, 244].map((v) => pack([v * flick, v * flick * 0.97, v * flick * 0.9]));
+        const flick = reduce ? 1 : 0.86 + 0.14 * held(); const G = [16, 92, 176, 244].map((v) => pack([v * flick, v * flick * 0.97, v * flick * 0.9]));
         for (let y = 0; y < fm.h; y += 1) for (let x = 0; x < fm.w; x += 1) {
           const i = y * fm.w + x; const byte = fm.film[k * per + (i >> 2)]; const v = (byte >> (6 - 2 * (i & 3))) & 3;
           put(d.x + 1 + x, d.y + 1 + y, G[v]);
         }
         for (let s0 = 0; s0 <= 1; s0 += 0.02) { // the beam: a faint cone through the dust
-          const ex = d.x + d.w / 2 + (Math.random() - 0.5) * d.w * 0.9; const ey = d.y + d.h / 2 + (Math.random() - 0.5) * d.h * 0.9;
+          const ex = d.x + d.w / 2 + (held() - 0.5) * d.w * 0.9; const ey = d.y + d.h / 2 + (held() - 0.5) * d.h * 0.9;
           blend(d.lx + (ex - d.lx) * s0, d.ly + (ey - d.ly) * s0, [255, 246, 220], 0.12);
         }
       } else if (d.type === 'ladder') { // two stiles leaning from the rail, rungs every third row
@@ -6104,7 +6122,7 @@ qqqqqTqqq
       }
     }
     interior.camps.forEach((c) => { // the campfire through the window, and the two by it
-      const hot = reduce || Math.random() < 0.6;
+      const hot = reduce || held() < 0.6;
       if (look.night > 0.3) [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dx, dy]) => blend(c.x + dx, c.y + dy, [255, 150, 60], 0.45 * look.night));
       put(c.x, c.y, pack(hex(FIRE[hot ? 7 : 5]))); put(c.x, c.y - 1, pack(hex(FIRE[hot ? 5 : 4])));
       put(c.x + 2, c.y, pal32[I.ARM]); put(c.x + 2, c.y - 1, pal32[I.ARM_HI]); // the knight, seated
@@ -6136,7 +6154,7 @@ qqqqqTqqq
       }
     });
     const fc = FIRE.map((h) => (h ? pack(hex(h)) : 0));
-    if (dark && look.night > 0.3 && roomPointer) { const [px0, py0] = roomPointer; put(px0, py0 + 1, P0('STEM')); put(px0, py0, fc[7]); put(px0, py0 - 1, fc[Math.random() < 0.7 ? 6 : 5]); }
+    if (dark && look.night > 0.3 && roomPointer) { const [px0, py0] = roomPointer; put(px0, py0 + 1, P0('STEM')); put(px0, py0, fc[7]); put(px0, py0 - 1, fc[held() < 0.7 ? 6 : 5]); }
     const hand = lights.findIndex((l) => l.hand); if (hand >= 0) lights.splice(hand, 1); // (the pointer's candle: this frame only)
     flames.forEach((f) => {
       if (f.hearth) {
@@ -6154,8 +6172,8 @@ qqqqqTqqq
         const e = f.smoke ? t - f.smoke : 9; if (e < 2) for (let j = 0; j < 4; j += 1) blend(f.x + Math.round(Math.sin(e * 5 + j) * (j * 0.5)), f.y - 1 - j - Math.round(e * 3), [170, 165, 160], 0.6 * (1 - e / 2) * (1 - j / 5));
         return;
       }
-      const hot = reduce || Math.random() < 0.7 / gust;
-      put(f.x + (gust > 1 && !reduce && Math.random() < 0.3 ? (Math.random() < 0.5 ? -1 : 1) : 0), f.y, fc[7]); put(f.x, f.y - 1, fc[hot ? 6 : 5]);
+      const hot = reduce || held() < 0.7 / gust;
+      put(f.x + (gust > 1 && !reduce && held() < 0.3 ? (held() < 0.5 ? -1 : 1) : 0), f.y, fc[7]); put(f.x, f.y - 1, fc[hot ? 6 : 5]);
       if (!f.small && hot) put(f.x, f.y - 2, fc[4]);
     });
   }
@@ -6315,7 +6333,36 @@ qqqqqTqqq
 
   /** Paint the screen: the landscape, the room, or the way between (zoom, then dissolve). The room
    *  is on its own canvas (robuf, RW x RH); the landscape's canvas shows the embrasure round it. */
+  /* The world moves by steps, 12 a second; it is drawn at the screen's rate. Between two steps: a draw's
+     chances are held (a flame flickers with the steps), and what moves is drawn on its way from its last
+     place to its present one (whole pixels for what has whole coordinates; a jump stays a jump). */
+  const DRAWS = 5; const LEAP = 9; let heldN = 0;
+  const held = () => { const v = Math.sin((heldN += 1) * 12.9898 + (tick + ((interior && interior.tk) || 0)) * 78.233) * 43758.5453; return v - Math.floor(v); };
+  const movers = new Map();
+  function eachMover(f) {
+    const look1 = (v, deep) => {
+      if (!v || typeof v !== 'object' || ArrayBuffer.isView(v)) return;
+      if (Array.isArray(v)) { if (v.length < 1500 && v[0] && typeof v[0] === 'object' && !Array.isArray(v[0])) for (const o of v) look1(o, false); return; }
+      if (Object.getPrototypeOf(v) !== Object.prototype) return;
+      if (typeof v.x === 'number' && typeof v.y === 'number') f(v);
+      if (deep) for (const k in v) if (Array.isArray(v[k])) look1(v[k], false);
+    };
+    for (const w of [scene, view.state === 'scene' ? null : interior]) if (w) for (const k in w) look1(w[k], true);
+  }
+  const mark = () => { movers.clear(); eachMover((o) => movers.set(o, [o.x, o.y])); };
+  /** Before a draw: each mover at `a` of its last step; the function given back puts them where they are. */
+  function tween(a) {
+    const was = [];
+    movers.forEach(([x0, y0], o) => {
+      const { x, y } = o; if ((x === x0 && y === y0) || Math.abs(x - x0) > LEAP || Math.abs(y - y0) > LEAP) return;
+      const on = (p, q) => (Number.isInteger(p) && Number.isInteger(q) ? Math.round(p + (q - p) * a) : p + (q - p) * a);
+      was.push([o, x, y]); o.x = on(x0, x); o.y = on(y0, y);
+    });
+    return () => was.forEach(([o, x, y]) => { o.x = x; o.y = y; });
+  }
+
   function render(t) {
+    heldN = 0;
     const { W, H } = scene;
     const st = view.state;
     const roomShown = st !== 'scene';
@@ -7236,8 +7283,8 @@ qqqqqTqqq
     }
   }
 
-  /** The scene animates at ~12 fps; the parallax eases at the screen's rate (time-based, 0.2 s),
-   *  and the frame is recomposed whenever a plane has moved by a pixel. */
+  /** The world steps ~12 times a second; the parallax eases (time-based, 0.2 s) and the picture is drawn
+   *  at the screen's rate, or on a slow machine whenever a plane has moved by a pixel. */
   let lastMs = 0; let lastSig = ''; let faults = 0;
   /* A frame that throws is reported (reportError: the page's error listeners see it) and the loop goes
      on; six in a row and it stops, telling the page ('hours-stalled': ui/01-core.js opens the engine). */
@@ -7254,10 +7301,10 @@ qqqqqTqqq
     const dt = lastMs ? Math.min(0.1, (ms - lastMs) / 1000) : 0;
     lastMs = ms;
     par += (parTarget - par) * (1 - Math.exp(-dt / 0.2));
-    let dirty = ['in', 'out', 'swap', 'climb'].includes(view.state) || !!zoom || !!tower;
+    let dirty = ['in', 'out', 'swap', 'climb'].includes(view.state) || !!zoom || !!tower || (!lite && renderMs < 11); // (a machine that cannot: the steps only)
     const s0 = performance.now(); let stepped = false;
     if (ms - last >= FPS_MS) {
-      last = ms; stepped = true;
+      last = ms; stepped = true; mark();
       if (view.state !== 'room') { stepFire(); step(now()); }
       if (interior) stepInterior();
       dirty = true;
@@ -7266,7 +7313,7 @@ qqqqqTqqq
     const sig = RATE.map((r) => shift(r)).join() + groundOff(scene.H - 1);
     if (sig !== lastSig) { lastSig = sig; dirty = dirty || view.state === 'scene'; }
     const r0 = performance.now(); const k = perf.n & 255; perf.step[k] = stepped ? r0 - s0 : 0; perf.put[k] = 0;
-    if (dirty) { render(now()); const r1 = performance.now(); renderMs = renderMs * 0.95 + (r1 - r0) * 0.05; perf.draw[k] = r1 - r0 - perf.put[k]; if (view.state === 'scene') anchorMenu(); } else perf.draw[k] = 0;
+    if (dirty) { const back = tween(Math.min(1, (ms - last) / FPS_MS)); try { render(now()); } finally { back(); } const r1 = performance.now(); renderMs = renderMs * 0.95 + (r1 - r0) * 0.05; perf.draw[k] = r1 - r0 - perf.put[k]; if (view.state === 'scene') anchorMenu(); } else perf.draw[k] = 0;
     perf.n += 1;
   }
 

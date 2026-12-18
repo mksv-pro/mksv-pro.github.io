@@ -1,5 +1,6 @@
 # Tool config only (house rule): the site's helpers in tools/ are stdlib scripts, except
-# make_assets.py, illuminations.py and trame.py (NumPy, Pillow from the root environment).
+# make_assets.py, illuminations.py and trame.py (NumPy, Pillow from the root environment) and
+# emulator_export.py (projects/nuclear-emulators), metro_bake.py (Pillow, firefox).
 [tool.ruff]
 line-length = 100
 target-version = "py312"

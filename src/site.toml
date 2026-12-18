@@ -18,8 +18,9 @@ teaching = []
 
 # what is under way, said in two lines and dated: at the head of News (the raven's newest letter)
 [now]
-date = "2026-10"
-text = """Preparing exams, and my own projects on the side."""
+date = "2026-11"
+text = """First-semester exams, through December and January. The IJCLab emulator now runs
+<a href="{{root}}emulator/">live in the browser</a>, against the solver it replaces."""
 
 # what is sought (an internship, a PhD): one source for the header's [seeking] line, the quest at the head of About,
 # the status band, `quest` on the command line, the sentence after `now` in News and the JSON-LD.
@@ -92,6 +93,7 @@ languages = [["French", "native"], ["English", "fluent"], ["Portuguese", "basic"
 school = "Université Paris-Saclay"
 logo = "saclay.png"
 city = "Orsay, France"
+id = "saclay"
 degree = "MSc Physics of Complex Systems"
 href = "https://www.universite-paris-saclay.fr/en/education/masters-degree/physique-fondamentale-et-applications/m2-complex-systems"
 dates = "2026–2027 (expected)"
@@ -104,6 +106,7 @@ about = "MSc Physics of Complex Systems, Paris-Saclay"
 school = "Sorbonne Université"
 logo = "sorbonne.png"
 city = "Paris, France"
+id = "sorbonne-iq"
 degree = "MSc Quantum Information"
 href = "https://sciences.sorbonne-universite.fr/en/study/degree-seeking/masters/master-fundamental-physics-and-applications/m2-quantum-information-iq"
 dates = "2026–2027 (expected)"
@@ -116,6 +119,7 @@ about = "MSc Quantum Information, Sorbonne Université"
 school = "Université Paris Dauphine-PSL"
 logo = "dauphine.png"
 city = "Paris, France"
+id = "dauphine-msc"
 degree = "MSc Economics &amp; Finance"
 href = "https://dauphine.psl.eu/formations/masters/economie-finance"
 dates = "2026–2027 (expected)"
@@ -130,6 +134,7 @@ about = "MSc Economics &amp; Finance, Paris Dauphine-PSL"
 school = "Université Paris Dauphine-PSL"
 logo = "dauphine.png"
 city = "Paris, France"
+id = "dauphine-l3"
 degree = "BSc Economics &amp; Finance, third year (L3)"
 href = "https://dauphine.psl.eu/formations/licences/economie-appliquee/l3-economie-et-ingenierie-financieres"
 dates = "2025–2026"
@@ -140,6 +145,7 @@ coursework = "financial products and markets, portfolio management, computing fo
 school = "Université Paris Cité"
 logo = "pariscite.png"
 city = "Paris, France"
+id = "pariscite"
 degree = "<a href=\"https://odf.u-paris.fr/fr/offre-de-formation/master-XB/sciences-technologies-sante-STS/physique-fondamentale-et-applications-K2VO0C50/master-physique-fondamentale-et-applications-m1-parcours-physique-fondamentale-JS1X77U1.html\">MSc Fundamental Physics</a>, first year, <i>mention Bien</i>"
 dates = "2025–2026"
 coursework = "statistical, high-energy, computational and nonlinear physics, quantum information, condensed matter physics."
@@ -148,6 +154,7 @@ coursework = "statistical, high-energy, computational and nonlinear physics, qua
 school = "Sorbonne Université"
 logo = "sorbonne.png"
 city = "Paris, France"
+id = "sorbonne"
 degree = "<a href=\"https://sciences.sorbonne-universite.fr/en/Masters/masters-degree-mathematics-and-applications\">MSc Mathematics</a>, first year; <a href=\"https://sciences.sorbonne-universite.fr/en/node/3647\">BSc Physics and Mathematics (double major)</a>"
 dates = "2021–2025"
 coursework = "probability, stochastic control, jump processes, functional analysis, PDEs, numerical methods, statistical physics."
@@ -156,12 +163,13 @@ coursework = "probability, stochastic control, jump processes, functional analys
 school = "Université Paris 1 Panthéon-Sorbonne"
 logo = "paris1.png"
 city = "Paris, France"
+id = "paris1"
 degree = "BA Economics and Political Science"
 href = "https://formations.pantheonsorbonne.fr/fr/catalogue-des-formations/licence-L/licence-economie-KBTDQ2ZO/double-licence-economie-science-politique-KBTDWNWV.html"
 dates = "2022–2025"
 coursework = "econometric methods, macro- and microeconomics, monetary economics, political economy."
 
-# ---- the CV's own lines (tools/build/cv.py renders the PDF from this file; the rest it takes from
+# ---- the CV's own lines (formerly rendered by tools/build/cv.py; the PDF is now cv/Mike_Silva_CV.pdf, made outside the site; the rest it takes from
 # education, experience, work and person)
 [cv]
 keywords = "computational physics, complex systems, nuclear reactions, reduced-order models, stochastic processes"
@@ -320,6 +328,15 @@ actions = [{ label = "paper", href = "https://www.econstor.eu/bitstream/10419/31
 # its outputs as actions; `at`: the experience it was done in (its arms id), if any ---------
 
 [[work]]
+id = "hybrid-quantum"
+title = "Hybrid classical-quantum algorithms"
+date = "2027"
+role = "With Mathieu Laurière · mean-field games"
+text = """Algorithms that share the work between classical and quantum processors, in two parts:
+the first for mean-field games, with Mathieu Laurière (2027); the second for nuclear physics, to be
+confirmed."""
+
+[[work]]
 id = "nuclear-emulators"
 img = "illum-nuclear.png"
 at = "ijclab"
@@ -333,6 +350,7 @@ optical potentials affordable."""
 actions = [
   { label = 'report <span class="meta">PDF</span>', href = "{{url:report}}" },
   { label = "code", href = "{{url:report_code}}" },
+  { label = "demo", href = "{{root}}emulator/" },
 ]
 
 [[work]]
@@ -348,20 +366,6 @@ role = "With Raphael Raynaud · Université Paris Cité"
 alt = "Illumination of a diffusion-limited aggregation cluster in gold on green"
 text = """An agent-based city grown from Schelling segregation and diffusion-limited
 aggregation, and the fractal dimension of what it builds."""
-
-[[work]]
-id = "n-body"
-img = "illum-nbody.png"
-cv_title = "Self-gravitating N-body systems"
-city = "Paris, France"
-cv_role = "Sorbonne Université, supervised by Lionel Foret"
-cv_text = "Direct-integration simulation of gravitational N-body dynamics and long-range collective effects."
-title = "Self-gravitating N-body systems"
-date = "2024-02"
-role = "With Lionel Foret · Sorbonne Université"
-alt = "Illumination of three bodies on the figure-eight orbit among stars"
-text = """Direct-integration simulation of gravitating bodies and of the collective behaviour
-that long-range forces produce."""
 
 # ---- publications & reports (`bib`: a file under assets/bib/, copied by the [bib] link) -
 

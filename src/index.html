@@ -20,39 +20,115 @@ description: Mike Silva, graduate student in physics in Paris: complex systems, 
   <meta property="og:url" content="{{canonical}}">
   <meta property="og:image" content="{{og_image}}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0b0a08">
-  <link rel="icon" href="{{root}}assets/img/monogram.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#180b10">
+  <link rel="icon" href="{{root}}home/logo.svg" type="image/svg+xml">
   <link rel="alternate" type="application/atom+xml" title="{{name}}: news" href="{{root}}feed.xml">
   <script>
     // Links from before the castle had its own page (a section, a preview): they go on to it.
-    if (location.hash || /[?&](theme|touch|sky|weather|at|season|perf)\b/.test(location.search)) location.replace('castle/' + location.search + location.hash);
+    if ((location.hash && !/^#(about|work|contact|misc)$/.test(location.hash)) || /[?&](theme|touch|sky|weather|at|season|perf)\b/.test(location.search)) location.replace('castle/' + location.search + location.hash);
   </script>
-  <link rel="preload" href="{{root}}assets/fonts/IBMPlexMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{{root}}home/home.css?v={{v:home/home.css}}">
+  <link rel="preload" href="{{root}}assets/fonts/Inter-front.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{root}}assets/fonts/UnifrakturMaguntia-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{root}}home/front.css?v={{v:home/front.css}}">
+  <script>
+    // The film opens the first page of a visit (?film: again); never for who asked for less motion.
+    try { if (/[?&]film\b/.test(location.search) || (!/[?&]act=/.test(location.search) && !sessionStorage.getItem('film') && !matchMedia('(prefers-reduced-motion: reduce)').matches)) document.documentElement.classList.add('intro'); } catch (e) {}
+  </script>
 
   <script type="application/ld+json">
 {{jsonld}}
   </script>
 </head>
 <body>
-  <div class="gate" id="gate">
-    <canvas aria-hidden="true"></canvas>
-    <main class="gate-box">
-      <h1 class="gate-ln gate-name" style="--i:0">{{name}}</h1>
-      <p class="gate-ln gate-role" style="--i:1">{{role}} <span class="gate-sep">&middot;</span> {{place}}</p>
-{{hub_seeking}}
-{{hub_links}}
-      <h2 class="gate-ln gate-h" style="--i:5"><span>the site, four ways</span></h2>
-      <ul class="gate-ways">
-        <li class="gate-ln" style="--i:6"><a href="{{root}}about/" data-key="a"><span class="gw-n">about</span><span class="gw-d">the essentials on one page: <em>start here</em></span><kbd>a</kbd></a></li>
-        <li class="gate-ln" style="--i:7"><a href="{{root}}castle/" data-key="c"><span class="gw-n">castle</span><span class="gw-d">the same, as a castle to walk through (or a terminal)</span><kbd>c</kbd></a></li>
-        <li class="gate-ln" style="--i:8"><a href="{{root}}shinbun/" data-key="n"><span class="gw-n">shinbun</span><span class="gw-d">the same, as the front page of a Japanese newspaper</span><kbd>n</kbd></a></li>
-        <li class="gate-ln" style="--i:9"><a href="{{root}}siege/" data-key="s"><span class="gw-n">siege</span><span class="gw-d">a game: five against five in a castle town</span><kbd>s</kbd></a></li>
+  <div class="front" id="gate">
+    <div class="paint"><img src="{{root}}home/img/boccioni.webp?v={{v:home/img/boccioni.webp}}" alt="Umberto Boccioni, Visioni simultanee, 1911: two faces lean from a balcony over a street whose houses and passers-by rush up at them" width="1024" height="1024" fetchpriority="high"></div>
+    <canvas class="field" aria-hidden="true"></canvas>
+    <div class="rules" aria-hidden="true"></div>
+
+    <header class="top">
+      <a class="mark" href="{{home}}" aria-label="{{name}}, home"><img src="{{root}}home/logo.svg?v={{v:home/logo.svg}}" alt="MS" width="44" height="44"></a>
+      <h1 id="name">{{name}}</h1>
+    </header>
+    <nav class="side" aria-label="The page">
+      <ul>
+        <li><a href="#about" data-key="a"><i>01</i> about</a></li>
+        <li><a href="#work" data-key="w"><i>02</i> works</a></li>
+        <li><a href="#contact" data-key="c"><i>03</i> contact</a></li>
+        <li class="misc"><a href="#misc" data-key="m"><i>&#8734;</i> misc</a></li>
       </ul>
-      <p class="gate-ln gate-hint" style="--i:10">press a key, or <kbd>&uarr;</kbd><kbd>&darr;</kbd> then <kbd>Enter</kbd>, or click</p>
+      <button class="again" type="button"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0 10 6 0 12z"/></svg> film</button>
+    </nav>
+
+    <main>
+      <section class="hero" aria-labelledby="name">
+        <div class="eng piranesi" aria-hidden="true"></div>
+        <div class="eng trajectories" aria-hidden="true"></div>
+        <p class="subjects"><span>Nuclear physics,</span> <span>quantum computing,</span> <span>quantitative finance</span></p>
+        <svg class="plot" aria-hidden="true"></svg>
+        <p class="cap"><b>Fig. 1</b> U.&nbsp;Boccioni, <cite>Visioni simultanee</cite>, 1911<br>oil on canvas, 60.5&thinsp;&times;&thinsp;60.5&nbsp;cm &middot; Von der Heydt-Museum, Wuppertal</p>
+        <a class="down" href="#about" aria-label="Down to the page"><span></span></a>
+      </section>
+      <div class="runway" aria-hidden="true"><i class="stop"></i></div>
+
+      <section class="about" id="about" aria-labelledby="about-h">
+        <i class="crop" aria-hidden="true"></i>
+        <div class="eng tycho" aria-hidden="true"><i class="pl mid"></i><i class="pl near"></i></div>
+        <p class="tag" aria-hidden="true"><i>01</i><b>Who</b><span lang="ja">概要</span></p>
+        <h2 id="about-h" class="chars">About</h2>
+        <div class="lead">
+          <p class="intro scan">{{role}} in {{place}}: complex systems, quantum information, stochastic processes and numerical simulation, from nuclear reactions to economies of interacting agents.</p>
+          {{front_seek}}
+        </div>
+        <ol>
+{{front_fields}}
+        </ol>
+        <p class="more"><a href="{{root}}about/">the essentials on one page &rarr;</a></p>
+      </section>
+
+      <section class="works" id="work" aria-labelledby="work-h">
+        <i class="crop" aria-hidden="true"></i>
+        <div class="eng guericke" aria-hidden="true"><i class="pl mid"></i><i class="pl near"></i></div>
+        <p class="tag" aria-hidden="true"><i>02</i><b>What</b><span lang="ja">研究</span></p>
+        <h2 id="work-h" class="chars">Works</h2>
+{{front_works}}
+      </section>
+
+      <section class="contact" id="contact" aria-labelledby="contact-h">
+        <i class="crop" aria-hidden="true"></i>
+        <div class="eng vitruvius" aria-hidden="true"><i class="pl mid"></i><i class="pl near"></i></div>
+        <p class="tag" aria-hidden="true"><i>03</i><b>Where</b><span lang="ja">連絡</span></p>
+        <h2 id="contact-h" class="chars">Contact</h2>
+{{hub_links}}
+        <p class="where"><b>{{place}}</b><br>48&deg;&thinsp;51&prime;&thinsp;N &middot; 2&deg;&thinsp;21&prime;&thinsp;E</p>
+      </section>
+
+      <section class="else" id="misc" aria-labelledby="else-h">
+        <i class="crop" aria-hidden="true"></i>
+        <div class="eng plates" aria-hidden="true"></div>
+        <p class="tag" aria-hidden="true"><i>&#8734;</i><b>Else</b><span lang="ja">雑録</span></p>
+        <h2 id="else-h" class="chars">Misc</h2>
+        <p class="aside-note scan">Experiments: the same person, told otherwise.</p>
+        <ul class="ways">
+          <li><a href="{{root}}castle/"><span class="n">castle</span><span class="d">a castle to walk through</span></a></li>
+          <li><a href="{{root}}shinbun/"><span class="n">shinbun</span><span class="d">the front page of a Japanese newspaper</span></a></li>
+          <li><a href="{{root}}metro/"><span class="n">metro</span><span class="d">a ghost station taken over by a lab</span></a></li>
+          <li><a href="{{root}}planet/"><span class="n">planet</span><span class="d">a small planet, and the cities on it</span></a></li>
+          <li><a href="{{root}}games/"><span class="n">games</span><span class="d">a siege in a castle town, five against five</span></a></li>
+        </ul>
+      </section>
     </main>
-    <p class="gate-bar"><span class="gb-l">[mksv]</span> <span class="gb-on" title="The random-field Ising model at zero temperature: a spin a square, each with its own frozen random field, all in a uniform field H swept slowly up and down. A spin flips when its neighbours and the fields tip it; its flip can tip theirs: an avalanche, each in its own colour (bright up, dark down). Move the pointer to set avalanches off.">behind: random-field Ising model, live</span><span class="gb-r"><span class="gb-moon"></span><span class="gb-time"></span></span></p>
+    <p class="note" aria-hidden="true"></p>
+    <div class="frame0" aria-hidden="true"></div>
+
+    <footer>
+      <p class="small"><button class="again" type="button">film</button> <a href="{{root}}home/film-credits.txt">film sources</a> <a href="{{root}}home/art-credits.txt">picture sources</a></p>
+    </footer>
   </div>
-  <script src="{{root}}home/home.js?v={{v:home/home.js}}"></script>
+  <div class="reel" hidden>
+    <div class="logo"><img src="{{root}}home/logo.svg?v={{v:home/logo.svg}}" alt="MS"><span><b>{{name}}</b></span></div>
+    <div class="frame"><video playsinline preload="none" data-src="{{root}}home/film" data-v="v1"></video></div>
+    <p class="aside"><a href="{{root}}about/">about</a> <button class="sound" type="button">mute</button> <button class="skip" type="button">skip</button></p>
+  </div>
+  <script src="{{root}}home/front.js?v={{v:home/front.js}}"></script>
 </body>
 </html>

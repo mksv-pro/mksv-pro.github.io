@@ -27,10 +27,21 @@ SW_CACHE = re.search(r"const CACHE = '([^']+)'", (PUBLIC / "sw.js").read_text())
 OUT = ROOT / ".smoke"
 # name: (query and hash, window size, steps (JS, awaited), the check (a JS expression, true if fine));
 # the query and hash are the castle's page's (castle/index.html), unless they start with a page's path
+SNAP_WORLD = (" await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => { const c = document.querySelector('canvas.world');"
+              " const im = new Image(); im.src = c.toDataURL(); im.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:1';"
+              " document.body.append(im); const t = document.createElement('pre'); t.textContent = document.title;"
+              " t.style.cssText = 'position:fixed;left:8px;right:8px;bottom:40px;z-index:2;background:#fff;font:13px monospace;white-space:pre-wrap'; document.body.append(t); r(); }))); await wait(300);")
+# (the front page's WebGL canvas is empty outside its own frame: a copy under the text, for the screenshot)
+SNAP_FRONT = (" await new Promise((r) => requestAnimationFrame(() => { const c = document.querySelector('#gate canvas'); const im = new Image(); im.src = c.toDataURL();"
+              " im.style.cssText = 'position:fixed;inset:0;width:100%;height:100%'; c.after(im); r(); })); await wait(300);")
 CANVAS = "(() => { const c = document.querySelector('.plate-img canvas'); if (!c || !c.width) return false;" \
          " const t = document.createElement('canvas'); t.width = c.width; t.height = c.height; const g = t.getContext('2d'); g.drawImage(c, 0, 0);" \
          " const d = g.getImageData(0, 0, c.width, c.height).data; let mn = 255, mx = 0;" \
          " for (let i = 0; i < d.length; i += 4 * 97) { mn = Math.min(mn, d[i]); mx = Math.max(mx, d[i]); } return mx - mn > 40; })()"
+SHIN_LIVE = "(() => { const cs = [...document.querySelectorAll('.work canvas.live')]; return cs.length === 3" \
+            " && [...document.querySelectorAll('.work img[data-live]')].every((i) => !i.getClientRects().length) && cs.every((c) => {" \
+            " const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let mn = 255, mx = 0;" \
+            " for (let i = 0; i < d.length; i += 4 * 31) { mn = Math.min(mn, d[i]); mx = Math.max(mx, d[i]); } return mx - mn > 100; }); })()"
 CASES = {
     "hours-noon": ("?theme=hours&sky=noon&weather=clear", (1600, 900), "", CANVAS),
     "hours-night-rain": ("?theme=hours&sky=night&weather=rain&rain7=60", (1600, 900), "", CANVAS),
@@ -142,26 +153,48 @@ CASES = {
     "siege-bots": ("/siege/index.html", (1600, 900),  # (two minutes run ahead without drawing: the bots fight, plant or defuse, rounds end)
                    "await wait(2500); const g = Siege.debug(); g.player.hp = 1e9; Siege.sim(200); window.st = Siege.state(); window.fallen = g.feed.length;",
                    "window.st && (window.st.round >= 2 || window.fallen >= 3)"),
-    "siege-esc": ("/siege/index.html", (1600, 900),  # (Esc: play to pause, pause stays, settings back to pause; buying closed; fallen, E takes over a bot)
+    "siege-esc": ("/siege/index.html", (1600, 900),  # (Esc: play to pause (never fullscreen, no button for it); again: the menu closed and play going on (the mouse taken by the next click), Esc again: the pause; settings back to pause; buying closed; fallen, E takes over a bot)
                   "await wait(2500); const g = Siege.debug(); const k = (code) => dispatchEvent(new KeyboardEvent('keydown', { code })); const m = () => document.querySelector('.sg-menu'); const r = [];"
-                  " k('Escape'); r.push(m().classList.contains('sg-pause') && g.paused); k('Escape'); r.push(!m().hidden && g.paused);"
+                  " k('Escape'); r.push(m().classList.contains('sg-pause') && g.paused && !m().querySelector('[data-act=full]') && !document.fullscreenElement); k('Escape'); r.push(m().hidden && !g.paused); k('Escape');"
                   " m().querySelector('[data-act=settings]').click(); k('Escape'); r.push(m().classList.contains('sg-pause') && !m().classList.contains('sg-setmenu'));"
                   " m().hidden = true; g.paused = false; k('KeyB'); r.push(!m().hidden); k('Escape'); r.push(m().hidden && !g.paused);"
                   " g.player.alive = false; g.player.hp = 0; await wait(100); k('KeyE'); r.push(g.player.name !== 'You' && g.player.alive); window.r = r;",
                   "window.r && window.r.every(Boolean)"),
+    "siege-moves": ("/siege/index.html", (1600, 900),  # (the shooters' rules: ducking takes time and slows when spammed; a jump straight after a landing is lower;
+                    # a pause gives back part of the spray, not all; shots add spread; a jump-throw carries the jump; an enemy blocks; a head can be stood on)
+                    "await wait(2500); const g = Siege.debug(); const p = g.player; window.SIEGE_BOTS.think = () => {}; p.hp = 1e9; g.phaseUntil = g.now; Siege.sim(0.1); const r = [];"
+                    " const k = (t, code) => dispatchEvent(new KeyboardEvent(t, { code }));"
+                    " k('keydown', 'ControlLeft'); Siege.sim(0.08); r.push(p.duck > 0 && p.duck < 1); Siege.sim(0.4); r.push(p.duck === 1); k('keyup', 'ControlLeft'); Siege.sim(0.5);"
+                    " for (let i = 0; i < 4; i += 1) { k('keydown', 'ControlLeft'); Siege.sim(0.05); k('keyup', 'ControlLeft'); Siege.sim(0.05); } r.push(p.duckSpeed < 4); Siege.sim(3);"
+                    " p.stam = 0; g.jump(p); const v1 = p.vz; Siege.sim(0.1); for (let i = 0; i < 128 && p.z > p.ground + 1e-3; i += 1) Siege.sim(1 / 64); g.jump(p); r.push(p.vz < v1 * 0.95); Siege.sim(2);"
+                    " g.give(p, 'ak47'); for (let i = 0; i < 10; i += 1) { g.fire(p); Siege.sim(0.1); } r.push(p.inacc > 1); const ri = p.recI; Siege.sim(0.5); g.fire(p); r.push(p.recI > 1.5 && p.recI < ri);"
+                    " Siege.sim(1); p.gear.flash = 2; g.throw(p, 'flash'); const n0 = g.nades[g.nades.length - 1].vz; g.jump(p); g.throw(p, 'flash'); r.push(g.nades[g.nades.length - 1].vz - n0 > 2); Siege.sim(3);"
+                    " const e = g.actors.find((a) => a.team !== p.team); const M = g.map; const fl = (x, y) => M.h[Math.floor(y) * M.W + Math.floor(x)]; Object.assign(p, { vx: 0, vy: 0, vz: 0, z: fl(p.x, p.y), ground: fl(p.x, p.y) });"
+                    " const dir = [0, 1, 2, 3].map((q) => q * Math.PI / 2).find((q) => [0.3, 0.6, 0.9, 1.2].every((d) => fl(p.x + Math.cos(q) * d, p.y + Math.sin(q) * d) === p.z && !g.isWall(Math.floor(p.x + Math.cos(q) * d), Math.floor(p.y + Math.sin(q) * d))));"
+                    " Object.assign(e, { alive: true, hp: 1e9, duck: 0, crouch: false, vx: 0, vy: 0, vz: 0, x: p.x + Math.cos(dir) * 0.6, y: p.y + Math.sin(dir) * 0.6, z: p.z, ground: p.z });"
+                    " for (let i = 0; i < 40; i += 1) { p.vx = Math.cos(dir) * 3; p.vy = Math.sin(dir) * 3; Siege.sim(1 / 64); } r.push(dir !== undefined && e.z === p.z && Math.hypot(e.x - p.x, e.y - p.y) > 0.4 && Math.hypot(e.x - p.x, e.y - p.y) < 0.5);"
+                    " Object.assign(p, { x: e.x, y: e.y, z: e.z + 1.2, vx: 0, vy: 0, vz: 0 }); Siege.sim(0.6); r.push(Math.abs(p.z - (e.z + 0.86)) < 0.02); window.r = r;",
+                    "window.r && window.r.every(Boolean)"),
     "room-to-banner": ("?theme=hours&sky=noon&weather=clear#teaching", (1600, 900),  # (a room, then the window turns upright: the banner shows the landscape)
                        "await wait(2500); document.documentElement.classList.add('banner'); document.documentElement.setAttribute('data-theme', 'dark'); await wait(800);",
                        "/^Pixel-art landscape/.test(document.querySelector('.plate-img').getAttribute('aria-label')) && " + CANVAS),
     "terminal": ("?theme=dark", (1600, 900), "", "document.documentElement.getAttribute('data-theme') === 'dark'"),
-    # the front page: four pages offered, the field drawn; a page's key points at it and draws its picture; choosing the
-    # castle opens it; an old link to a section goes on to it
-    "home": ("/index.html", (1920, 1080), "await wait(800); dispatchEvent(new KeyboardEvent('keydown', { key: 'a' })); await wait(1800);",
-             "!!document.querySelector('#gate canvas') && document.querySelectorAll('.gate-ways a').length === 4"
-             " && document.activeElement.dataset.key === 'a' && document.querySelector('.gate-ways a.on') === document.activeElement"),
+    # the front page: the opening (the frame, the words filling, the menu reached), the menu at once, a page's key points at
+    # it and the fluid takes its picture; choosing the castle opens it; an old link to a section goes on to it
+    "home-open": ("/index.html?film&glshot", (1600, 900), "await wait(1100); window.o = document.documentElement.classList.contains('intro') && Front.mode === 'open';" + SNAP_FRONT, "window.o"),
+    # the film burning away on the page
+    "home-burn": ("/index.html?film&glshot", (1600, 900), "while (document.querySelector('.reel video').currentTime < .3) await wait(50); Front.skip(); await wait(500); window.m = Front.mode;" + SNAP_FRONT, "window.m === 'burn'"),
+    "home-skip": ("/index.html?film&glshot", (1600, 900), "await wait(300); Front.skip(); await wait(4000);" + SNAP_FRONT,
+                  "Front.mode === 'page' && document.querySelector('.reel').hidden && !document.documentElement.classList.contains('intro') && getComputedStyle(document.querySelector('h1')).opacity === '1'"),
+    # the page: the field on the graphics card, four ways in the menu, the works, the head gone by
+    "home": ("/index.html?glshot", (1600, 900), "sessionStorage.setItem('film', '1'); Front.skip(); await wait(3000); const e = document.querySelector('.else'); e.scrollIntoView(); await wait(1500);"
+             " document.querySelectorAll('.ways a')[2].dispatchEvent(new Event('pointerenter')); await wait(900);",
+             "document.documentElement.classList.contains('gl') && document.querySelectorAll('.side li').length === 4 && document.querySelectorAll('.again').length === 2 && document.querySelectorAll('.work').length >= 3 && !document.querySelector('.shot, .fig') && document.documentElement.classList.contains('past')"),
+    "home-narrow": ("/index.html?glshot", (820, 1100), "Front.skip(); await wait(4000);" + SNAP_FRONT, "document.documentElement.scrollWidth <= innerWidth"),
     # (firefox --screenshot does not follow a navigation: the page opened is followed in a frame instead)
     "home-castle": ("/index.html", (1920, 1080),
-                    "if (window !== top) await new Promise(() => {}); const f = document.createElement('iframe'); f.src = '/index.html'; f.style.cssText = 'width:900px;height:700px';"
-                    " document.body.append(f); await wait(2500); f.contentDocument.querySelector('.gate-ways a[data-key=c]').click(); await wait(3500);"
+                    "if (window !== top) await new Promise(() => {}); sessionStorage.setItem('film', '1'); const f = document.createElement('iframe'); f.src = '/index.html'; f.style.cssText = 'width:900px;height:700px';"
+                    " document.body.append(f); await wait(2500); f.contentDocument.querySelector('.ways a[href*=castle]').click(); await wait(4000);"
                     " window.went = f.contentWindow.location.pathname; window.room = !!f.contentDocument.querySelector('#about');",
                     "window.went === '/castle/' && window.room"),
     "home-deeplink": ("/index.html", (1920, 1080),
@@ -172,8 +205,54 @@ CASES = {
     "about": ("/about/index.html", (1280, 900), "await wait(300);",
               "!!document.querySelector('#seeking') && ['experience', 'projects', 'education'].every((id) => document.getElementById(id))"
               " && !document.getElementById('talks') && !document.getElementById('publications') && document.querySelectorAll('a[href*=\"memoire\"]').length === 1"),
-    "home-phone": ("/index.html", (390, 844), "await wait(1200);",
-                   "!!document.querySelector('#gate canvas') && document.querySelector('.gate-box').getBoundingClientRect().right <= innerWidth + 1"),
+    # the emulator: both curves drawn, a slider moved, the readings follow and the error stays small
+    "emulator": ("/emulator/index.html", (1280, 900),
+                 "await wait(1500); const s = document.getElementById('s0'); s.value = s.max; s.dispatchEvent(new Event('input'));"
+                 " await wait(400); window.err = +document.getElementById('maxerr').textContent.split(' ')[0];",
+                 "document.querySelector('#xs .sol').getAttribute('d').length > 500 && document.querySelector('#xs .emu').getAttribute('d').length > 500"
+                 " && document.getElementById('o0').textContent.startsWith('62.00') && window.err > 0 && window.err < 10"
+                 " && /×$/.test(document.getElementById('speedup').textContent)"),
+    "emulator-phone": ("/emulator/index.html", (390, 844), "await wait(1500);",
+                       "document.querySelector('#xs').getBoundingClientRect().right <= innerWidth + 1 && document.getElementById('t-sol').textContent !== '–'"),
+    # the newspaper: the works' printed pictures replaced by their live computations, each drawn
+    "shinbun-live": ("/shinbun/index.html", (1600, 1000), "await wait(4000);", SHIN_LIVE),
+    "shinbun-narrow": ("/shinbun/index.html?glshot", (1280, 800), "await wait(4000);", SHIN_LIVE),
+    "shinbun-live-late": ("/shinbun/index.html", (1600, 1000), "await wait(9000);", SHIN_LIVE),
+    # the games: siege and home (the runner is gone)
+    "games": ("/games/index.html", (1440, 900), "await wait(800);",
+              "document.querySelectorAll('.gate-ways a').length === 2 && !document.querySelector('a[href*=tunnel]')"),
+    # the ghost station: its live surfaces laid on the picture; the exit sign opens the contacts
+    "metro": ("/metro/index.html", (1440, 1000),
+              "await wait(1200); document.querySelector('.spot.exit').click(); await wait(200);",
+              "document.querySelectorAll('.live .spot').length === 7 && document.querySelectorAll('.live canvas').length === 5"
+              " && document.querySelector('.live .plate canvas').getContext('2d').getImageData(0, 0, 512, 128).data.some((v, i) => i % 4 === 3 && v > 200)"
+              " && /mailto:/.test(document.querySelector('.card').innerHTML) && document.documentElement.dataset.spotNow === 'contact'"),
+    "metro-phone": ("/metro/index.html", (390, 844), "await wait(1200);",
+                    "document.querySelectorAll('.live .spot').length === 7 && document.querySelector('.stage').getBoundingClientRect().height >= innerHeight - 1"),
+    # the station's Minitel: clicked, the view steps up to it; 2 + Envoi on its keys, the service answers
+    "metro-minitel": ("/metro/index.html", (1440, 1000),
+                      "await wait(2500); document.querySelector('.spot.minitel').click(); await wait(900);"
+                      " for (const k of ['2', 'Enter']) dispatchEvent(new KeyboardEvent('keydown', { key: k })); await wait(400); document.querySelector('.spot.minitel canvas').click(); await wait(300);",
+                      "document.querySelector('.stage').classList.contains('near') && !document.querySelector('.keys').hidden"
+                      " && /LOOKING FOR/.test(document.querySelector('.mirror').textContent) && document.documentElement.dataset.spotNow === 'seeking interests'"),
+    # each version's lost page (404.html sends a missing path there)
+    "lost-home": ("/lost.html?p=/nowhere", (1200, 800), "await wait(300);", "document.querySelector('.lost-path').textContent === '/nowhere'"),
+    "lost-about": ("/about/lost.html?p=/about/nowhere", (1200, 800), "await wait(300);", "document.querySelector('.lost-path').textContent === '/about/nowhere'"),
+    "lost-shinbun": ("/shinbun/lost.html?p=/shinbun/nowhere", (1200, 800), "await wait(300);", "document.querySelector('.lost-path').textContent === '/shinbun/nowhere'"),
+    "lost-metro": ("/metro/lost.html?p=/metro/nowhere", (1200, 800), "await wait(300);", "document.querySelector('.lost-path').textContent === '/metro/nowhere'"),
+    # the same place elsewhere: a key left by another version (assets/js/elsewhere.js), the page (framed) opened on it
+    "hop-metro": ("/metro/index.html", (1280, 900), "if (window !== top) await new Promise(() => {}); sessionStorage.setItem('elsewhere-spot', 'contact'); const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:99'; f.src = location.pathname; document.body.append(f); await wait(3500); window.d = f.contentDocument; window.w = f.contentWindow;", "d.documentElement.dataset.spotNow === \'contact\' && !d.querySelector(\'.card\').hidden"),
+    "hop-about": ("/about/index.html", (1280, 900), "if (window !== top) await new Promise(() => {}); sessionStorage.setItem('elsewhere-spot', 'exp:sciencespo'); const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:99'; f.src = location.pathname; document.body.append(f); await wait(1500); window.d = f.contentDocument; window.w = f.contentWindow;", "d.querySelector('[data-spot~=\\'exp:sciencespo\\']').classList.contains('spot-here') && d.querySelector('[data-spot~=\\'exp:sciencespo\\']').getBoundingClientRect().bottom <= w.innerHeight"),
+    "hop-castle": ("/castle/index.html", (1280, 900), "if (window !== top) await new Promise(() => {}); sessionStorage.setItem('elsewhere-spot', 'work:n-body'); const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:99'; f.src = location.pathname; document.body.append(f); await wait(4000); window.d = f.contentDocument; window.w = f.contentWindow;", "w.location.hash === '#n-body'"),
+    # the planet (2D canvas, planet/index.html) at night: no filter over it
+    "planet-2d-night": ("/planet/index.html?h=23&w=clear", (1440, 900), "await wait(4000);" + SNAP_WORLD, "true"),
+    **{f"planet-2d-{n}": (f"/planet/index.html?h=12&w=clear&perf{qq}", (1440, 900), "await wait(9000);" + SNAP_WORLD, "true")
+       for n, qq in (("far", ""), ("street", "&go=kiosk"))},
+    # the 3D planet (planet/3d.html, WebGL): the canvas copied into an image, or the screenshot misses it: from outside, from under it, and down in a street
+    **{f"planet-{n}": (f"/planet/3d.html?h=12&w=clear&perf{qq}", (1440, 900), "await wait(9000);" + SNAP_WORLD, "true")
+       for n, qq in (("orbit", ""), ("pole", "&el=1.5"), ("under", "&el=-1.2"), ("street", "&z=.2&a=2.0"))},
+    "home-phone": ("/index.html?glshot", (390, 844), "Front.skip(); await wait(5000);" + SNAP_FRONT,
+                   "document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.ways .n, h1, .subjects span, h2, .side a, footer a')].every((e) => e.getBoundingClientRect().right <= innerWidth + 1)"),
     # the rooms that grow with the years, given 40 things each (?fill): what does not fit is in an archive
     **{f"fill-{r}": (f"?theme=hours&sky=noon&weather=clear&fill=40#{r}", (1920, 1080), "await wait(3500);",
                      "[...document.querySelectorAll('.spot')].some((b) => /more\\)/.test(b.getAttribute('aria-label') || b.textContent || b.title || ''))")

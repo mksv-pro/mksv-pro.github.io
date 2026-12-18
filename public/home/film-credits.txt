@@ -1,0 +1,25 @@
+The home page's film: where its shots come from
+===============================================
+Cut, graded and scored by tools/assets/film.py. All from the Internet Archive (archive.org/details/<item>).
+
+item                      title or subject                                licence stated by the item
+SteelASy1936              Steel: A Symphony of Industry (1936)            public domain
+BoulderD1931_2            Boulder Dam, parts III and IV (1931)            public domain
+GoldenGa1936              Golden Gate Bridge Opening (as dated: 1936)     public domain
+AtomicPo1958              Atomic Power at Shippingport (1958)             public domain
+pm1-nuclear-power-plant   PM-1 nuclear power plant (Martin Co., 1962)     public domain mark
+255-s-4655                Apollo 11, Saturn V launch, 16 July 1969 (NASA) none stated; work of the US government
+gov.doe.0800013           Operation Castle (1954; US Dept of Energy)      CC0
+
+The explosion is Castle Bravo, Bikini Atoll, 1 March 1954, whose fallout reached the people of Rongelap,
+Rongerik and Utirik.
+
+After the film, the page cuts through stills (tools/assets/cuts_atlas.py, home/img/cuts.webp):
+Rapatronic photographs of fireballs, Harold Edgerton and EG&G, 1950s (US government; Wikimedia Commons,
+  "Rapatronic Picture 002", "Rapatronic Picture 007")                    public domain
+gov.doe.0800012           Operation Ivy (1952; US Dept of Energy)         CC0
+  Ivy Mike, Enewetak, 1 November 1952: the first thermonuclear test. Its fireball, its observers, the atoll's
+  chart, and the extent of its fireball laid on a city's map. The island it stood on, Elugelab, was destroyed.
+
+Computed, not filmed: the price (a simulated random walk, no real asset), the condensate (a rotating Bose gas,
+damped Gross-Pitaevskii equation) and the sound.

@@ -1,0 +1,52 @@
+<!--page
+path: metro/index.html
+tab: none
+title: Ghost station · Mike Silva
+description: Mike Silva, graduate student in physics in Paris, as a ghost station of the Paris metro taken over by a computing lab: a Minitel, racks, screens, and the way out.
+-->
+<!doctype html>
+<html lang="en" data-spots="own" data-service="{{v:metro/service.js}}">
+<head>
+{{> arrive}}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  <meta name="author" content="{{name}}">
+  <link rel="canonical" href="{{canonical}}">
+  <meta property="og:type" content="profile">
+  <meta property="og:site_name" content="{{name}}">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:url" content="{{canonical}}">
+  <meta property="og:image" content="{{og_image}}">
+  <link rel="icon" href="{{root}}assets/img/monogram.svg" type="image/svg+xml">
+  <link rel="preload" href="{{root}}assets/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{root}}metro/station-1920.webp?v={{v:metro/station-1920.webp}}" as="image" media="(min-width: 900px)">
+  <link rel="stylesheet" href="{{root}}metro/metro.css?v={{v:metro/metro.css}}">
+  <script type="application/json" id="digest">{{digest}}</script>
+  <script src="{{root}}assets/js/elsewhere.js?v={{v:assets/js/elsewhere.js}}" defer></script>
+  <script type="module" src="{{root}}metro/metro.js?v={{v:metro/metro.js}}"></script>
+</head>
+<body>
+  <h1 class="sr-only">{{name}}: a ghost station, taken over by a lab</h1>
+  <div class="frame">
+    <div class="stage" data-view="{{root}}metro/station.json?v={{v:metro/station.json}}"
+         data-masks='{"minitel": "{{root}}metro/mask-minitel.png?v={{v:metro/mask-minitel.png}}", "rack": "{{root}}metro/mask-rack.png?v={{v:metro/mask-rack.png}}", "screenNear": "{{root}}metro/mask-screenNear.png?v={{v:metro/mask-screenNear.png}}", "screenMid": "{{root}}metro/mask-screenMid.png?v={{v:metro/mask-screenMid.png}}"}'>
+      <img srcset="{{root}}metro/station-1280.webp?v={{v:metro/station-1280.webp}} 1280w, {{root}}metro/station-1920.webp?v={{v:metro/station-1920.webp}} 1920w"
+           sizes="max(100vw, 178vh)" src="{{root}}metro/station-1920.webp?v={{v:metro/station-1920.webp}}" width="1920" height="1080"
+           alt="An abandoned Paris metro station, its tiled vault in blue light: enamel plates bearing station names bent into puns (Bit-Hakeim, Hôtel de Hilbert, Boltzaris), an exit sign, dark screens on the far wall, server racks, old monitors, boxes and cables over both platforms, work lamps; on our platform a Minitel on its stand.">
+      <div class="live"></div>
+    </div>
+  </div>
+  <a class="home" href="{{home}}" aria-label="Home">&larr;</a>
+  <section class="card" aria-live="polite" hidden></section>
+  <div class="keys" role="group" aria-label="The Minitel's keys" hidden>
+    <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button>
+    <button type="button" data-k="SOMMAIRE">Sommaire</button><button type="button" data-k="RETOUR">Retour</button><button type="button" data-k="SUITE">Suite</button><button type="button" data-k="ENVOI" class="envoi">Envoi</button>
+    <button type="button" data-k="LEAVE" class="leave">Step back (Esc)</button>
+  </div>
+  <pre class="sr-only mirror" aria-live="polite"></pre>
+  <template id="also"><ul class="also" aria-label="The same, elsewhere">{{elsewhere:metro}}</ul></template>
+</body>
+</html>

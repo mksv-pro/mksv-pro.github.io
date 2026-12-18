@@ -1,0 +1,45 @@
+<!--page
+path: games/index.html
+tab: none
+title: Games · Mike Silva
+description: A game in the browser: Siege, five against five in a castle town.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+{{> arrive}}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  <meta name="author" content="{{name}}">
+  <link rel="canonical" href="{{canonical}}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{name}}">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:url" content="{{canonical}}">
+  <meta property="og:image" content="{{og_image}}">
+  <meta name="theme-color" content="#0b0a08">
+  <link rel="icon" href="{{root}}assets/img/monogram.svg" type="image/svg+xml">
+  <link rel="preload" href="{{root}}assets/fonts/IBMPlexMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{root}}home/home.css?v={{v:home/home.css}}">
+</head>
+<body>
+  <div class="gate" id="gate">
+    <canvas aria-hidden="true"></canvas>
+    <main class="gate-box">
+      <h1 class="gate-ln gate-name" style="--i:0">games</h1>
+      <p class="gate-ln gate-role" style="--i:1">one, in the browser, drawn by the graphics card</p>
+      <h2 class="gate-ln gate-h" style="--i:2"><span>play</span></h2>
+      <ul class="gate-ways">
+        <li class="gate-ln" style="--i:3"><a href="{{root}}siege/" data-key="s"><span class="gw-n">siege</span><span class="gw-d">five against five in a castle town</span><kbd>s</kbd></a></li>
+        <li class="gate-ln" style="--i:4"><a href="{{home}}" data-key="h"><span class="gw-n">&larr; home</span><span class="gw-d">back to the front page</span><kbd>h</kbd></a></li>
+      </ul>
+      <p class="gate-ln gate-hint" style="--i:6">press a key, or <kbd>&uarr;</kbd><kbd>&darr;</kbd> then <kbd>Enter</kbd>, or click</p>
+    </main>
+    <p class="gate-bar"><span class="gb-l">[mksv]</span> <span class="gb-on" title="The random-field Ising model at zero temperature: a spin a square, each with its own frozen random field, all in a uniform field H swept slowly up and down. A spin flips when its neighbours and the fields tip it; its flip can tip theirs: an avalanche, each in its own colour (bright up, dark down). Move the pointer to set avalanches off.">behind: random-field Ising model, live</span><span class="gb-r"><span class="gb-moon"></span><span class="gb-time"></span></span></p>
+  </div>
+  <script src="{{root}}home/home.js?v={{v:home/home.js}}"></script>
+</body>
+</html>

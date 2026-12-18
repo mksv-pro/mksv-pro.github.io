@@ -102,6 +102,9 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
 .siege .sg-menu .sg-rebuy { display: inline-block; width: auto; margin-right: .6rem; }
 .siege .sg-chat { position: absolute; left: 1.2cqw; bottom: 7.5cqw; display: flex; flex-direction: column; gap: .15em; font-size: .95cqw; max-width: 30cqw; }
 .siege .sg-chat p { margin: 0; padding: .1em .5em; background: rgb(0 0 0 / .45); } .siege .sg-chat b { color: #9cc0ff; font-weight: normal; margin-right: .4em; }
+.siege .sg-tune { position: absolute; left: 1.2cqw; top: 17cqw; z-index: 3; display: grid; gap: .15rem; width: 17rem; padding: .5rem .6rem; font: 11px ui-monospace, monospace; background: rgb(0 0 0 / .78); border: 1px solid #6a4a2a; }
+.siege .sg-tune label { display: grid; grid-template-columns: 5.5rem 1fr 3rem; align-items: center; gap: .4rem; } .siege .sg-tune output { text-align: right; color: #b6ffa0; }
+.siege .sg-tune pre { margin: .3rem 0 0; white-space: pre-wrap; word-break: break-all; color: #f6d77a; user-select: text; }
 .siege .sg-fps { position: absolute; right: 1.2cqw; top: 10cqw; font: .9cqw ui-monospace, monospace; color: #b6ffa0; }
 .siege .sg-slots img.cur { outline: 2px solid #ffd86a; }
 .siege .sg-setmenu { inset: 6% 14%; }
@@ -125,3 +128,4 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
 .siege .sg-death { position: absolute; left: 50%; bottom: 12cqw; transform: translateX(-50%); padding: .6em 1em; background: rgb(0 0 0 / .7); border: 1px solid #6a2a20; font-size: 1cqw; text-align: center; }
 .siege .sg-death p { margin: 0 0 .4em; } .siege .sg-death img { height: 1.6em; vertical-align: middle; image-rendering: pixelated; } .siege .sg-death table { margin: 0 auto; border-collapse: collapse; } .siege .sg-death td, .siege .sg-death th { padding: .1em .6em; }
 .siege .sg-end { inset: 5% 10%; }
+.siege .sg-vm { display: flex; gap: 6px; }

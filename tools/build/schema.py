@@ -89,7 +89,7 @@ def references(d):
     for i, w in enumerate(d["work"]):
         if w.get("at") and w["at"] not in arms:
             out.append((["work", i, "at"], f"no experience with arms {w['at']!r}"))
-        if not (PUBLIC / "assets" / "img" / w["img"]).exists():
+        if w.get("img") and not (PUBLIC / "assets" / "img" / w["img"]).exists():
             out.append((["work", i, "img"], f"assets/img/{w['img']} is missing"))
     if len(works) != len(d["work"]):
         out.append((["work"], "two works share an id"))

@@ -36,7 +36,7 @@ html, body { margin: 0; background: var(--g-bg); }
 .gate-h::after { content: ""; flex: 1; height: 1px; background: var(--g-faint); }
 .gate-ways { list-style: none; padding: 0; }
 .gate-ways a {
-  display: grid; grid-template-columns: 8ch minmax(0, 1fr) auto; gap: 0 1.5ch; align-items: baseline;
+  display: grid; grid-template-columns: 11ch minmax(0, 1fr) auto; gap: 0 1.5ch; align-items: baseline;
   padding: .2rem .6ch .2rem 2ch; text-decoration: none; position: relative; transition: background .15s;
 }
 .gate-ways a::before { content: ""; position: absolute; left: .4ch; top: 0; bottom: 0; width: 2px; background: transparent; }

@@ -22,20 +22,21 @@ description: Siege: five against five in a castle town, a powder keg to plant or
   <p class="loading" aria-live="polite">Siege is loading&hellip;</p>
   <noscript><p class="loading">Siege needs JavaScript and a graphics card (WebGL2).</p></noscript>
 
-  <!-- the castle's colours and textures, then the game: its map, arms, models, bots, drawing, engine -->
+  <!-- the castle's colours and patterns (the banners), then the game: its map, arms, models, bots, materials, drawing, engine -->
   <script src="{{root}}castle/js/hours/palette.js?v={{v:castle/js/hours/palette.js}}"></script>
   <script src="{{root}}castle/js/hours/textures.js?v={{v:castle/js/hours/textures.js}}"></script>
   <script src="{{root}}siege/js/map.js?v={{v:siege/js/map.js}}"></script>
   <script src="{{root}}siege/js/weapons.js?v={{v:siege/js/weapons.js}}"></script>
   <script src="{{root}}siege/js/models.js?v={{v:siege/js/models.js}}"></script>
   <script src="{{root}}siege/js/bots.js?v={{v:siege/js/bots.js}}"></script>
+  <script src="{{root}}siege/js/materials.js?v={{v:siege/js/materials.js}}"></script>
   <script src="{{root}}siege/js/glu.js?v={{v:siege/js/glu.js}}"></script>
   <script src="{{root}}siege/js/render.js?v={{v:siege/js/render.js}}"></script>
   <script src="{{root}}siege/js/siege.js?v={{v:siege/js/siege.js}}"></script>
   <script>
-    // The game, at once; its menu's "leave" goes back to the front page.
+    // The game, at once; its menu's "leave" goes back to the games.
     document.querySelector('.loading').remove();
-    window.Siege.start({ onLeave: () => { location.href = '{{home}}'; } });
+    window.Siege.start({ onLeave: () => { location.href = '{{root}}games/'; } });
   </script>
 </body>
 </html>

@@ -1,0 +1,51 @@
+/* The ghost station (metro/): the picture over the whole window (cropped to fill it, never letterboxed),
+   its live surfaces laid on it and cut to where they are seen (metro.js); over it, only a way home, the
+   card of what was clicked, the Minitel's keys while it is used. */
+@font-face { font-family: "Departure Mono"; src: url("../assets/fonts/DepartureMono-Regular.woff2") format("woff2"); font-display: block; }
+:root { --sans: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #05070b; color: #dfe4ec; font: 15px/1.5 var(--sans); }
+a { color: inherit; text-underline-offset: .15em; }
+:focus-visible { outline: 3px solid #8fb8ff; outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre; }
+
+/* the picture: 16:9, as large as needed to cover the window, centred */
+.frame { position: fixed; inset: 0; overflow: hidden; }
+.stage { position: absolute; width: max(100vw, 100vh * 16 / 9); height: max(100vh, 100vw * 9 / 16);
+  left: calc((100vw - max(100vw, 100vh * 16 / 9)) / 2); top: calc((100vh - max(100vh, 100vw * 9 / 16)) / 2);
+  overflow: hidden; transform-origin: 0 0; transition: transform .7s cubic-bezier(.6, 0, .3, 1); }
+.stage img { display: block; width: 100%; height: 100%; user-select: none; }
+.live { position: absolute; inset: 0; }
+.cut { position: absolute; inset: 0; pointer-events: none; mask-size: 100% 100%; -webkit-mask-size: 100% 100%; }
+.spot { position: absolute; left: 0; top: 0; padding: 0; margin: 0; border: 0; background: transparent; transform-origin: 0 0; cursor: pointer; pointer-events: auto; }
+.spot canvas { display: block; width: 100%; height: 100%; }
+.spot:hover, .spot:focus-visible, .spot.on { outline: 6px solid rgb(143 184 255 / .7); outline-offset: 4px; }
+.cut .spot:hover, .cut .spot.on { outline: 0; filter: brightness(1.35); } /* (an outline would be cut by the mask) */
+.spot[class*="screen"] canvas { filter: blur(.4px) brightness(.92); }
+.spot.minitel canvas { image-rendering: pixelated; }
+.stage.near .spot:not(.minitel) { pointer-events: none; }
+.stage.near .spot.minitel { cursor: default; filter: none; }
+
+/* over the picture */
+.home { position: fixed; top: .8rem; left: .8rem; z-index: 2; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%;
+  background: rgb(5 9 16 / .55); color: #dfe4ec; text-decoration: none; font-size: 1.2rem; backdrop-filter: blur(4px); }
+.card { position: fixed; left: 1rem; bottom: 1rem; z-index: 2; width: min(30rem, calc(100vw - 2rem)); max-height: 60vh; overflow: auto;
+  padding: 1rem 1.2rem 1.1rem; background: rgb(6 10 18 / .82); border: 1px solid rgb(143 184 255 / .2); border-radius: .6rem; backdrop-filter: blur(6px); }
+.card[hidden] { display: none; }
+.card .x { position: absolute; top: .3rem; right: .5rem; width: 2rem; height: 2rem; font-size: 1.2rem; color: #9aa6b8; background: none; border: 0; cursor: pointer; }
+.card .kind { margin: 0; font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #8fb8ff; }
+.card h2 { margin: .15rem 1.5rem .3rem 0; font: 700 1.3rem/1.2 var(--sans); }
+.card p { margin: .3rem 0 0; }
+.card ul { margin: .4rem 0 0; padding-left: 1.2rem; }
+.card .links { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin-top: .6rem; }
+.card .links a { color: #ffd257; }
+.card .also { display: flex; flex-wrap: wrap; gap: .2rem 1rem; padding: 0; margin-top: .7rem; list-style: none; font-size: .85rem; color: #9aa6b8; }
+.keys { position: fixed; left: 50%; bottom: 1rem; z-index: 3; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem;
+  width: max-content; max-width: calc(100vw - 2rem); padding: .6rem .8rem; background: rgb(6 10 18 / .8); border-radius: .6rem; backdrop-filter: blur(6px); }
+.keys[hidden] { display: none; }
+.keys button { font: 600 .85rem/1 var(--sans); padding: .6em .9em; color: #1d1b18; background: #e4dccb; border: 0; border-radius: 4px; cursor: pointer; box-shadow: 0 2px 0 #8f8572; }
+.keys .envoi { background: #f4ecd9; font-weight: 800; }
+.keys .leave { color: #dfe4ec; background: #24386d; box-shadow: 0 2px 0 #13204a; margin-left: .6rem; }
+
+@media (prefers-reduced-motion: reduce) { .stage { transition: none; } }
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }

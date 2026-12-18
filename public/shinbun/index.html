@@ -18,13 +18,15 @@
   <meta property="og:image" content="https://mksv-pro.github.io/assets/img/og.png">
   <meta name="theme-color" content="#0b0b0b">
   <link rel="icon" href="../assets/img/monogram.svg" type="image/svg+xml">
-  <link rel="preload" href="../assets/fonts/DelaGothicOne-sub.woff2?v=26f0b735" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/DelaGothicOne-sub.woff2?v=1413afc8" as="font" type="font/woff2" crossorigin>
   <style>
     /* here and not in shinbun/shinbun.css, for the ?v= of each: the subsets change with the page's Japanese */
-    @font-face { font-family: "Gothic"; src: url("../assets/fonts/DelaGothicOne-sub.woff2?v=26f0b735") format("woff2"); font-display: swap; }
-    @font-face { font-family: "Mincho"; src: url("../assets/fonts/ShipporiMinchoB1-sub.woff2?v=bc04db22") format("woff2"); font-display: swap; }
+    @font-face { font-family: "Gothic"; src: url("../assets/fonts/DelaGothicOne-sub.woff2?v=1413afc8") format("woff2"); font-display: swap; }
+    @font-face { font-family: "Mincho"; src: url("../assets/fonts/ShipporiMinchoB1-sub.woff2?v=69f0da39") format("woff2"); font-display: swap; }
   </style>
-  <link rel="stylesheet" href="../shinbun/shinbun.css?v=a238e95a">
+  <link rel="stylesheet" href="../shinbun/shinbun.css?v=ac633a68">
+  <script src="../shinbun/works.js?v=b268148a" defer></script>
+  <script src="../assets/js/elsewhere.js?v=3a9faa49" defer></script>
 </head>
 <body>
   <a class="skip" href="#quest">Skip to the internship and PhD sought</a>
@@ -35,24 +37,25 @@
       <span class="kana" lang="ja" aria-hidden="true"><span style="--i:0">マ</span><span style="--i:1">イ</span><span style="--i:2">ク</span><span style="--i:3">・</span><span style="--i:4">シ</span><span style="--i:5">ル</span><span style="--i:6">ヴ</span><span style="--i:7">ァ</span></span>
       <span class="latin" aria-hidden="true">Mike Silva</span>
     </h1>
-    <p class="mast" lang="ja" aria-hidden="true"><span class="daiji">巴里物理新報</span><span class="issue">第一八五六號</span><span class="day">二〇二六年十月</span></p>
+    <p class="mast" lang="ja" aria-hidden="true"><span class="daiji">巴里物理新報</span><span class="issue">第一八八七號</span><span class="day">二〇二六年十一月</span></p>
 
     <div class="page">
       <p class="away"><a href="../">&larr; home</a></p>
       <header class="hero">
         <canvas class="field" aria-hidden="true"></canvas>
         <div class="line">
-          <ul class="contact">
+          <ul class="contact" data-spot="contact">
             <li><a href="mailto:pro.mikesilva@gmail.com">Email</a></li>
             <li><a href="https://github.com/mksv-pro">GitHub</a></li>
             <li><a href="https://www.linkedin.com/in/mkesilva/">LinkedIn</a></li>
-            <li><a href="../cv/Mike_Silva_CV.pdf?v=522b60d4">CV</a></li>
+            <li><a href="../cv/Mike_Silva_CV.pdf?v=8f17eb52">CV</a></li>
           </ul>
+          <ul class="contact also" aria-label="The same, elsewhere"><li><a class="to-about" href="../about/" data-elsewhere="about">about</a></li><li><a class="to-castle" href="../castle/" data-elsewhere="castle">castle</a></li><li><a class="to-metro" href="../metro/" data-elsewhere="metro">metro</a></li></ul>
         </div>
       </header>
 
       <div class="low">
-        <section class="quest" id="quest" aria-labelledby="quest-h">
+        <section class="quest" id="quest" aria-labelledby="quest-h" data-spot="seeking interests">
           <div class="midashi" aria-hidden="true">
             <p class="gogai" lang="ja">號外</p>
             <p class="bar" lang="ja">博士課程を求む</p>
@@ -71,28 +74,28 @@
           </div>
         </section>
         <div class="works" aria-label="Works">
-        <article class="work" id="nuclear-emulators" aria-labelledby="nuclear-emulators-h">
+        <article class="work" id="hybrid-quantum" aria-labelledby="hybrid-quantum-h" data-spot="work:hybrid-quantum">
+          <h3 class="midashi" lang="ja" aria-hidden="true">古典・量子混成算法</h3>
+          <div class="text">
+            <h4 id="hybrid-quantum-h">Hybrid classical-quantum algorithms</h4>
+            <p class="meta"><time datetime="2027">2027</time></p>
+          </div>
+        </article>
+        <article class="work" id="nuclear-emulators" aria-labelledby="nuclear-emulators-h" data-spot="work:nuclear-emulators exp:ijclab">
           <h3 class="midashi" lang="ja" aria-hidden="true">原子核反応の高速エミュレーター</h3>
           <div class="text">
-            <img src="../shinbun/img/nucleus.png" alt="A halo nucleus, beryllium-11, sent at a lead-208 target: protons red, neutrons white">
+            <img src="../shinbun/img/nucleus.png" alt="A halo nucleus, beryllium-11, sent at a lead-208 target: protons red, neutrons white" data-live="nucleus">
+            <a class="hanko" href="../emulator/" title="Live demonstration"><span lang="ja">実演</span><small lang="ja">十一月</small></a>
             <h4 id="nuclear-emulators-h">Computational emulation of nuclear dynamics</h4>
-            <p class="meta"><time datetime="2026">2026</time> &middot; <a href="https://github.com/mksv-pro/Mike-M1-Internship-IJCLab-2026/blob/main/docs/memoire_M1.pdf">report PDF</a> <a href="https://github.com/mksv-pro/Mike-M1-Internship-IJCLab-2026">code</a></p>
+            <p class="meta"><time datetime="2026">2026</time> &middot; <a href="https://github.com/mksv-pro/Mike-M1-Internship-IJCLab-2026/blob/main/docs/memoire_M1.pdf">report PDF</a> <a href="https://github.com/mksv-pro/Mike-M1-Internship-IJCLab-2026">code</a> <a href="../emulator/">demo</a></p>
           </div>
         </article>
-        <article class="work" id="urban-morphogenesis" aria-labelledby="urban-morphogenesis-h">
+        <article class="work" id="urban-morphogenesis" aria-labelledby="urban-morphogenesis-h" data-spot="work:urban-morphogenesis">
           <h3 class="midashi" lang="ja" aria-hidden="true">都市の形態形成</h3>
           <div class="text">
-            <img src="../shinbun/img/dla.png" alt="A diffusion-limited aggregation cluster, its newest particles in red">
+            <img src="../shinbun/img/dla.png" alt="A diffusion-limited aggregation cluster, its newest particles in red" data-live="dla">
             <h4 id="urban-morphogenesis-h">Urban morphogenesis</h4>
             <p class="meta"><time datetime="2026-01">Jan 2026</time></p>
-          </div>
-        </article>
-        <article class="work" id="n-body" aria-labelledby="n-body-h">
-          <h3 class="midashi" lang="ja" aria-hidden="true">自己重力多体系</h3>
-          <div class="text">
-            <img src="../shinbun/img/galaxies.png" alt="Two disk galaxies after a close passage, drawing tidal tails and a bridge">
-            <h4 id="n-body-h">Self-gravitating N-body systems</h4>
-            <p class="meta"><time datetime="2024-02">Feb 2024</time></p>
           </div>
         </article>
         </div>
@@ -294,7 +297,7 @@
         };
       }
       // the run, PERIOD s round: the three clouds start above T_c, cool one after the other to their printed
-      // temperatures, stand, then warm together; all the while each panel turns once round in SPIN s and
+      // temperatures, stand, then warm together (the page opens on them cold); all the while each panel turns once round in SPIN s and
       // the camera sways round and up and down. Still (reduced motion): the printed picture, unturned
       var PERIOD = 30, HOT = 1.2, SPIN = 60, SWAY = 0.3, TILT = 0.14;
       var ease = function (a, b, x) { var u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
@@ -318,7 +321,7 @@
       (function frame(now) {  // every frame: the run's moment, the grain drifting
         requestAnimationFrame(frame);
         if (!on || document.hidden || !fit) return;
-        cam = camAt(now / 1000); place(cam); heights(now); draw(view(cam));
+        cam = camAt(now / 1000 + 14); place(cam); heights(now); draw(view(cam));
       })(0);
     })();
   </script>

@@ -1,0 +1,31 @@
+<!--page
+path: about/lost.html
+tab: none
+index: no
+title: Page not found · Mike Silva
+description: This page does not exist.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>{{title}}</title>
+  <link rel="icon" href="{{root}}assets/img/monogram.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="{{root}}about/about.css?v={{v:about/about.css}}">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="{{root}}about/">{{name}}</a>
+    <nav aria-label="Site"><a class="home" href="{{root}}about/">&larr; About</a></nav>
+  </header>
+  <div class="banner"><h1>Page not found</h1><p>Nothing is published at <span class="lost-path"></span>.</p></div>
+  <main style="display:block;max-width:40rem"><p>It may have moved, or the link has a typo. The <a href="{{root}}about/">about page</a> has everything; the <a href="{{root}}">front page</a> the other ways in.</p></main>
+  <script>
+    // the path asked for (404.html sends it here as ?p=)
+    var p = new URLSearchParams(location.search).get('p') || '';
+    document.querySelectorAll('.lost-path').forEach(function (el) { el.textContent = p; });
+  </script>
+</body>
+</html>

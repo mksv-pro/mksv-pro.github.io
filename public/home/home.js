@@ -27,10 +27,22 @@
   const off = document.createElement('canvas'); const octx = off.getContext('2d');
   let field = -HMAX; let dir = 1; let pause = 0; let M = 0; let id = 0; let front = []; let biggest = 0;
   let px = -1e4; let py = -1e4;
+  let pointed = null; // (the page pointed at in the list: its avalanches take that page's colours)
 
   const pal = new Uint8Array(IDS * 3); // a random bright colour an avalanche; 0: never flipped
   const hsl = (hh, ss, ll) => { const a = ss * Math.min(ll, 1 - ll); const f = (k) => { const q = (k + hh * 12) % 12; return ll - a * Math.max(-1, Math.min(q - 3, 9 - q, 1)); }; return [f(0), f(8), f(4)].map((v) => Math.round(v * 255)); };
   for (let k = 0; k < IDS; k += 1) pal.set(k ? hsl(Math.random(), 0.65 + 0.25 * Math.random(), 0.52 + 0.1 * Math.random()) : [70, 66, 58], k * 3);
+  /* each page's colours, for the avalanches set off while it is pointed at: [hue, its spread, saturation,
+     lightness] (hsl, 0-1), or a set of colours to pick from */
+  const TINT = {
+    about: [0.6, 0.06, 0.45, 0.6], castle: [0.1, 0.04, 0.55, 0.62], shinbun: [0.005, 0.015, 0.8, 0.5],
+    metro: [0.58, 0.03, 0.55, 0.42], games: [0.33, 0.08, 0.5, 0.45], siege: [0.22, 0.05, 0.3, 0.42],
+  };
+  function tint(k) {
+    const t = TINT[pointed]; if (!t) return;
+    if (typeof t[0] === 'string') { const c = t[Math.floor(Math.random() * t.length)]; pal.set([1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), k * 3); return; }
+    pal.set(hsl(((t[0] + (Math.random() - 0.5) * 2 * t[1]) % 1 + 1) % 1, t[2], t[3] + (Math.random() - 0.5) * 0.12), k * 3);
+  }
   const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
 
   function layout() {
@@ -59,7 +71,7 @@
   function seed() {
     for (let k = 0; k < n; k += 1) {
       if (s[k] !== -dir || inQ[k] || dir * (local(k) + field) <= 0) continue;
-      id = (id % (IDS - 1)) + 1; size[id] = 0; col[k] = id; inQ[k] = 1; front.push(k);
+      id = (id % (IDS - 1)) + 1; size[id] = 0; col[k] = id; inQ[k] = 1; front.push(k); tint(id);
     }
   }
   /** Where H must go for the next spin to flip (the sweep's dead stretch skipped). */
@@ -148,7 +160,8 @@
      its front roughened by the spins' own random fields (a pinned interface), WASH_S to the far corner.
      The page then starts under the same colour and lets it go (partials/arrive.html). */
   const WASH_S = 0.55;
-  const COLOUR = { about: '#ffffff', castle: matchMedia('(min-width: 75rem) and (min-aspect-ratio: 1/1)').matches ? '#f2ead8' : '#12100c', shinbun: '#e3241b', siege: '#000000' };
+  const COLOUR = { about: '#ffffff', castle: matchMedia('(min-width: 75rem) and (min-aspect-ratio: 1/1)').matches ? '#f2ead8' : '#12100c', shinbun: '#e3241b',
+    metro: '#05070b', siege: '#000000', games: '#0b0a08', '← home': '#0b0a08' };
   let wash = null; // { rgb, order, at, i, t0, done }
   function takeover(name, ox, oy, done) {
     const hex = COLOUR[name] || '#000000'; const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -179,7 +192,7 @@
   gate.addEventListener('pointerleave', () => { px = -1e4; py = -1e4; });
 
   /** A page pointed at (hover, focus, typing): lit in the list. */
-  function show(name) { ways.forEach((el) => el.classList.toggle('on', el.querySelector('.gw-n').textContent === name)); }
+  function show(name) { pointed = name; ways.forEach((el) => el.classList.toggle('on', el.querySelector('.gw-n').textContent === name)); }
 
   /* ---- the ways in ---- */
   const ways = [...gate.querySelectorAll('.gate-ways [data-key]')];

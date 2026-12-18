@@ -28,6 +28,8 @@ description: Mike Silva, graduate student in physics in Paris: the M2 internship
     @font-face { font-family: "Mincho"; src: url("{{root}}assets/fonts/ShipporiMinchoB1-sub.woff2?v={{v:assets/fonts/ShipporiMinchoB1-sub.woff2}}") format("woff2"); font-display: swap; }
   </style>
   <link rel="stylesheet" href="{{root}}shinbun/shinbun.css?v={{v:shinbun/shinbun.css}}">
+  <script src="{{root}}shinbun/works.js?v={{v:shinbun/works.js}}" defer></script>
+  <script src="{{root}}assets/js/elsewhere.js?v={{v:assets/js/elsewhere.js}}" defer></script>
 </head>
 <body>
   <a class="skip" href="#quest">Skip to the internship and PhD sought</a>
@@ -45,17 +47,18 @@ description: Mike Silva, graduate student in physics in Paris: the M2 internship
       <header class="hero">
         <canvas class="field" aria-hidden="true"></canvas>
         <div class="line">
-          <ul class="contact">
+          <ul class="contact" data-spot="contact">
             <li><a href="mailto:{{email}}">Email</a></li>
             <li><a href="{{github}}">GitHub</a></li>
             <li><a href="{{linkedin}}">LinkedIn</a></li>
             <li><a href="{{root}}cv/Mike_Silva_CV.pdf?v={{v:cv/Mike_Silva_CV.pdf}}">CV</a></li>
           </ul>
+          <ul class="contact also" aria-label="The same, elsewhere">{{elsewhere:shinbun}}</ul>
         </div>
       </header>
 
       <div class="low">
-        <section class="quest" id="quest" aria-labelledby="quest-h">
+        <section class="quest" id="quest" aria-labelledby="quest-h" data-spot="seeking interests">
           <div class="midashi" aria-hidden="true">
             <p class="gogai" lang="ja">號外</p>
             <p class="bar" lang="ja">博士課程を求む</p>
@@ -270,7 +273,7 @@ description: Mike Silva, graduate student in physics in Paris: the M2 internship
         };
       }
       // the run, PERIOD s round: the three clouds start above T_c, cool one after the other to their printed
-      // temperatures, stand, then warm together; all the while each panel turns once round in SPIN s and
+      // temperatures, stand, then warm together (the page opens on them cold); all the while each panel turns once round in SPIN s and
       // the camera sways round and up and down. Still (reduced motion): the printed picture, unturned
       var PERIOD = 30, HOT = 1.2, SPIN = 60, SWAY = 0.3, TILT = 0.14;
       var ease = function (a, b, x) { var u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
@@ -294,7 +297,7 @@ description: Mike Silva, graduate student in physics in Paris: the M2 internship
       (function frame(now) {  // every frame: the run's moment, the grain drifting
         requestAnimationFrame(frame);
         if (!on || document.hidden || !fit) return;
-        cam = camAt(now / 1000); place(cam); heights(now); draw(view(cam));
+        cam = camAt(now / 1000 + 14); place(cam); heights(now); draw(view(cam));
       })(0);
     })();
   </script>

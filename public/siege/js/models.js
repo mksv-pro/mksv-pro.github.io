@@ -26,21 +26,28 @@
   /* ---- materials: each (x, y, z in its part's space, out) writes [r, g, b, specular, shininess, metal
      (the highlight and reflection take the colour), emissive] ---- */
   const hash = (x, y, z) => { let h = (x * 374761393 + y * 668265263 + z * 1274126177) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) & 1023) / 1023; }; // (an integer hash: cheap)
+  /** Smooth value noise (0..1) at s cells a metre: the hash eased between its lattice points, so no square specks up close. */
+  const sn = (x, y, z, s) => { x *= s; y *= s; z *= s; const i = Math.floor(x); const j = Math.floor(y); const k = Math.floor(z); const u = x - i; const v = y - j; const w = z - k;
+    const fu = u * u * (3 - 2 * u); const fv = v * v * (3 - 2 * v); const fw = w * w * (3 - 2 * w); const L = (a, b, t) => a + (b - a) * t;
+    const H = (di, dj, dk) => hash(i + di, j + dj, k + dk);
+    return L(L(L(H(0, 0, 0), H(1, 0, 0), fu), L(H(0, 1, 0), H(1, 1, 0), fu), fv), L(L(H(0, 0, 1), H(1, 0, 1), fu), L(H(0, 1, 1), H(1, 1, 1), fu), fv), fw); };
+  const ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
   const set = (o, r, g, b, sp, sh, metal = 0, em = 0) => { o[0] = r; o[1] = g; o[2] = b; o[3] = sp; o[4] = sh; o[5] = metal; o[6] = em; };
   const wood = (base, k) => (x, y, z, o) => { // the grain runs along z, wavering; pores
-    const g = Math.sin(y * 260 * k + x * 90 + Math.sin(z * 16 + y * 50) * 2.6) * 0.5 + 0.5; const pore = hash(Math.floor(z * 500), Math.floor(y * 900), Math.floor(x * 900)) > 0.9 ? 0.82 : 1;
+    const g = Math.sin(y * 260 * k + x * 90 + Math.sin(z * 16 + y * 50) * 2.6) * 0.5 + 0.5; const pore = 1 - 0.18 * ss(0.72, 0.9, sn(x, y, z * 0.2, 700));
     const f = (0.78 + 0.3 * g * g) * pore; set(o, base[0] * f, base[1] * f, base[2] * f, 0.35, 18);
   };
   let sleeveRGB = [52, 82, 170]; let bladeAt = () => [190, 196, 206]; let bladeL = 0.17; let bladeCurve = () => 0; let bladeH = () => 0.01;
   const MATS = {
     walnut: wood([118, 56, 30], 1), oak: wood([176, 122, 70], 0.8), darkwood: wood([92, 58, 36], 1.2),
-    blued: (x, y, _z, o) => { const b = 0.92 + hash(0, Math.floor(y * 1600), Math.floor(x * 1600)) * 0.12; set(o, 46 * b, 48 * b, 56 * b, 1, 34, 0.55); },
-    steel: (x, y, _z, o) => { const b = 0.94 + hash(0, Math.floor(y * 1800), Math.floor(x * 1800)) * 0.1; set(o, 170 * b, 174 * b, 182 * b, 1, 50, 0.8); },
-    iron: (x, y, z, o) => { const pit = hash(Math.floor(x * 700), Math.floor(y * 700), Math.floor(z * 700)) > 0.92 ? 0.7 : 1; set(o, 104 * pit, 100 * pit, 96 * pit, 0.7, 22, 0.55); },
+    blued: (x, y, z, o) => { const b = 0.9 + sn(x, y, z * 0.15, 600) * 0.14; set(o, 46 * b, 48 * b, 56 * b, 1, 34, 0.55); }, // (polished along the bore)
+    steel: (x, y, z, o) => { const b = 0.88 + sn(x, y, z * 0.05, 2200) * 0.18; set(o, 170 * b, 174 * b, 182 * b, 1, 50, 0.8); }, // (brushed: streaks along z)
+    iron: (x, y, z, o) => { const pit = (0.94 + sn(x, y, z, 60) * 0.1) * (1 - 0.12 * ss(0.7, 0.9, sn(x, y, z, 260))); set(o, 104 * pit, 100 * pit, 96 * pit, 0.7, 22, 0.55); }, // (forged: a slow mottle, faint pits)
     black: (_x, _y, _z, o) => set(o, 30, 30, 34, 0.5, 30, 0.3),
-    brass: (x, y, z, o) => { const b = 0.94 + hash(Math.floor(x * 900), Math.floor(y * 900), Math.floor(z * 300)) * 0.1; set(o, 222 * b, 170 * b, 74 * b, 1, 30, 1); },
-    glove: (x, y, z, o) => { const p = 0.9 + hash(Math.floor(x * 800), Math.floor(y * 800), Math.floor(z * 800)) * 0.16; set(o, 66 * p, 52 * p, 44 * p, 0.35, 12); },
-    cuff: (x, y, z, o) => { const s = Math.abs(((x + y + z) * 160) % 1) < 0.18 ? 0.7 : 1; set(o, 120 * s, 84 * s, 50 * s, 0.2, 8); },
+    brass: (x, y, z, o) => { const b = 0.92 + sn(x, y, z * 0.3, 500) * 0.12; set(o, 222 * b, 170 * b, 74 * b, 1, 30, 1); },
+    glove: (x, y, z, o) => { const p = 0.88 + sn(x, y, z, 700) * 0.18; set(o, 66 * p, 52 * p, 44 * p, 0.35, 12); },
+    olive: (x, y, z, o) => { const p = 0.9 + sn(x, y, z, 500) * 0.12; set(o, 80 * p, 88 * p, 60 * p, 0.3, 12); }, // (a modern stock's green)
+    cuff: (x, y, z, o) => { const b = 0.86 + sn(x, y, z, 400) * 0.18; set(o, 58 * b, 40 * b, 30 * b, 0.45, 18); },
     sleeve: (x, y, z, o) => { // a gambeson's sleeve, quilted in diamonds
       const u = (x + z) * 34; const v = y * 34; const st = Math.abs((u + v) % 1) < 0.08 || Math.abs((u - v + 100) % 1) < 0.08 ? 0.62 : 1; const w = 0.94 + hash(Math.floor(x * 1200), Math.floor(y * 1200), Math.floor(z * 1200)) * 0.1;
       set(o, sleeveRGB[0] * st * w, sleeveRGB[1] * st * w, sleeveRGB[2] * st * w, 0.08, 6);
@@ -67,6 +74,10 @@
     bark: (x, y, z, o) => { const w = 0.7 + Math.abs(Math.sin(Math.atan2(z, x) * 7 + y * 3)) * 0.35; set(o, 96 * w, 72 * w, 50 * w, 0.05, 4); },
     shingle: (x, _y, z, o) => { const w = ((Math.floor(z * 14) + Math.floor(x * 14)) % 2 ? 0.85 : 1.05) * (0.9 + hash(Math.floor(x * 14), Math.floor(z * 14), 5) * 0.15); set(o, 132 * w, 70 * w, 50 * w, 0.15, 8); },
     keg: (x, y, z, o) => { const band = Math.abs(y - 0.06) < 0.012 || Math.abs(y - 0.26) < 0.012; const a = Math.atan2(z, x); const seam = Math.abs(((a / 6.2832) * 14 + 100) % 1 - 0.5) > 0.44; set(o, band ? 60 : seam ? 54 : 104, band ? 60 : seam ? 36 : 66, band ? 66 : seam ? 22 : 38, band ? 0.8 : 0.15, 18, band ? 0.5 : 0); },
+    canvas: (x, y, z, o) => { const w = 0.9 + hash(Math.floor(x * 200), Math.floor(y * 200), Math.floor(z * 200)) * 0.1; const st = Math.abs(((Math.atan2(z, x) / 6.2832) * 16 + 100) % 1 - 0.5) < 0.25; set(o, (st ? 168 : 226) * w, (st ? 46 : 214) * w, (st ? 38 : 182) * w, 0.08, 6); }, // (a pavilion's cloth: red and cream gores)
+    awning: (x, _y, z, o) => { const st = Math.floor((x + z) * 4 + 100) % 2; set(o, st ? 176 : 228, st ? 52 : 216, st ? 40 : 186, 0.08, 6); },
+    burlap: (x, y, z, o) => { const w = 0.85 + hash(Math.floor(x * 300), Math.floor(y * 300), Math.floor(z * 300)) * 0.2; set(o, 164 * w, 136 * w, 96 * w, 0.04, 4); },
+    water: (_x, _y, _z, o) => set(o, 52, 74, 70, 1.6, 90, 0.3),
     spark: (_x, _y, _z, o) => { const f = 0.8 + Math.random() * 0.4; set(o, 255 * f, 220 * f, 120 * f, 0, 1, 0, 1); },
     blade: (_x, y, z, o) => { // the knife's finish: u along the blade, v across it (0 at the edge)
       const u = Math.max(0, Math.min(1, (z - 0.05) / bladeL)); const h = bladeH(u) || 0.001; const v = Math.max(0, Math.min(1, (y - bladeCurve(u) + h) / (2 * h)));
@@ -171,7 +182,6 @@
       b.extrude([[-0.021, -0.03], [0.021, -0.03], [0.021, 0.02], [0.015, 0.033], [0, 0.038], [-0.015, 0.033], [-0.021, 0.02]], 'z', -0.13, 0.175, 'blued', { smooth: true }); // the receiver
       b.box([0, -0.012, 0.09], [0.044, 0.03, 0.06], 'blued'); // the magazine well
       b.box([0.022, 0.013, 0.03], [0.004, 0.006, 0.17], 'black'); // the ejection port's edge (the far side)
-      b.box([0.024, 0.016, 0.12], [0.014, 0.008, 0.012], 'steel'); // the charging handle
       b.box([-0.0215, 0.004, 0.09], [0.002, 0.016, 0.07], 'black'); // the magazine well's stamped dimple (the near side)
       [[-0.1, 0.02], [-0.1, -0.02], [0.04, -0.022], [0.14, -0.022], [0.16, 0.02]].forEach(([z, y]) => b.sphere([-0.0212, y, z], 0.0028, 6, 'steel')); // rivets
       b.extrude([[-0.02, 0.034], [0.17, 0.034], [0.17, 0.04], [-0.02, 0.04]], 'x', -0.017, 0.017, 'blued'); // the dust cover's lip
@@ -183,13 +193,14 @@
       b.extrude([[-0.024, -0.004], [-0.022, -0.024], [-0.012, -0.034], [0.012, -0.034], [0.022, -0.024], [0.024, -0.004], [0.017, 0.012], [-0.017, 0.012]], 'z', 0.175, 0.39, 'walnut', { smooth: true }); // the lower handguard
       b.extrude([[-0.017, 0.024], [0.017, 0.024], [0.016, 0.044], [0.008, 0.052], [-0.008, 0.052], [-0.016, 0.044]], 'z', 0.2, 0.37, 'walnut', { smooth: true }); // the upper, over the gas tube
       b.box([0, 0.02, 0.385], [0.03, 0.06, 0.03], 'blued'); // the gas block
-      b.cyl([0, 0.038, 0.37], [0, 0.038, 0.52], 0.0095, 0.0095, 8, 'blued'); // the gas tube
-      b.cyl([0, 0.012, 0.17], [0, 0.012, 0.62], 0.012, 0.0095, 10, 'blued'); // the barrel
+      b.cyl([0, 0.038, 0.37], [0, 0.038, 0.52], 0.0095, 0.0095, 12, 'blued'); // the gas tube
+      b.cyl([0, 0.012, 0.17], [0, 0.012, 0.62], 0.012, 0.0095, 16, 'blued'); // the barrel
       b.cyl([0, 0.012, 0.62], [0, 0.012, 0.655], 0.0115, 0.0115, 8, 'black'); // the muzzle nut
       b.box([0, 0.032, 0.6], [0.02, 0.04, 0.016], 'blued'); b.box([0, 0.058, 0.6], [0.0035, 0.018, 0.004], 'black'); // the front sight
       b.box([0, 0.046, 0.2], [0.026, 0.014, 0.04], 'blued'); b.box([0, 0.054, 0.21], [0.02, 0.006, 0.05], 'black'); // the rear sight
       b.cyl([0, -0.008, 0.4], [0, -0.008, 0.6], 0.003, 0.003, 4, 'steel'); // the cleaning rod
     });
+    mk('handle', (b) => b.box([0.024, 0.016, 0.12], [0.014, 0.008, 0.012], 'steel')); // the charging handle (back with each shot)
     mk('mag', (b) => { // the curved magazine
       const back = [[0.065, -0.026], [0.07, -0.08], [0.083, -0.13], [0.102, -0.18], [0.128, -0.226]]; const front = [[0.118, -0.026], [0.125, -0.075], [0.142, -0.124], [0.165, -0.17], [0.19, -0.212]];
       b.extrude([...back, ...front.reverse()], 'x', -0.0135, 0.0135, 'blued');
@@ -198,13 +209,40 @@
     mk('rhand', (b) => b.with(onGrip(0, -0.085, 0.007, 0.33), () => hand(b, 0.017, armFor(0.33, [0.5, -0.5, -0.7]))));
     mk('lhand', (b) => b.with(onForeEnd(0, -0.008, 0.29), () => hand(b, 0.026, LARM)));
   });
+  /* The AWP (out of its century too: the cellar's other find): a green thumbhole stock and chassis, a fluted
+     barrel with its brake, a long glass on two rings, the bolt (its own part: lifted, drawn, pushed and turned
+     down after each shot), a box magazine. */
+  MODELS.awp = () => model((mk) => {
+    mk('body', (b) => {
+      b.extrude([[-0.56, -0.14], [-0.56, 0.035], [-0.5, 0.04], [-0.44, 0.03], [-0.44, -0.13]], 'x', -0.021, 0.021, 'olive', { smooth: true }); // the butt
+      b.box([0, -0.14, -0.565], [0.04, 0.02, 0.016], 'black'); b.extrude([[-0.575, -0.15], [-0.56, -0.15], [-0.56, 0.04], [-0.575, 0.036]], 'x', -0.022, 0.022, 'black'); // the pad
+      b.extrude([[-0.44, 0.0], [-0.12, 0.006], [-0.12, 0.04], [-0.44, 0.036]], 'x', -0.02, 0.02, 'olive', { smooth: true }); // the comb
+      b.extrude([[-0.44, -0.13], [-0.26, -0.11], [-0.25, -0.085], [-0.44, -0.095]], 'x', -0.019, 0.019, 'olive'); // the lower bar
+      b.extrude([[-0.26, -0.11], [-0.2, -0.115], [-0.12, -0.012], [-0.15, 0.004], [-0.22, -0.085]], 'x', -0.017, 0.017, 'olive', { smooth: true }); // the grip, behind the thumbhole
+      b.extrude([[-0.024, -0.008], [-0.024, -0.038], [-0.014, -0.046], [0.014, -0.046], [0.024, -0.038], [0.024, -0.008], [0.016, 0.014], [-0.016, 0.014]], 'z', -0.13, 0.42, 'olive', { smooth: true }); // the chassis and fore-end
+      b.cyl([0, 0.03, -0.13], [0, 0.03, 0.12], 0.018, 0.018, 16, 'blued'); // the action
+      b.box([0.0185, 0.034, 0.0], [0.002, 0.012, 0.07], 'black'); // the ejection port (the far side)
+      b.lathe([[0.0125, 0], [0.0115, 0.08], [0.0095, 0.95], [0.0098, 1]], [0, 0.03, 0.12], [0, 0.03, 0.74], 16, 'blued'); // the barrel
+      for (let k = 0; k < 6; k += 1) { const a = (k / 6) * 6.283; b.box([Math.cos(a) * 0.0103, 0.03 + Math.sin(a) * 0.0103, 0.42], [0.0016, 0.0016, 0.42], 'black'); } // its flutes
+      b.cyl([0, 0.03, 0.74], [0, 0.03, 0.8], 0.0135, 0.0135, 12, 'black'); [0.755, 0.772].forEach((z) => b.box([0, 0.03, z], [0.03, 0.007, 0.006], 'steel')); // the brake
+      b.lathe([[0.021, 0], [0.021, 0.12], [0.0155, 0.2], [0.0155, 0.62], [0.027, 0.75], [0.027, 1]], [0, 0.088, -0.17], [0, 0.088, 0.25], 16, 'black'); // the glass
+      b.cyl([0, 0.088, -0.171], [0, 0.088, -0.169], 0.018, 0.018, 14, 'lens'); b.cyl([0, 0.088, 0.249], [0, 0.088, 0.251], 0.024, 0.024, 14, 'lens');
+      b.cyl([0, 0.1, 0.03], [0, 0.118, 0.03], 0.009, 0.009, 10, 'black'); b.cyl([0.012, 0.088, 0.03], [0.03, 0.088, 0.03], 0.009, 0.009, 10, 'black'); // the turrets
+      [-0.06, 0.09].forEach((z) => { b.box([0, 0.06, z], [0.024, 0.03, 0.02], 'black'); b.lathe([[0.0185, 0], [0.0185, 1]], [0, 0.088, z - 0.012], [0, 0.088, z + 0.012], 14, 'black', { open: true }); }); // the rings
+      b.tube([[0, -0.046, -0.05], [0, -0.075, -0.035], [0, -0.075, 0.03], [0, -0.046, 0.045]], 0.0035, 6, 'black'); b.tube([[0, -0.046, 0.0], [0, -0.064, -0.004]], 0.003, 5, 'steel'); // the guard, the trigger
+    });
+    mk('bolt', (b) => { b.cyl([0, 0.03, -0.165], [0, 0.03, -0.128], 0.014, 0.016, 12, 'blued'); b.tube([[0.016, 0.03, -0.1], [0.04, 0.022, -0.105], [0.052, 0.012, -0.112]], 0.0035, 6, 'steel', { bare: true }); b.sphere([0.054, 0.01, -0.113], 0.009, 10, 'black'); });
+    mk('mag', (b) => { b.box([0, -0.07, 0.02], [0.034, 0.05, 0.075], 'black'); b.box([0, -0.097, 0.02], [0.038, 0.008, 0.08], 'olive'); });
+    mk('rhand', (b) => b.with(onGrip(0, -0.07, -0.17, 0.62), () => hand(b, 0.017, armFor(0.62, [0.5, -0.5, -0.7]))));
+    mk('lhand', (b) => b.with(onForeEnd(0, -0.046, 0.28), () => hand(b, 0.026, LARM)));
+  });
   /* The long guns of the century: a stock (its butt, its wrist, its fore-end under the barrel), the barrel
      (octagonal or round), bands, the lock on the near side (match: the serpentine and its glowing cord;
      flint: the cock and frizzen), the ramrod under the barrel (pulled out to reload). */
   const longGun = (o) => () => { const by = 0.02; const L = o.len; const md = model((mk) => {
     mk('body', (b) => {
       b.extrude([[-0.06, by + 0.004], [L * 0.72, by - 0.002], [L * 0.72, by - 0.016], [-0.03, -0.022], [-0.1, -0.036], [-0.17, -0.07], [-0.42, -0.125], [-0.43, -0.122], [-0.43, -0.006], [-0.4, 0.0], [-0.17, -0.006], [-0.1, 0.012]], 'x', -0.018, 0.018, o.wood); // the stock
-      b.cyl([0, by, -0.08], [0, by, L], o.r * 1.1, o.r, o.oct ? 8 : 10, o.metal, { flat: o.oct, phase: o.oct ? 0.39 : 0 }); // the barrel
+      b.cyl([0, by, -0.08], [0, by, L], o.r * 1.1, o.r, o.oct ? 8 : 16, o.metal, { flat: o.oct, phase: o.oct ? 0.39 : 0 }); // the barrel
       if (o.flare) b.lathe([[o.r, 0], [o.r * 1.4, 0.4], [o.r * 3, 1]], [0, by, L], [0, by, L + 0.12], 12, o.metal, { open: true });
       [L * 0.25, L * 0.5].forEach((z) => b.box([0, by - 0.006, z], [0.04, 0.03, 0.012], 'brass')); // the bands
       b.box([0, by + o.r + 0.004, L - 0.02], [0.003, 0.008, 0.006], 'brass'); // the bead
@@ -266,32 +304,32 @@
   MODELS.greatbow = crossbow({ len: 0.6, wood: 'walnut', glass: true, stirrup: true, span: 0.38, prod: 0.012, prodMat: 'steel' });
 
   /* ---- the knives: the handle along -z, the guard, the blade along +z from 0.05 (its half-width by the
-     shape, curved, waved, single-edged with a spine or double-edged); the karambit's ring, the balisong's
-     two handles, the push dagger's cross-grip ---- */
-  const DOUBLE = { dagger: 1, kris: 1, push: 1, misericorde: 1, stiletto: 1 };
+     shape, curved, single-edged with a spine or double-edged); the karambit's ring, the balisong's two
+     handles ---- */
+  const DOUBLE = { dagger: 1 };
   const knifeModels = {};
   function knifeModel(kn) {
     const id = kn.shapeId; if (knifeModels[id]) return knifeModels[id]; const sh = kn.shape;
-    const L = 0.17 * sh.len; const curve = (u) => sh.curve * Math.sin(u * Math.PI * 0.85) * 0.03 + (sh.wave ? Math.sin(u * Math.PI * 7) * 0.004 : 0); const half = (u) => Math.max(0.0012, sh.blade(u) * 0.014);
+    const L = 0.17 * sh.len; const curve = (u) => sh.curve * Math.sin(u * Math.PI * 0.85) * 0.03; const half = (u) => Math.max(0.0012, sh.blade(u) * 0.014);
     const md = model((mk) => {
       mk('blade', (b) => {
-        const n = 26; const t = 0.0024; const rows = [];
-        for (let k = 0; k <= n; k += 1) { const u = k / n; const y = curve(u); const h = half(u) * (k === n ? 0.2 : 1); const z = 0.05 + L * u; const clip = sh.clip && u > 0.68 ? (u - 0.68) * 0.9 : 0; const tk = t * (1 - u * 0.6);
-          rows.push(DOUBLE[id] ? [[0, y + h, z], [tk, y, z], [0, y - h, z], [-tk, y, z]] : [[tk, y + h * (0.5 - clip * 2), z], [tk * 0.9, y - h * 0.15, z], [0, y - h, z], [-tk * 0.9, y - h * 0.15, z], [-tk, y + h * (0.5 - clip * 2), z]]); }
+        // the section: single-edged, a squared spine, the flats, the grind down to the edge; double, a diamond with its ridge
+        const n = 34; const t = 0.0029; const rows = [];
+        for (let k = 0; k <= n; k += 1) { const u = k / n; const y = curve(u); const h = half(u) * (k === n ? 0.2 : 1); const z = 0.05 + L * u; const clip = sh.clip && u > 0.68 ? (u - 0.68) * 0.9 : 0; const tk = t * (1 - u * 0.6); const top = y + h * (0.5 - clip * 2);
+          rows.push(DOUBLE[id] ? [[0, y + h, z], [tk * 0.3, y + h * 0.78, z], [tk, y, z], [tk * 0.3, y - h * 0.78, z], [0, y - h, z], [-tk * 0.3, y - h * 0.78, z], [-tk, y, z], [-tk * 0.3, y + h * 0.78, z]]
+            : [[tk * 0.55, top, z], [tk, top - h * 0.08, z], [tk, y - h * 0.22, z], [tk * 0.22, y - h * 0.84, z], [0, y - h, z], [-tk * 0.22, y - h * 0.84, z], [-tk, y - h * 0.22, z], [-tk, top - h * 0.08, z], [-tk * 0.55, top, z]]); }
         for (let k = 0; k < n; k += 1) { const A = rows[k]; const B = rows[k + 1]; for (let i = 0; i < A.length; i += 1) { const j = (i + 1) % A.length; b.quad(A[i], A[j], B[j], B[i], 'blade'); } }
         const last = rows[n]; for (let i = 1; i + 1 < last.length; i += 1) b.tri(last[0], last[i], last[i + 1], 'blade');
         if (sh.fuller) b.box([0, curve(0.35) + half(0.35) * 0.1, 0.05 + L * 0.35], [0.0052, 0.003, L * 0.5], 'black');
       });
       mk('handle', (b) => {
-        if (sh.push) { b.cyl([-0.045, 0, 0.035], [0.045, 0, 0.035], 0.013, 0.013, 8, 'darkwood'); b.box([0, 0, 0.045], [0.03, 0.022, 0.02], 'steel'); return; }
-        if (sh.fold) { b.extrude([[-0.075, -0.012], [0.05, -0.014], [0.05, 0.012], [-0.07, 0.014], [-0.08, 0.0]], 'x', -0.009, 0.009, id === 'navaja' ? 'horn' : 'black'); b.cyl([-0.0095, 0, 0.044], [0.0095, 0, 0.044], 0.005, 0.005, 6, 'brass'); return; }
+        if (sh.fold) { b.extrude([[-0.075, -0.012], [0.05, -0.014], [0.05, 0.012], [-0.07, 0.014], [-0.08, 0.0]], 'x', -0.009, 0.009, 'horn'); b.cyl([-0.0095, 0, 0.044], [0.0095, 0, 0.044], 0.005, 0.005, 6, 'brass'); return; }
         if (id === 'butterfly') { b.box([0.0055, -0.002, -0.012], [0.007, 0.022, 0.13], 'steel'); b.cyl([-0.009, 0, 0.044], [0.009, 0, 0.044], 0.004, 0.004, 6, 'brass'); return; }
-        const mat = { karambit: 'cord', kukri: 'darkwood', kris: 'horn', bowie: 'walnut', bayonet: 'black', misericorde: 'cord', falchion: 'walnut' }[id] || 'walnut';
+        const mat = { karambit: 'cord', kukri: 'darkwood', bowie: 'walnut', bayonet: 'black', falchion: 'walnut' }[id] || 'walnut';
         if (id === 'karambit') { b.tube([[0, 0, 0.045], [0, -0.006, -0.01], [0, -0.016, -0.055]], 0.012, 8, mat); b.tube(Array.from({ length: 13 }, (_, k) => { const a = (k / 12) * 6.283; return [0, -0.03 + Math.cos(a) * 0.017, -0.075 + Math.sin(a) * 0.017]; }), 0.0045, 6, 'steel', { bare: true }); }
-        else if (id === 'kris') b.tube([[0, 0, 0.045], [0, 0.004, 0.0], [0, -0.012, -0.05], [0, -0.03, -0.07]], [0.012, 0.013, 0.012, 0.015], 8, mat);
         else b.lathe([[0.011, 0], [0.0135, 0.25], [0.0125, 0.7], [0.0145, 0.88], [0.012, 1]], [0, 0, 0.045], [0, 0, -0.07], 8, mat);
-        if (id !== 'karambit' && id !== 'kris') b.sphere([0, 0, -0.072], 0.012, 8, id === 'bowie' || id === 'falchion' ? 'brass' : 'steel'); // the pommel
-        const gw = { dagger: 0.034, bayonet: 0.028, bowie: 0.03, falchion: 0.036, misericorde: 0.03, kukri: 0.02 }[id] || 0.018;
+        if (id !== 'karambit') b.sphere([0, 0, -0.072], 0.012, 8, id === 'bowie' || id === 'falchion' ? 'brass' : 'steel'); // the pommel
+        const gw = { dagger: 0.034, bayonet: 0.028, bowie: 0.03, falchion: 0.036, kukri: 0.02 }[id] || 0.018;
         b.box([0, 0, 0.047], [0.012, gw * 2, 0.007], id === 'bayonet' ? 'blued' : 'brass'); // the guard
         if (id === 'bayonet') b.tube(Array.from({ length: 13 }, (_, k) => { const a = (k / 12) * 6.283; return [Math.cos(a) * 0.011, gw + 0.002 + Math.sin(a) * 0.011, 0.047]; }), 0.0025, 5, 'blued', { bare: true });
       });
@@ -310,7 +348,34 @@
   MODELS.gambeson = () => model((mk) => mk('body', (b) => { b.extrude([[-0.05, -0.06], [0.05, -0.06], [0.055, 0.03], [0.09, 0.02], [0.1, 0.035], [0.05, 0.06], [0.02, 0.055], [0, 0.045], [-0.02, 0.055], [-0.05, 0.06], [-0.1, 0.035], [-0.09, 0.02], [-0.055, 0.03]], 'x', -0.02, 0.02, 'quilt'); }));
   MODELS.helm = () => model((mk) => mk('body', (b) => { b.lathe([[0.075, 0], [0.072, 0.08], [0.05, 0.16], [0.05, 0.5], [0.035, 0.8], [0.0, 1]], [0, -0.03, 0], [0, 0.06, 0], 14, 'steel'); }));
   MODELS.tools = () => model((mk) => mk('body', (b) => { b.tube([[0, -0.03, -0.08], [0, 0.0, 0.0], [0, 0.03, 0.05]], 0.005, 6, 'iron'); b.tube([[0, 0.03, -0.08], [0, 0.0, 0.0], [0, -0.025, 0.05]], 0.005, 6, 'iron'); b.cyl([0.0, 0.0, -0.1], [0, 0.0, -0.07], 0.008, 0.008, 6, 'darkwood'); }));
-  const cache = {}; const get = (id) => (cache[id] ||= MODELS[id] && MODELS[id]());
+  /* The weapons in the hand from siege_arms.py (arms.bin), when it has come: its parts over the procedural model's (which
+     keeps what it alone has: info, a rod). The world's (men's weapons, weapons lying) stay the procedural ones: low. */
+  const cache = {}; const lowCache = {}; const BIN = {}; const BIN_INFO = {}; let binV = 0;
+  const low = (id) => (lowCache[id] ||= MODELS[id] && MODELS[id]());
+  const get = (id) => (cache[id] ||= BIN[id] ? { ...low(id), ...BIN[id] } : low(id));
+  const SELF = document.currentScript && document.currentScript.src;
+  if (SELF && typeof fetch === 'function') {
+    fetch(new URL('../arms.bin', SELF)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status)))).then((ab) => {
+      const n = new DataView(ab).getUint32(0, true); const J = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 4, n))); const at = 4 + n; const k = J.posK / 32767;
+      const remap = J.mats.map((m) => MID[m] ?? 0);
+      const soup = (e) => { // (indexed in the file, a triangle soup here as builder() makes them)
+        const pos = new Int16Array(ab, at + e.po, e.nv * 3); const nrm = new Int8Array(ab, at + e.no, e.nv * 3); const idx = new Uint16Array(ab, at + e.io, e.nt * 3); const mt = new Uint8Array(ab, at + e.mo, e.nt);
+        const P = new Float32Array(e.nt * 9); const N = new Float32Array(e.nt * 9); const M = new Uint8Array(e.nt);
+        for (let i = 0; i < e.nt * 3; i += 1) { const v = idx[i] * 3; for (let c = 0; c < 3; c += 1) { P[i * 3 + c] = pos[v + c] * k; N[i * 3 + c] = nrm[v + c] / 127; } }
+        for (let i = 0; i < e.nt; i += 1) M[i] = remap[mt[i]];
+        return { P, N, M, n: e.nt };
+      };
+      const tpl = Object.fromEntries(Object.entries(J.templates || {}).map(([key, e]) => [key, soup(e)]));
+      const placed = (t, m) => { const P = new Float32Array(t.P.length); const N = new Float32Array(t.N.length); // (a hand put on its weapon's grip)
+        for (let i = 0; i < t.P.length; i += 3) { const p = ap(m, [t.P[i], t.P[i + 1], t.P[i + 2]]); const q = apN(m, [t.N[i], t.N[i + 1], t.N[i + 2]]); P.set(p, i); N.set(q, i); }
+        return { P, N, M: t.M, n: t.n }; };
+      Object.entries(J.models).forEach(([id, parts]) => {
+        const out = {}; Object.entries(parts).forEach(([name, e]) => { out[name] = e.ref ? placed(tpl[e.ref], e.m) : soup(e); });
+        BIN[id] = out; delete cache[id];
+      });
+      Object.assign(BIN_INFO, J.info || {}); binV += 1; Object.keys(KNIFE_VIEW).forEach((k) => delete KNIFE_VIEW[k]);
+    }).catch((e) => console.warn('siege: arms.bin', e));
+  }
 
   /* ---- the men in the world: jointed low-poly figures (each part built about its own joint: the hips, the
      waist, the neck, the shoulders carrying the weapon, the knees); metres, feet at the origin, facing +z ---- */
@@ -333,12 +398,13 @@
         b.tube([[-0.2, 0, 0], [-0.15, -0.19, 0.19], [-0.03, -0.1, 0.45]], [0.055, 0.05, 0.043], 6, 'mail'); b.sphere([-0.03, -0.1, 0.47], 0.046, 6, 'glove');
       });
       mk('thigh', (b) => b.tube([[0, 0, 0], [0, -0.44, 0.02]], [0.075, 0.06], 6, 'hose'));
-      mk('shin', (b) => { b.tube([[0, 0, 0], [0, -0.38, -0.01]], [0.06, 0.048], 6, 'hose'); b.box([0, -0.43, 0.04], [0.1, 0.1, 0.23], 'boot'); });
+      mk('shin', (b) => b.tube([[0, 0, 0], [0, -0.38, -0.01]], [0.06, 0.048], 6, 'hose'));
+      mk('foot', (b) => { b.box([0, -0.05, 0.05], [0.1, 0.1, 0.23], 'boot'); b.box([0, -0.085, 0.05], [0.104, 0.03, 0.24], 'black'); }); // (about the ankle; its sole)
     });
     return (MEN[team] = md);
   }
   // where each weapon's right hand is in its model (to put it in a man's)
-  const GRIP = { ak47: [0, -0.085, 0.007], wheellock: [0, -0.05, -0.037], pepperbox: [0, -0.05, -0.037], repeater: [0, -0.015, -0.11], greatbow: [0, -0.015, -0.11] };
+  const GRIP = { awp: [0, -0.07, -0.17], ak47: [0, -0.085, 0.007], wheellock: [0, -0.05, -0.037], pepperbox: [0, -0.05, -0.037], repeater: [0, -0.015, -0.11], greatbow: [0, -0.015, -0.11] };
   const gripOf = (id) => GRIP[id] || [0, -0.022, -0.13];
   /* The props, the keg (its fuse burning down), each in metres. */
   MODELS.barrel = () => model((mk) => mk('body', (b) => { b.lathe([[0.25, 0], [0.29, 0.5], [0.25, 1]], [0, 0, 0], [0, 0.88, 0], 12, 'staves'); b.cyl([0, 0.879, 0], [0, 0.881, 0], 0.25, 0.25, 12, 'oak'); [0.12, 0.76].forEach((y) => b.lathe([[0.275, 0], [0.276, 1]], [0, y, 0], [0, y + 0.03, 0], 12, 'iron', { open: true })); }));
@@ -355,6 +421,42 @@
 
   MODELS.torch = () => model((mk) => mk('body', (b) => { b.cyl([0, -0.42, 0], [0, -0.02, 0], 0.018, 0.024, 6, 'darkwood'); b.lathe([[0.03, 0], [0.036, 0.5], [0.028, 1]], [0, -0.06, 0], [0, 0.03, 0], 7, 'cord');
     b.lathe([[0.034, 0], [0.034, 1]], [0, -0.26, 0], [0, -0.22, 0], 7, 'iron', { open: true }); b.box([0, -0.24, 0.1], [0.014, 0.014, 0.14], 'iron'); b.box([0, -0.24, 0.17], [0.08, 0.1, 0.012], 'iron'); }));
+  /* The castle's and the camp's things (metres; y up): a market stall, sacks, a broken column, an altar, rubble, a
+     campfire, a pavilion, a rack of spears and shields, a standard, a trough, a trebuchet. */
+  MODELS.stall = () => model((mk) => mk('body', (b) => { b.box([0, 0.45, 0.1], [1.9, 0.9, 0.8], 'oak'); b.box([0, 0.92, 0.1], [2.0, 0.05, 0.9], 'darkwood');
+    [[-0.95, -0.35], [0.95, -0.35], [-0.95, 0.5], [0.95, 0.5]].forEach(([x, z]) => b.box([x, 1.15, z], [0.08, 2.3, 0.08], 'darkwood'));
+    b.with(chain(tr(0, 2.2, 0.05), rx(-0.32)), () => b.box([0, 0, 0], [2.2, 0.03, 1.4], 'awning'));
+    [[-0.6, 0.15], [-0.3, 0.3], [0.2, 0.05], [0.55, 0.25]].forEach(([x, z], i) => (i % 2 ? b.sphere([x, 1.04, z], 0.1, 8, 'clay') : b.lathe([[0.14, 0], [0.16, 0.6], [0.12, 1]], [x, 0.95, z], [x, 1.12, z], 8, 'straw'))); }));
+  MODELS.barricade = () => model((mk) => mk('body', (b) => { // (a cell's width, 2.85 m: two posts, planks nailed across a little askew, braces behind)
+    [-0.94, 0.94].forEach((x) => b.box([x, 1.42, 0.05], [0.16, 2.85, 0.16], 'darkwood'));
+    for (let k = 0; k < 9; k += 1) { const t = Math.sin(k * 2.3) * 0.05; const w = 0.24 + 0.05 * Math.sin(k * 1.7); b.with(chain(tr(Math.sin(k * 3.1) * 0.04, 0.2 + k * 0.3, -0.04), rz(t)), () => b.box([0, 0, 0], [2.1, w, 0.05], k % 3 === 1 ? 'darkwood' : 'oak')); }
+    [[0.6, 0.7], [-0.7, 0.75]].forEach(([y, r]) => b.with(chain(tr(0, 1.2 + y * 0.4, 0.13), rz(r)), () => b.box([0, 0, 0], [2.4, 0.14, 0.07], 'darkwood'))); }));
+  MODELS.sacks = () => model((mk) => mk('body', (b) => [[-0.25, 0, 0, 0.2], [0.22, 0.05, 0.1, -0.3], [0, 0.42, 0.05, 0.6]].forEach(([x, y, z, t]) => b.with(chain(tr(x, y, z), ry(t), rz(y ? 1.4 : 0)), () => b.lathe([[0.18, 0], [0.27, 0.25], [0.26, 0.7], [0.12, 0.95], [0.05, 1]], [0, 0, 0], [0, 0.62, 0], 9, 'burlap')))));
+  MODELS.column = () => model((mk) => mk('body', (b) => { b.box([0, 0.15, 0], [0.8, 0.3, 0.8], 'stone'); b.lathe([[0.34, 0], [0.3, 0.06], [0.28, 0.5], [0.27, 1]], [0, 0.3, 0], [0, 3.4, 0], 12, 'stone');
+    b.with(chain(tr(0.05, 3.45, 0), rz(0.35)), () => b.lathe([[0.27, 0], [0.26, 1]], [0, -0.1, 0], [0, 0.35, 0], 12, 'stone')); }));
+  MODELS.grave = () => model((mk) => mk('body', (b) => { // (a headstone, its top rounded, a cross cut in relief; the mound before it)
+    b.box([0, 0.42, 0.3], [0.55, 0.84, 0.13], 'stone'); b.lathe([[0.275, 0], [0.24, 0.5], [0.0, 1]], [0, 0.84, 0.3], [0, 1.0, 0.3], 8, 'stone');
+    b.box([0, 0.62, 0.23], [0.07, 0.36, 0.02], 'stone'); b.box([0, 0.68, 0.23], [0.24, 0.07, 0.02], 'stone');
+    b.with(chain(tr(0, 0, -0.45), sc(1, 0.35, 1)), () => b.sphere([0, 0, 0], 0.55, 8, 'burlap')); }));
+  MODELS.altar = () => model((mk) => mk('body', (b) => { b.box([0, 0.47, 0], [1.6, 0.94, 0.8], 'stone'); b.box([0, 0.98, 0], [1.8, 0.1, 0.95], 'stone'); b.box([0, 1.035, 0], [1.2, 0.01, 0.5], 'quilt');
+    [-0.6, 0.6].forEach((x) => { b.cyl([x, 1.03, 0], [x, 1.33, 0], 0.035, 0.03, 6, 'brass'); b.cyl([x, 1.33, 0], [x, 1.5, 0], 0.025, 0.025, 6, 'string'); b.sphere([x, 1.54, 0], 0.025, 6, 'glow'); }); }));
+  MODELS.rubble = () => model((mk) => mk('body', (b) => [[0, 0.1, 0, 0.5, 0.3, 0.4, 0.3], [0.4, 0.08, 0.3, 0.35, 0.2, 0.3, 1.1], [-0.35, 0.07, 0.25, 0.3, 0.18, 0.35, 2], [0.1, 0.3, 0.1, 0.3, 0.2, 0.25, 0.7], [-0.2, 0.06, -0.4, 0.4, 0.14, 0.3, 2.6], [0.45, 0.05, -0.3, 0.25, 0.12, 0.2, 0.2]]
+    .forEach(([x, y, z, w, h, d, t]) => b.with(chain(tr(x, y, z), ry(t), rx(t * 0.2)), () => b.box([0, 0, 0], [w, h, d], 'stone')))));
+  MODELS.campfire = () => model((mk) => mk('body', (b) => { for (let i = 0; i < 9; i += 1) { const a = (i / 9) * 6.2832; b.sphere([Math.cos(a) * 0.42, 0.06, Math.sin(a) * 0.42], 0.1, 6, 'stone'); }
+    [0, 1.1, 2.2].forEach((a) => b.cyl([Math.cos(a) * 0.32, 0.05, Math.sin(a) * 0.32], [-Math.cos(a) * 0.05, 0.22, -Math.sin(a) * 0.05], 0.05, 0.04, 6, 'darkwood')); b.sphere([0, 0.02, 0], 0.18, 8, 'glow');
+    b.cyl([-0.75, 0.1, -0.6], [0.75, 0.1, -0.75], 0.11, 0.11, 8, 'bark'); }));
+  MODELS.tent = () => model((mk) => mk('body', (b) => { b.lathe([[1.5, 0], [1.5, 0.42], [1.35, 0.48], [0.05, 0.98], [0, 1]], [0, 0, 0], [0, 3.0, 0], 12, 'canvas', { flat: true });
+    b.box([0, 0.6, 1.49], [0.7, 1.2, 0.04], 'black'); b.cyl([0, 2.9, 0], [0, 4.0, 0], 0.03, 0.025, 5, 'darkwood'); b.box([0.28, 3.8, 0], [0.5, 0.3, 0.01], 'tabardAtt'); b.sphere([0, 4.02, 0], 0.05, 6, 'brass'); }));
+  MODELS.rack = () => model((mk) => mk('body', (b) => { [-0.7, 0.7].forEach((x) => b.box([x, 0.8, 0], [0.08, 1.6, 0.08], 'darkwood')); b.box([0, 1.35, 0], [1.6, 0.06, 0.08], 'oak'); b.box([0, 0.35, 0], [1.6, 0.06, 0.25], 'oak');
+    [-0.5, -0.25, 0, 0.25, 0.5].forEach((x, i) => { b.cyl([x, 0.36, 0.05], [x + 0.03, 2.3, -0.02], 0.02, 0.018, 5, 'oak'); b.cyl([x + 0.03, 2.3, -0.02], [x + 0.035, 2.52, -0.025], 0.035, 0.002, 4, 'iron'); if (i % 2 === 0) b.cyl([x, 0.75, 0.12], [x, 0.75, 0.16], 0.28, 0.28, 10, 'tabardAtt'); }); }));
+  MODELS.standard = () => model((mk) => mk('body', (b) => { b.cyl([0, 0, 0], [0, 5.8, 0], 0.045, 0.035, 6, 'darkwood'); b.cyl([-0.05, 5.4, 0], [1.05, 5.4, 0], 0.025, 0.025, 5, 'darkwood'); b.sphere([0, 5.85, 0], 0.07, 6, 'brass');
+    b.with(chain(tr(0.5, 4.6, 0), rz(Math.PI)), () => b.box([0, 0, 0], [0.95, 1.55, 0.02], 'tabardAtt')); }));
+  MODELS.trough = () => model((mk) => mk('body', (b) => { b.box([0, 0.3, -0.33], [1.4, 0.6, 0.06], 'darkwood'); b.box([0, 0.3, 0.33], [1.4, 0.6, 0.06], 'darkwood'); b.box([-0.67, 0.3, 0], [0.06, 0.6, 0.66], 'darkwood'); b.box([0.67, 0.3, 0], [0.06, 0.6, 0.66], 'darkwood');
+    b.box([0, 0.05, 0], [1.3, 0.1, 0.6], 'darkwood'); b.box([0, 0.5, 0], [1.3, 0.01, 0.6], 'water'); }));
+  MODELS.trebuchet = () => model((mk) => mk('body', (b) => { [-0.9, 0.9].forEach((x) => { b.box([x, 0.2, 0], [0.3, 0.3, 5.0], 'darkwood'); [-1.7, 1.7].forEach((z) => b.cyl([x, 0.3, z], [x, 4.15, 0], 0.13, 0.12, 4, 'darkwood', { flat: true, phase: 0.785 })); b.cyl([x, 0.3, 0], [x, 4.15, 0], 0.12, 0.11, 4, 'darkwood', { flat: true, phase: 0.785 }); });
+    [-1.6, 1.6].forEach((z) => b.box([0, 0.2, z], [2.2, 0.26, 0.26], 'darkwood')); b.cyl([-1.1, 4.1, 0], [1.1, 4.1, 0], 0.12, 0.12, 8, 'iron');
+    b.with(chain(tr(0, 4.1, 0), rx(-0.95)), () => { b.box([0, 0, 1.6], [0.26, 0.3, 7.2], 'oak'); b.box([0, -0.9, -1.75], [1.3, 1.5, 1.2], 'darkwood'); [-1.3, -2.2].forEach((z) => b.box([0, -0.9, z], [1.34, 1.54, 0.08], 'iron')); b.tube([[0, 0, 5.2], [0, -1.6, 5.6], [0, -3.0, 5.0]], 0.02, 4, 'cord', { bare: true }); });
+    b.sphere([0.3, 0.6, 2.2], 0.32, 8, 'stone'); b.sphere([-0.4, 0.5, 2.6], 0.28, 8, 'stone'); }));
   // a fist for holding small things (its grip along +z), the keg tools' pliers
   MODELS.fist = () => model((mk) => mk('rhand', (b) => b.with(rx(Math.PI / 2), () => hand(b, 0.015, norm([0.35, -0.9, 0.2]), 0.55))));
   MODELS.pliers = () => model((mk) => mk('body', (b) => { b.tube([[-0.012, 0, -0.08], [0.004, 0, 0.0], [0.002, 0, 0.05]], 0.004, 5, 'steel'); b.tube([[0.012, 0, -0.08], [-0.004, 0, 0.0], [-0.002, 0, 0.05]], 0.004, 5, 'steel'); b.tube([[-0.012, 0, -0.08], [-0.02, 0, -0.16]], 0.008, 5, 'tabardAtt'); b.tube([[0.012, 0, -0.08], [0.02, 0, -0.16]], 0.008, 5, 'tabardAtt'); }));
@@ -466,14 +568,15 @@
   /* ---- in the hand ---- */
   // where each is held: its origin in the view [x, y, z], yaw, pitch, roll; its reload ('mag', 'ram', 'crank', 'turn'); its muzzle (model space)
   const HOLD = {
-    ak47: { at: [0.2, -0.13, 0.45], yaw: -0.2, pitch: 0.0, roll: 0.06, reload: 'mag', muzzle: [0, 0.012, 0.66], smoke: 0.15 },
-    arquebus: { at: [0.19, -0.115, 0.44], yaw: -0.18, pitch: 0.0, roll: 0.07, reload: 'ram', muzzle: [0, 0.02, 0.87], smoke: 1 },
-    caliver: { at: [0.19, -0.115, 0.44], yaw: -0.18, pitch: 0.0, roll: 0.07, reload: 'ram', muzzle: [0, 0.02, 0.75], smoke: 1 },
-    blunderbuss: { at: [0.19, -0.115, 0.44], yaw: -0.18, pitch: 0.0, roll: 0.07, reload: 'ram', muzzle: [0, 0.02, 0.53], smoke: 1.4 },
-    wheellock: { at: [0.15, -0.105, 0.33], yaw: -0.22, pitch: 0.0, roll: 0.05, reload: 'turn', muzzle: [0, 0.03, 0.31], smoke: 0.8 },
-    pepperbox: { at: [0.15, -0.105, 0.33], yaw: -0.22, pitch: 0.0, roll: 0.05, reload: 'turn', muzzle: [0, 0.03, 0.155], smoke: 0.8 },
-    repeater: { at: [0.19, -0.115, 0.44], yaw: -0.18, pitch: 0.0, roll: 0.05, reload: 'crank', muzzle: [0, 0.03, 0.34] },
-    greatbow: { at: [0.19, -0.115, 0.44], yaw: -0.18, pitch: 0.0, roll: 0.05, reload: 'crank', muzzle: [0, 0.03, 0.34] },
+    ak47: { at: [0.17, -0.135, 0.56], yaw: -0.07, pitch: 0.0, roll: 0.03, reload: 'mag', muzzle: [0, 0.012, 0.66], smoke: 0.15, kick: 1 },
+    awp: { at: [0.17, -0.15, 0.7], yaw: -0.06, pitch: 0.0, roll: 0.03, reload: 'mag', muzzle: [0, 0.03, 0.8], smoke: 0.12, kick: 2.4, bolt: true },
+    arquebus: { at: [0.17, -0.13, 0.56], yaw: -0.07, pitch: 0.0, roll: 0.035, reload: 'ram', muzzle: [0, 0.02, 0.87], smoke: 1, kick: 1.5 },
+    caliver: { at: [0.17, -0.13, 0.56], yaw: -0.07, pitch: 0.0, roll: 0.035, reload: 'ram', muzzle: [0, 0.02, 0.75], smoke: 1, kick: 1.3 },
+    blunderbuss: { at: [0.17, -0.13, 0.56], yaw: -0.07, pitch: 0.0, roll: 0.035, reload: 'ram', muzzle: [0, 0.02, 0.53], smoke: 1.4, kick: 2 },
+    wheellock: { at: [0.13, -0.115, 0.38], yaw: -0.08, pitch: 0.0, roll: 0.03, reload: 'turn', muzzle: [0, 0.03, 0.31], smoke: 0.8, kick: 1.3 },
+    pepperbox: { at: [0.13, -0.115, 0.38], yaw: -0.08, pitch: 0.0, roll: 0.03, reload: 'turn', muzzle: [0, 0.03, 0.155], smoke: 0.8, kick: 1.5 },
+    repeater: { at: [0.17, -0.13, 0.56], yaw: -0.07, pitch: 0.0, roll: 0.03, reload: 'crank', muzzle: [0, 0.03, 0.34], kick: 0.6 },
+    greatbow: { at: [0.17, -0.13, 0.56], yaw: -0.07, pitch: 0.0, roll: 0.03, reload: 'crank', muzzle: [0, 0.03, 0.34], kick: 1.6 },
   };
   /** A pose from keyframes [[t, {name: value}], ...] at t: each value eased between its keys (0 where unset). */
   function keys(ks, t, names) { // (a Catmull-Rom spline through the keys: the move flows through each, not stopping at it)
@@ -482,6 +585,50 @@
     const f = t2 > t1 ? Math.min(1, Math.max(0, (t - t1) / (t2 - t1))) : 1; const f2 = f * f; const f3 = f2 * f;
     const out = {}; names.forEach((n) => { const p0 = a[n] ?? 0; const p1 = b[n] ?? 0; const p2 = c[n] ?? 0; const p3 = d[n] ?? 0;
       out[n] = 0.5 * (2 * p1 + (-p0 + p2) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f2 + (-p0 + 3 * p1 - 3 * p2 + p3) * f3); }); return out;
+  }
+  // drawing: brought up from below past its place, then settling (CS deploys so, no holster before)
+  // (it keeps the gun mostly translating: tipping it about its receiver swung the stock up across the screen)
+  const GUN_LOW = { x: 0.035, y: -0.3, z: -0.04, pitch: 0.3, roll: 0.45, yaw: 0.1 };
+  const GUN_DRAW = [[0, GUN_LOW], [0.3, { x: -0.004, y: 0.012, z: 0.004, pitch: -0.07, roll: -0.09, yaw: -0.02 }], [0.48, { y: -0.004, pitch: 0.025, roll: 0.03 }], [0.68, { y: 0.0015, pitch: -0.008 }], [1, {}]];
+  /* The knife's moves, as offsets from its hold: x, y, z (metres), yaw, pitch, roll (radians) of the fist; arc (radians:
+     the whole arm turned about the shoulder, the cut's sweep, in a plane tilted down across the view); flat (the knife
+     rolled in the fist), spin (turns of it, out of the fist), open (a folding blade). Light, the forehand (side -1, the
+     backhand, mirrors the sweep): cocked up and out, swept across and down with the edge leading, followed through.
+     Heavy: drawn back with the point up, driven forward and down to the middle, held, withdrawn. */
+  /* (offsets in the view's axes about the fist: yaw turns the blade left (-) or right, pitch tips it forward (+), roll in
+     the picture). The wrist's turns in the cuts searched so the edge leads (the forehand pronated far over). */
+  // (CS's: the fist stays in the picture; a cut is the wrist and a short reach, no swing of the whole arm)
+  const KN_LIGHT = [[0, {}], [0.14, { x: 0.025, y: 0.03, z: -0.02, yaw: 0.45, roll: 0.25 }], [0.34, { x: -0.09, y: 0.005, z: 0.06, yaw: -0.4, pitch: 0.12, roll: -0.3 }],
+    [0.48, { x: -0.11, y: -0.015, z: 0.05, yaw: -0.5, pitch: 0.18, roll: -0.35 }], [0.76, { x: -0.025, yaw: -0.08 }], [1, {}]];
+  const KN_BACK = [[0, {}], [0.14, { x: -0.08, y: 0.035, z: -0.01, yaw: -0.55, roll: 0.2 }], [0.34, { x: 0.03, y: 0.015, z: 0.05, yaw: -0.35, pitch: 0.1, roll: -0.8 }],
+    [0.48, { x: 0.05, y: -0.005, z: 0.04, yaw: -0.3, pitch: 0.15, roll: -1.0 }], [0.76, { x: 0.01, roll: -0.15 }], [1, {}]];
+  const KN_HEAVY = [[0, {}], [0.28, { x: 0.02, y: 0.025, z: -0.06, yaw: 0.55, pitch: -0.2, roll: 0.1 }], [0.45, { x: -0.06, y: 0.02, z: 0.13, yaw: 0.85, pitch: 0.08 }],
+    [0.62, { x: -0.06, y: 0.018, z: 0.12, yaw: 0.85, pitch: 0.08 }], [1, {}]];
+  const KN_LOW = { x: 0.06, y: -0.26, z: -0.05, pitch: 0.7, roll: -0.5 }; // (the draw's start: below the view)
+  const KN_SHOW = { x: -0.02, y: 0.05, z: -0.02, yaw: 0.2, pitch: -0.35, roll: 0.25 }; // (the inspection: brought in a little, the flat to the eye)
+  const KN_SHOULDER = [0.18, -0.22, -0.08]; const KN_TILT = 0.3;
+  const KNC = ['x', 'y', 'z', 'yaw', 'pitch', 'roll', 'arc', 'flat', 'spin', 'open'];
+  /* The fist at rest (ry rx rz, low at the right): the back of the glove up and to the eye, the blade out to the left
+     and a little up and forward; the karambit's, reversed, the ring at the left, the claw out at the right. */
+  const KN_BASES = { '': chain(ry(-1.382), rx(-0.342), rz(1.949)), karambit: chain(ry(-1.785), rx(0.308), rz(1.989)) };
+  KN_BASES.left = chain(ry(-1.922), rx(0.43), rz(2.421)); // (the left hand, open and mirrored: its back to the eye, the fingers up and in)
+  const KN_AT = { '': [0, 0.025, 0], karambit: [-0.1, 0.06, -0.03], left: [-0.02, 0.02, -0.03] };
+  // the knife fist's wrist (siege_arms.py's hand(0.013, (0.25, -0.2, -0.95)) turned by rx(pi/2)), and the elbow's way from it, in the view
+  const KN_WRIST = [0.023, 0.072, -0.006]; const KN_ARM = norm([0.25, 0.95, -0.2]); /* (the fist's own forearm, its wrist bent) */ const KN_ELBOWS = { '': norm([0.35, -0.5, -0.8]), karambit: norm([0.3, -0.65, -0.7]), left: norm([0.45, -0.55, -0.7]) };
+  /* how each knife sits in the fist: the karambit reversed, its plane through the back of the hand (the ring round the
+     forefinger's root, the hilt in the three other fingers, the claw out past the little finger, curving up over the
+     back) */
+  const KN_GRIP = { karambit: [0, 1, 0, -0.01, 1, 0, 0, -0.008, 0, 0, -1, -0.049] };
+  const KN_RING = [0, 0.03, -0.076];
+  /* Joins: a move cut short (a swing over another, an inspection broken off) eases from where the hand was to the new
+     move's pose over 90 ms instead of jumping. One record for the gun, one for the knife. */
+  const joins = { gun: { last: null, from: null, at: -9, sw: -1, insp: -1, wid: '' }, knife: { last: null, from: null, at: -9, sw: -1, insp: -1, wid: '' } };
+  function joined(J, ch, a, wid) {
+    const now = a.now || 0; const cut = J.wid === wid && ((a.swing >= 0 && J.sw >= 0 && a.swing < J.sw) || (J.insp >= 0 && J.insp < 0.97 && (a.inspect ?? -1) < 0) || ((a.inspect ?? -1) >= 0 && J.insp < 0 && J.sw >= 0));
+    if (cut && J.last) { J.from = J.last; J.at = now; }
+    J.sw = a.swing ?? -1; J.insp = a.inspect ?? -1; J.wid = wid; let out = ch;
+    if (J.from) { const k = ease((now - J.at) / 0.09); if (k >= 1 || now < J.at) J.from = null; else { out = {}; Object.keys(ch).forEach((n) => { out[n] = (J.from[n] ?? 0) + (ch[n] - (J.from[n] ?? 0)) * k; }); } }
+    J.last = out; return out;
   }
   const GUN_INSPECT = [[0, {}], [0.18, { yaw: 0.18, roll: -0.75, pitch: -0.12, x: -0.04, y: 0.035, z: -0.02 }], [0.5, { yaw: 0.2, roll: -0.8, pitch: -0.12, x: -0.04, y: 0.038, z: -0.02 }], [0.68, { yaw: -0.15, pitch: -0.3, roll: 0.6, y: 0.02 }], [0.86, { yaw: -0.15, pitch: -0.3, roll: 0.6, y: 0.02 }], [1, {}]];
   const puffs = []; const trail = []; let flashAt = null; // (the powder smoke, the knife's trail, the muzzle's flash this frame: view space)
@@ -499,41 +646,73 @@
     const parts = rec; rec = null; const now = a.now || 0;
     for (let i = puffs.length - 1; i >= 0; i -= 1) if (now - puffs[i].t > 1.6) puffs.splice(i, 1); // (the smoke drifts up and away from the muzzle)
     const pf = puffs.map((q) => { const age = Math.max(0, now - q.t); return [q.x + age * q.vx, q.y + age * 0.06, q.z + age * 0.25, (0.02 + age * 0.05) * q.s, (1 - age / 1.6) * 0.5]; });
-    for (let i = trail.length - 1; i >= 0; i -= 1) if (now - trail[i][1] > 0.12 || a.swing < 0) trail.splice(i, 1);
-    return { parts, flash: flashAt, puffs: pf, trail: trail.map(([q], i) => [q[0], q[1], q[2], 0.55 * ((i + 1) / trail.length)]), sleeve: sleeveRGB.slice() };
+    for (let i = trail.length - 1; i >= 0; i -= 1) if (now - trail[i][1] > 0.1 || now < trail[i][1] || a.swing < 0) trail.splice(i, 1);
+    return { parts, flash: flashAt, puffs: pf, trail: trail.map(([q, at, b]) => [q, b, Math.max(0, 1 - (now - at) / 0.1)]), sleeve: sleeveRGB.slice() };
   }
   const landDip = (a) => (a.land >= 0 && a.land < 0.35 ? Math.sin((a.land / 0.35) * Math.PI) * Math.min(0.045, (a.landV || 0) * 0.007) : 0); // (a landing: the weapon dips and comes back)
+  /* The gun's pose: its hold, the walk (a figure of eight on the stride, rocking with each step; lowered and canted
+     at a run), breathing at rest (a slow loop), the kick (back, up, a little aside: a.kick from a spring, so it
+     overshoots coming back), the landing's dip, the sway. */
   function gunMatrix(h, a, extra) {
-    const kick = a.kick || 0; const raise = a.raise ?? 1; const d = 1 - ease(raise);
-    const dip = landDip(a); const br = Math.sin((a.now || 0) * 1.6) * 0.0025; // (breathing, at rest)
-    return chain(tr(h.at[0] + (a.bobX || 0) * 0.0012 + extra.x, h.at[1] - (a.bobY || 0) * 0.0012 - d * 0.22 + kick * 0.004 + extra.y - dip + br, h.at[2] - kick * 0.035 + extra.z),
-      ry(h.yaw + (a.sway || 0) * 0.003 + extra.yaw), rx(h.pitch - kick * 0.09 + d * 0.7 + extra.pitch + (a.swayY || 0) * 0.003 + dip * 2), rz(h.roll + extra.roll + d * 0.4 - (a.sway || 0) * 0.002));
+    const kick = (a.kick || 0) * (h.kick || 1); const raise = a.raise ?? 1; const d = 1 - ease(raise); const kr = a.kickSide || 0;
+    const dip = landDip(a); const t = a.now || 0; const w = a.walk || 0; const ph = a.ph || 0; const rest = 1 - Math.min(1, w * 2);
+    const bx = Math.sin(ph) * 0.012 * w; const by = -Math.abs(Math.cos(ph)) * 0.011 * w - 0.012 * w * w; // (the step, and lower at a run)
+    const brx = Math.sin(t * 1.1) * 0.0016 * rest; const bry = Math.sin(t * 2.2) * 0.0024 * rest; // (breathing: a slow figure of eight)
+    return chain(tr(h.at[0] + (a.bobX || 0) * 0.0012 + bx + brx + extra.x, h.at[1] - (a.bobY || 0) * 0.0012 + by + bry - d * 0.22 + kick * 0.006 + extra.y - dip, h.at[2] - kick * 0.04 + extra.z),
+      ry(h.yaw + (a.sway || 0) * 0.003 + extra.yaw + Math.cos(ph) * 0.02 * w + kick * 0.02 * kr),
+      rx(h.pitch - kick * 0.1 + d * 0.7 + extra.pitch + (a.swayY || 0) * 0.003 + dip * 2 + 0.05 * w * w),
+      rz(h.roll + extra.roll + d * 0.4 - (a.sway || 0) * 0.002 + Math.sin(ph) * 0.035 * w + 0.07 * w * w + kick * 0.05 * kr));
+  }
+  const M0 = chain(); // (the identity: a part where the gun has it)
+  /** From the left hand's place on the fore-end to its hold on the magazine (the boxes of the magazine and of the hand's front 9 cm: the palm to the magazine's side, a little above its middle). */
+  const reachs = new WeakMap();
+  function magReach(md) {
+    if (!md.mag || !md.lhand) return [0, -0.06, -0.2]; let r = reachs.get(md); if (r) return r;
+    const mid = (P) => { const lo = [1e9, 1e9, 1e9]; const hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < P.length; i += 3) for (let j = 0; j < 3; j += 1) { lo[j] = Math.min(lo[j], P[i + j]); hi[j] = Math.max(hi[j], P[i + j]); } return [lo, hi]; };
+    const [ml, mh] = mid(md.mag.P); const zt = mid(md.lhand.P)[1][2] - 0.09; const HP = []; for (let i = 0; i < md.lhand.P.length; i += 3) if (md.lhand.P[i + 2] > zt) HP.push(md.lhand.P[i], md.lhand.P[i + 1], md.lhand.P[i + 2]);
+    const [hl, hh] = mid(HP); // (the hand only: its forearm runs back and down, out of the picture)
+    r = [(ml[0] + mh[0]) / 2 - (hl[0] + hh[0]) / 2 - 0.01, ml[1] + (mh[1] - ml[1]) * 0.45 - (hl[1] + hh[1]) / 2, (ml[2] + mh[2]) / 2 - (hl[2] + hh[2]) / 2];
+    reachs.set(md, r); return r;
   }
   function viewGun(t, wid, a) {
     const md = get(wid); const h = HOLD[wid]; if (!md || !h) return;
-    const ex = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0 };
-    if (a.inspect >= 0) Object.assign(ex, keys(GUN_INSPECT, a.inspect, ['x', 'y', 'z', 'yaw', 'pitch', 'roll']));
+    const ex = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0 }; const NM = ['x', 'y', 'z', 'yaw', 'pitch', 'roll'];
+    const addK = (k) => NM.forEach((n) => { ex[n] += k[n]; });
+    if (a.inspect >= 0) addK(keys(GUN_INSPECT, a.inspect, NM));
+    let boltT = -1; // (the bolt's cycle, 0..1: after a shot, at the end of a reload)
+    if (a.drawK >= 0 && a.drawK < 1) { addK(keys(GUN_DRAW, a.drawK, NM)); if (h.reload === 'mag' && !h.bolt && a.drawK > 0.72) ex.z -= 0.012 * Math.sin(((a.drawK - 0.72) / 0.28) * Math.PI); a = { ...a, raise: 1 }; }
+    if (h.bolt && a.reload < 0 && a.cycle > 0.1 && a.cycle < 0.95) boltT = (a.cycle - 0.1) / 0.85;
     const rl = a.reload; let mag = null; let rod = null; let lh = null; let str = null; let wheel = 0;
     if (rl >= 0) {
       const tilt = ease(rl / 0.2) * (1 - ease((rl - 0.82) / 0.18));
-      if (h.reload === 'mag') { ex.roll += 0.55 * tilt; ex.pitch += 0.12 * tilt; ex.y -= 0.025 * tilt; ex.yaw += 0.12 * tilt;
-        const out = ease((rl - 0.15) / 0.22); const back = ease((rl - 0.5) / 0.22); const off = out * (1 - back);
-        mag = chain(tr(0, -0.3 * off, 0.06 * off), tr(0, -0.026, 0.065), rx(0.5 * off), tr(0, 0.026, -0.065));
-        if (rl > 0.36 && rl < 0.5) mag = null; // (the old one gone, the new one not yet up)
-        lh = tr(0, -0.32 * ease((rl - 0.08) / 0.2) * (1 - ease((rl - 0.62) / 0.2)) + 0.0, 0);
-        if (rl > 0.78 && rl < 0.9) ex.z -= 0.012 * Math.sin(((rl - 0.78) / 0.12) * Math.PI); // (the bolt racked)
+      if (h.reload === 'mag') { ex.roll += 0.4 * tilt; ex.pitch += 0.1 * tilt; ex.y -= 0.02 * tilt; ex.yaw += 0.1 * tilt;
+        /* (the left hand goes to the magazine and takes it: from there the magazine is in the hand (contact, not two
+           paths that agree); out and down, gone, a new one up, seated with a push, the hand back on the fore-end) */
+        const HM = magReach(md); const reach = ease((rl - 0.04) / 0.13) * (1 - ease((rl - 0.7) / 0.14));
+        const down = ease((rl - 0.18) / 0.14) * (1 - ease((rl - 0.46) / 0.16)); const seat = rl > 0.62 && rl < 0.7 ? Math.sin(((rl - 0.62) / 0.08) * Math.PI) : 0;
+        const tip = 0.35 * down; const carry = chain(tr(0, -0.32 * down - 0.012 * (1 - down) * ease((rl - 0.18) / 0.06) * (rl < 0.62 ? 1 : 0) + 0.006 * seat, 0.03 * down), tr(0, -0.026, 0.065), rx(tip), tr(0, 0.026, -0.065));
+        const held = rl > 0.17 && rl < 0.66; mag = held ? carry : M0; if (rl > 0.32 && rl < 0.46) mag = null; // (the old one dropped out of sight, the new one not yet up)
+        lh = held ? mul(carry, tr(HM[0], HM[1], HM[2])) : tr(HM[0] * reach, HM[1] * reach, HM[2] * reach);
+        ex.y += 0.005 * seat; ex.pitch -= 0.03 * seat; // (the push that seats it jolts the gun)
+        if (h.bolt) { if (rl > 0.74 && rl < 0.96) boltT = (rl - 0.74) / 0.22; } else if (rl > 0.78 && rl < 0.9) ex.z -= 0.012 * Math.sin(((rl - 0.78) / 0.12) * Math.PI); // (the bolt racked)
       } else if (h.reload === 'ram') { ex.pitch -= 0.5 * tilt; ex.y -= 0.1 * tilt; ex.z += 0.06 * tilt; ex.roll += 0.35 * tilt; ex.x -= 0.07 * tilt; ex.yaw += 0.1 * tilt;
         const r1 = ease((rl - 0.18) / 0.2); const r2 = ease((rl - 0.4) / 0.22); const r3 = ease((rl - 0.66) / 0.14); const I2 = md.info; // (drawn out past the muzzle, rammed down the bore, drawn and put back)
         const dz = (I2.muzzleZ + 0.02) * r1 - (I2.rodLen * 0.7) * r2 * (1 - r3) - (I2.muzzleZ + 0.02) * r3; const dy = I2.rodDy * r1 * (1 - r3);
         rod = tr(0, dy, dz); // (the left hand holds its end, the far one)
         lh = rl > 0.12 && rl < 0.84 ? tr(0, dy + I2.handDy, dz + I2.rodLen - I2.handZ) : tr(0, -0.3 * ease((rl - 0.04) / 0.08) * (1 - ease((rl - 0.84) / 0.1)), 0);
-      } else if (h.reload === 'crank') { ex.pitch += 0.45 * tilt; ex.y -= 0.04 * tilt; ex.roll -= 0.2 * tilt; str = tr(0, 0, 0.22 * (1 - ease((rl - 0.3) / 0.45))); lh = tr(0, -0.3 * tilt, 0); }
+      } else if (h.reload === 'crank') { ex.pitch += 0.22 * tilt; ex.y -= 0.07 * tilt; ex.x -= 0.05 * tilt; ex.z += 0.06 * tilt; ex.roll -= 0.3 * tilt; ex.yaw += 0.25 * tilt; // (lowered and turned, not tipped up: the stock filled the view)
+        str = tr(0, 0, 0.22 * (1 - ease((rl - 0.3) / 0.45))); lh = tr(0, -0.3 * tilt, 0); }
       else { ex.roll += 0.9 * tilt; ex.pitch -= 0.3 * tilt; ex.y -= 0.03 * tilt; wheel = rl * 18; }
     }
     if (h.reload === 'crank' && rl < 0 && a.cycle < 0.25) str = tr(0, 0, 0.2 * (1 - a.cycle / 0.25));
-    const M = gunMatrix(h, a, ex);
+    // the bolt worked: up (a quarter turn about the bore), back, forward, down; the gun canted towards the hand doing it
+    let bolt = null; if (boltT >= 0) { const up = ease(boltT / 0.2) * (1 - ease((boltT - 0.8) / 0.2)); const back = ease((boltT - 0.2) / 0.25) * (1 - ease((boltT - 0.55) / 0.25));
+      bolt = chain(tr(0, 0, -0.075 * back), tr(0, 0.03, 0), rz(1.2 * up), tr(0, -0.03, 0)); ex.roll -= 0.18 * up; ex.yaw += 0.05 * up; ex.y -= 0.01 * up; }
+    const M = gunMatrix(h, a, joined(joins.gun, ex, a, wid));
     drawPart(t, md.body, M);
-    if (md.mag && mag !== null) drawPart(t, md.mag, mul(M, mag)); else if (md.mag && rl < 0) drawPart(t, md.mag, M);
+    if (md.bolt) drawPart(t, md.bolt, bolt ? mul(M, bolt) : M);
+    if (md.handle) drawPart(t, md.handle, a.cycle < 0.07 && rl < 0 ? mul(M, tr(0, 0, -0.07 * Math.sin((a.cycle / 0.07) * Math.PI))) : M); // (the carrier runs back and home with each shot)
+    if (md.mag && mag) drawPart(t, md.mag, mag === M0 ? M : mul(M, mag)); else if (md.mag && rl < 0) drawPart(t, md.mag, M);
     if (md.rod) drawPart(t, md.rod, rod ? mul(M, rod) : M);
     if (md.string) drawPart(t, md.string, str ? mul(M, str) : M);
     if (md.lever) drawPart(t, md.lever, a.cycle < 0.2 ? mul(M, chain(tr(0, 0.11, 0.06), rx(-0.5 * Math.sin((a.cycle / 0.2) * Math.PI)), tr(0, -0.11, -0.06))) : M);
@@ -573,42 +752,80 @@
     if (a.tools) drawPart(t, get('pliers').body, mul(R, chain(tr(0, 0.0, 0.07), sc(1 + cut * 0.15, 1, 1))));
     drawPart(t, fist.rhand, mul(K, chain(sc(-1, 1, 1), tr(0.22, 0.16, 0), ry(-Math.PI / 2), rx(-0.2))));
   }
-  /* The knife: the fist at the right, the blade forward and up; drawn out and inspected by the shape's own
-     keyframes (rot: about the view's axis, x and y: offsets, spin: turns about its pivot, roll: the flat to
-     the light, open: a folding blade), swung from one side then the other (light), or thrust (heavy). */
+  /* The knife: the fist at the right, the blade forward and up. Drawn up from below, inspected (brought up before the
+     eyes, then the shape's own keys: rot about the view's axis, x and y, spin, roll to show the flats, open), swung. A
+     knife spun out of the grip is tossed clear of it first (up along the blade, the further the more it is turned),
+     and the fist opens while it is out: nothing passes through the fingers; the karambit turns about its ring. The
+     forearm is drawn apart, from the wrist towards an elbow that follows the fist by half: the wrist bends, the arm
+     does not swing with every turn of the hand. */
+  const KNIFE_VIEW = {};
+  const knifeView = (kn) => { const md = knifeModel(kn); const B = BIN['k_' + kn.shapeId]; if (!B) return md; return (KNIFE_VIEW[kn.shapeId] ||= { ...md, ...B, info: knifeInfo(kn) }); };
+  /** The blade's table (L, curve(u), half(u), tip, base): siege_arms.py's, when its blades have come, else the procedural one's. */
+  function knifeInfo(kn) {
+    const md = knifeModel(kn); const I = BIN_INFO['k_' + kn.shapeId]; if (!I) return { ...md.info, tip: [0, md.info.curve(1), 0.05 + md.info.L], base: [0, md.info.curve(0.35), 0.05 + md.info.L * 0.35] };
+    const at = (u, j) => { const k = Math.max(0, Math.min(1, u)) * 32; const i = Math.min(31, Math.floor(k)); return I.ch[i][j] + (I.ch[i + 1][j] - I.ch[i][j]) * (k - i); };
+    return { L: I.L, curve: (u) => at(u, 0), half: (u) => at(u, 1), tip: I.tip, base: I.base, pivot: md.info.pivot };
+  }
+  const add = (c, k, s = 1) => { Object.keys(k).forEach((n) => { c[n] = (c[n] || 0) + k[n] * s; }); return c; };
+  /* The fist (M) and the elbow (E), in the view: the arm swept about the shoulder (arc), the hand turned about the
+     wrist (yaw, pitch, roll), so the wrist stays on the forearm; the forearm mostly its rest's, a quarter turned with the hand. */
+  function knifeArm(c, a, mirror, side, id) {
+    const d = 1 - ease(a.raise ?? 1); const now = a.now || 0; const w = a.walk || 0; const ph = a.ph || 0;
+    const br = Math.sin(now * 1.6) * 0.003 - landDip(a); const tl = KN_TILT * side;
+    const S = chain(sc(mirror, 1, 1), tr(...KN_SHOULDER), rz(tl), ry(c.arc || 0), rz(-tl), tr(-KN_SHOULDER[0], -KN_SHOULDER[1], -KN_SHOULDER[2]));
+    const o = KN_AT[id] || KN_AT['']; const B = KN_BASES[id] || KN_BASES['']; const wb = ap(B, KN_WRIST);
+    const P = [0.15 + o[0] + (a.bobX || 0) * 0.0012 + c.x + Math.sin(ph) * 0.012 * w, -0.13 + o[1] - (a.bobY || 0) * 0.0012 + c.y - Math.abs(Math.cos(ph)) * 0.011 * w - d * 0.22 + br, 0.3 + o[2] + c.z - d * 0.04];
+    const M = mul(chain(S, tr(P[0] + wb[0], P[1] + wb[1], P[2] + wb[2]), ry(c.yaw + (a.sway || 0) * 0.003), rx(c.pitch + d * 0.6 + (a.swayY || 0) * 0.003),
+      rz(c.roll - d * 0.3 + Math.sin(ph) * 0.04 * w + Math.sin(now * 0.8) * 0.01), tr(-wb[0], -wb[1], -wb[2])), B);
+    const KE = ap(S, KN_ELBOWS[id] || KN_ELBOWS['']); const S0 = ap(S, [0, 0, 0]); const A = ap(M, KN_ARM); const M0 = ap(M, [0, 0, 0]); const W = ap(M, KN_WRIST);
+    const dir = norm([0, 1, 2].map((i) => (KE[i] - S0[i]) * 0.75 + (A[i] - M0[i]) * 0.25)); // (mostly the way the elbow lies at rest, a quarter the hand's own)
+    return [M, W.map((v, i) => v + dir[i] * 0.32)];
+  }
+  function forearm(M, E) { // (the frame from the wrist towards the elbow, its up the fist's)
+    const W = ap(M, KN_WRIST); const z = norm([E[0] - W[0], E[1] - W[1], E[2] - W[2]]);
+    const up = [M[1], M[5], M[9]]; let x = norm([up[1] * z[2] - up[2] * z[1], up[2] * z[0] - up[0] * z[2], up[0] * z[1] - up[1] * z[0]]);
+    const det = M[0] * (M[5] * M[10] - M[6] * M[9]) - M[1] * (M[4] * M[10] - M[6] * M[8]) + M[2] * (M[4] * M[9] - M[5] * M[8]); if (det < 0) x = x.map((v) => -v);
+    const y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
+    return [x[0], y[0], z[0], W[0], x[1], y[1], z[1], W[1], x[2], y[2], z[2], W[2]];
+  }
   function viewKnife(t, kn, a) {
-    const md = knifeModel(kn); const sh = kn.shape; const info = md.info;
+    const md = knifeView(kn); const sh = kn.shape; const info = md.info.tip ? md.info : knifeInfo(kn); const KH = BIN.knifehand;
     bladeAt = kn.colour; bladeL = info.L; bladeCurve = info.curve; bladeH = info.half;
-    const P = window.SIEGE_ARMS.pose; let ps = { rot: 0, x: 0, y: 0, spin: 0, roll: 0, open: 1 };
-    if (a.drawT >= 0 && a.drawT < 1) ps = P(sh.draw, a.drawT); else if (a.inspect >= 0) ps = P(sh.inspect, a.inspect);
-    const side = a.side || 1;
-    const arm = (mirror, lag) => {
-      let sx = 0; let sy = 0; let sz = 0; let syaw = 0; let spitch = 0; let sroll = 0;
-      if (a.swing >= 0) { const s = Math.max(0, Math.min(1, a.swing - lag)); const e = ease(s); const hump = Math.sin(s * Math.PI);
-        if (a.heavy) { sz = 0.11 * hump; sy = 0.03 * hump; spitch = 0.75 * hump; sx = -0.04 * hump; }
-        else { sx = (0.05 - 0.17 * e) * side; sy = 0.04 * hump; syaw = (0.6 - 1.5 * e) * side; sroll = (-0.9 + 1.6 * e) * side; spitch = 0.3 * hump; } }
-      const d = 1 - ease(a.raise ?? 1);
-      const br = Math.sin((a.now || 0) * 1.6) * 0.003 - landDip(a);
-      return chain(sc(mirror, 1, 1), tr(0.13 + (a.bobX || 0) * 0.0012 + sx + ps.x * 0.0012, -0.1 - (a.bobY || 0) * 0.0012 + sy - ps.y * 0.0018 - d * 0.2 + br, 0.33 + sz),
-        ry(-0.42 + syaw + (a.sway || 0) * 0.003), rx(-0.75 + spitch + d * 0.6), rz(-0.3 + sroll - ps.rot * 0.8));
-    };
+    const P = window.SIEGE_ARMS.pose; const side = a.side || 1; const ring = sh.pivot === 'ring'; const folds = sh.fold || kn.shapeId === 'butterfly';
+    const G = KN_GRIP[kn.shapeId];
     const one = (mirror, lag) => {
-      const M = arm(mirror, lag); const pv = info.pivot;
-      const K = mul(M, chain(tr(...pv), rx(-ps.spin * 6.2832), tr(-pv[0], -pv[1], -pv[2]), rz(ps.roll * Math.PI * 0.5)));
-      const fold = sh.fold || kn.shapeId === 'butterfly' ? (1 - ps.open) * Math.PI * 0.97 : 0;
+      const c = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, arc: 0, flat: 0, spin: 0, open: 1 };
+      const shape = (ps) => { c.x += ps.x * 0.0012; c.y -= ps.y * 0.0011; c.roll -= ps.rot * 0.8; c.flat += ps.roll * 1.745; c.spin += ps.spin; c.open = ps.open; }; // (roll ±0.9: one flat, the other)
+      if (a.drawT >= 0 && a.drawT < 1) { add(c, KN_LOW, 1 - ease(Math.min(1, a.drawT / 0.3))); const ps = P(sh.draw, a.drawT); ps.x = 0; ps.y = 0; shape(ps); }
+      else if (a.inspect >= 0) { const u = a.inspect; add(c, KN_SHOW, ease(u / 0.16) * (1 - ease((u - 0.84) / 0.16))); shape(P(sh.inspect, u)); }
+      if (a.swing >= 0) { const u = Math.max(0, Math.min(1, a.swing - lag)); add(c, keys(a.heavy ? KN_HEAVY : side > 0 ? KN_LIGHT : KN_BACK, u, KNC.slice(0, 8))); }
+      const j = mirror > 0 ? joined(joins.knife, c, a, kn.shapeId) : c;
+      const [M, E] = knifeArm(j, a, mirror, a.heavy ? 1 : side, kn.shapeId); const MG = G ? mul(M, G) : M;
+      const twirl = kn.shapeId === 'butterfly'; // (its flips turn it about its own length, in the hand, the loose handle swinging)
+      const off = twirl ? 0 : Math.abs(j.spin - Math.round(j.spin)); const toss = 0; // (spun round the forefinger, never thrown loose)
+      const pv = ring ? (BIN_INFO.k_karambit ? KN_RING : info.pivot) : [0, 0, 0.035];
+      const K = mul(MG, chain(tr(0, 0, toss), tr(...pv), rx(twirl ? 0 : -j.spin * 6.2832), tr(-pv[0], -pv[1], -pv[2]), rz(j.flat + (twirl ? j.spin * 6.2832 : 0))));
+      const fold = folds ? (1 - j.open) * Math.PI * 0.97 : 0;
       const B = fold ? mul(K, chain(tr(0, 0, 0.044), rx(-fold), tr(0, 0, -0.044))) : K;
-      drawPart(t, md.handle, K); drawPart(t, md.blade, B);
-      if (md.h2) drawPart(t, md.h2, mul(K, chain(tr(0, 0, 0.044), rx(Math.sin(ps.open * Math.PI) * 2.6), tr(0, 0, -0.044))));
-      drawPart(t, md.rhand, M);
-      if (a.swing >= 0) { const tip = ap(B, [0, info.curve(1), 0.05 + info.L]); if (t.mirror) tip[0] = -tip[0]; trail.push([tip, a.now || 0]); }
+      drawPart(t, md.handle, K); md.blade && drawPart(t, md.blade, B);
+      if (md.h2) drawPart(t, md.h2, mul(K, chain(tr(0, 0, 0.044), rx(Math.sin(j.open * Math.PI) * 2.6), tr(0, 0, -0.044))));
+      if (KH) {
+        const free = toss > 0.004 || (ring && off > 0.01) || (kn.shapeId === 'butterfly' && j.open < 0.97);
+        drawPart(t, free ? KH.open : KH.rhand, M);
+        drawPart(t, KH.forearm, forearm(M, E));
+      } else drawPart(t, md.rhand, M);
+      const cutting = a.swing >= 0 && (a.heavy ? a.swing > 0.32 && a.swing < 0.56 : a.swing > 0.15 && a.swing < 0.56);
+      if (cutting && mirror > 0) { const tip = ap(B, info.tip); const base = ap(B, info.base); if (t.mirror) { tip[0] = -tip[0]; base[0] = -base[0]; } trail.push([tip, a.now || 0, base]); }
     };
-    one(1, 0); if (sh.twin) one(-1, 0.15);
+    one(1, 0);
+    if (KH) { const dip = a.swing >= 0 ? -0.06 * Math.sin(Math.min(1, a.swing) * Math.PI) : 0; const [L, LE] = knifeArm({ x: 0, y: dip, z: 0, yaw: 0, pitch: 0, roll: 0, arc: 0 }, a, -1, 1, 'left'); // (the left hand drops out of the cut's way)
+      drawPart(t, KH.open, L); drawPart(t, KH.forearm, forearm(L, LE)); }
   }
 
   /* ---- in profile: side on, the muzzle (or the blade) to the right, filling w x h; into put(x, y, packed) ---- */
   function icon(id, w, h, kn, bg = 0) {
     const t = { buf: new Uint32Array(w * h).fill(bg), W: w, H: h }; let parts;
-    if (id === 'knife') { const md = knifeModel(kn); bladeAt = kn.colour; bladeL = md.info.L; bladeCurve = md.info.curve; bladeH = md.info.half; parts = ['handle', 'blade', 'h2'].map((k) => md[k]).filter(Boolean); }
+    if (id === 'knife') { const md = knifeView(kn); const I = knifeInfo(kn); bladeAt = kn.colour; bladeL = I.L; bladeCurve = I.curve; bladeH = I.half; parts = ['handle', 'blade', 'h2'].map((k) => md[k]).filter(Boolean); }
     else { const md = get(id); if (!md) return t; parts = Object.entries(md).filter(([k, p]) => p.P && !/hand/.test(k)).map(([, p]) => p); }
     sleeveRGB = [52, 82, 170]; light = { amb: [1, 1, 1], key: norm([-0.4, 0.7, -0.6]), flash: 0 };
     let z0 = 1e9; let z1 = -1e9; let y0 = 1e9; let y1 = -1e9; parts.forEach((p) => { for (let i = 0; i < p.P.length; i += 3) { z0 = Math.min(z0, p.P[i + 2]); z1 = Math.max(z1, p.P[i + 2]); y0 = Math.min(y0, p.P[i + 1]); y1 = Math.max(y1, p.P[i + 1]); } });
@@ -623,27 +840,63 @@
       z up): the model's x to its right as seen from behind, (-sin, cos); its z forward, (cos, sin); its y up. */
   function placeWorld(x, y, z, ang, k) { const c = Math.cos(ang) * k; const s = Math.sin(ang) * k; return [-s, 0, c, x, c, 0, s, y, 0, k, 0, z]; }
   const UNIT = 0.49; // (metres to the world's units: a man of 1.76 m is 0.86)
-  /** A man's parts and their matrices, posed: walking (by his stride), crouched, in the air, kneeling at the keg, aiming (pitch), fallen. */
+  /* A man's gait (per leg, its phase: the thigh back at +, forward at -): the stance while the thigh sweeps back, the
+     foot flat on the ground and rolled off its toes at the end; the swing with the knee folded most at its middle.
+     The hips set by the stance leg's reach (so the planted foot touches the ground: the bob comes of it). */
+  const THIGH = 0.44; const SHIN = 0.38; const ANKLE = 0.1;
+  const reach = (t, s) => ANKLE + THIGH * Math.cos(t) + SHIN * Math.cos(t + s);
+  function legPose(ph, sp) {
+    const t = Math.sin(ph) * (0.32 + 0.3 * sp) * sp; const stance = Math.cos(ph) > 0;
+    const u = (((ph - 1.5 * Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) / Math.PI; // (0..1 in the stance, 1..2 in the swing)
+    let s; let toe; // (toe: the foot against flat, + toes down)
+    if (stance) { s = 0.16 * sp * Math.sin(u * Math.PI); toe = u > 0.75 ? ((u - 0.75) / 0.25) * 0.55 * sp : 0; }
+    else { const w = u - 1; s = (0.3 + 0.85 * sp) * sp * Math.pow(Math.sin(w * Math.PI), 0.8); toe = (t + s) * 0.45 + (w < 0.3 ? 0.4 * sp * (1 - w / 0.3) : -0.12 * sp * ((w - 0.3) / 0.7)); }
+    return { t, s, toe, f: 0 };
+  }
+  const hash01 = (str) => { let h = 2166136261; for (let i = 0; i < (str || '').length; i += 1) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 10000) / 10000; };
+  /** A man's parts and their matrices, posed: walking (by his stride), crouched, in the air, landing, kneeling at the keg, aiming (pitch), reloading, hit, fallen.
+      a._pose keeps what eases from frame to frame (in the air, crouched). */
   function manParts(a, M0, now, kn) {
-    const md = manModel(a.team); const out = [];
-    const sp = Math.min(1, Math.hypot(a.vx || 0, a.vy || 0) / 3.4); const ph = a.stride || 0; const air = a.z > (a.ground ?? a.z) + 0.05;
-    let hip = 0.92; let lean = 0; let tL = Math.sin(ph) * 0.62 * sp; let tR = -tL; let sL = Math.max(0, Math.sin(ph - 1.3)) * 1.0 * sp + 0.05; let sR = Math.max(0, Math.sin(ph + Math.PI - 1.3)) * 1.0 * sp + 0.05;
-    let armP = -(a.aimPitch || 0); hip += Math.abs(Math.cos(ph)) * 0.025 * sp;
-    if (a.crouch) { hip = 0.66; tL = -1.25 + tL * 0.3; tR = -1.25 + tR * 0.3; sL = 1.9; sR = 1.9; lean = 0.22; }
-    if (air) { tL = -0.75; tR = -0.45; sL = 1.3; sR = 0.9; }
-    if (a.planting || a.defusing) { hip = 0.5; tR = -1.5; sR = 1.6; tL = -0.25; sL = 1.85; lean = 0.55; armP = 0.95; }
+    const md = manModel(a.team); const out = []; const seed = hash01(a.name);
+    const st = (a._pose ||= { at: now, air: 0, duck: 0 }); const dt = Math.min(0.1, Math.max(0, now - st.at)); st.at = now;
+    const sp = Math.min(1, Math.hypot(a.vx || 0, a.vy || 0) / 3.4); const ph = (a.legBack ? -1 : 1) * (a.stride || 0); const air = a.z > (a.ground ?? a.z) + 0.05;
+    st.air += ((air ? 1 : 0) - st.air) * Math.min(1, dt * 12); const dk = a.duck ?? (a.crouch ? 1 : 0); st.duck += (dk - st.duck) * Math.min(1, dt * 14);
+    const L = [legPose(ph, sp), legPose(ph + Math.PI, sp)]; // (left, right)
+    // crouched: thighs forward, knees folded (the hips at 0.66); in the air: tucked rising, reaching down falling; a landing: the knees give
+    const D = st.duck; const A = st.air; const rise = (a.vz || 0) > 0 ? 1 : 0.4;
+    const lt = now - (a.landAt ?? -9); const give = lt < 0.3 && !air ? Math.sin((lt / 0.3) * Math.PI) * Math.min(1, (a.landV || 0) / 4) : 0;
+    L.forEach((l, i) => { const side = i ? 0.3 : -0.3;
+      l.t += (-1.0 + l.t * 0.3 - l.t) * D; l.s += (1.55 - l.s) * D;
+      l.t += ((-0.6 + side) * rise - l.t) * A; l.s += ((1.2 - side * 0.8) * rise - l.s) * A;
+      l.t -= 0.35 * give; l.s += 0.7 * give; l.f = -(l.t + l.s) + l.toe * (1 - D); l.f += (0.35 - l.f) * A; });
+    let hip = Math.max(reach(L[0].t, L[0].s), reach(L[1].t, L[1].s)); if (A > 0) hip += (0.92 - hip) * A;
+    let lean = 0.1 * sp * sp + 0.22 * D; let armP = -(a.aimPitch || 0); let twist = Math.sin(ph) * 0.1 * sp; let sway = Math.sin(ph) * 0.018 * sp;
+    if (sp < 0.15 && a.alive) { lean += Math.sin(now * 1.7 + seed * 9) * 0.012; sway += Math.sin(now * 0.45 + seed * 20) * 0.012; } // (at rest: breathing, the weight shifting)
+    if (a.planting || a.defusing) { hip = 0.5; L[1].t = -1.5; L[1].s = 1.6; L[1].f = -0.1; L[0].t = -0.25; L[0].s = 1.85; L[0].f = 0.9; lean = 0.55; armP = 0.95; twist = 0; sway = 0; }
+    const reloading = a.alive && now < (a.reloadUntil || 0); if (reloading) armP += 0.45;
+    const fl = a.alive ? Math.max(0, 1 - (now - (a.hitAt ?? -9)) / 0.25) : 0; const fs = Math.sin(fl * Math.PI) * (hash01(a.name + Math.round((a.hitAt || 0) * 64)) - 0.5); // (a hit: jerked back, twisted)
+    lean -= 0.22 * fl; twist += 0.35 * fs;
     let base = M0;
-    if (!a.alive) { const f = ease((now - (a.diedAt || now)) / 0.7); const dir = a.fallDir || 1; base = mul(M0, chain(rx(-dir * f * 1.5), rz(f * 0.25 * dir))); sL += f * 0.8; sR += f * 0.5; armP += f * 0.8; } // (falling about the feet, away from the shot)
-    const kick = now - (a.lastShot || -9) < 0.1 ? 1 - (now - a.lastShot) / 0.1 : 0; const flinch = now - (a.hitAt || -9) < 0.15 ? 0.15 : 0;
-    const pel = mul(base, tr(0, hip, 0)); out.push([md.pelvis, pel]);
-    const tor = mul(base, chain(tr(0, hip + 0.07, 0), rx(lean + flinch))); out.push([md.torso, tor]);
-    out.push([md.head, mul(tor, chain(tr(0, 0.52, 0), rx(armP * 0.4)))]);
-    const arms = mul(tor, chain(tr(0, 0.42, 0), rx(armP - lean), tr(0, 0, -0.03 * kick))); out.push([md.arms, arms]);
+    if (!a.alive) { // fallen: the knees give first, then the body goes down away from the shot, bouncing once
+      const tt = now - (a.diedAt ?? now); const dir = a.fallDir || 1; const buck = ease(tt / 0.2); const fall = Math.min(1, Math.max(0, (tt - 0.1) / 0.5)); const fa = fall * fall;
+      const bounce = tt > 0.6 ? Math.sin((tt - 0.6) * 16) * Math.exp(-(tt - 0.6) * 7) * 0.08 : 0;
+      L.forEach((l, i) => { l.t = -0.6 * buck + (i ? 0.25 : -0.15) * fa; l.s = (1.3 + seed * 0.4 * i) * buck * (1 - 0.6 * fa); l.f = 0.3; });
+      hip = Math.max(reach(L[0].t, L[0].s), reach(L[1].t, L[1].s)); lean = 0.35 * buck * dir - 0.2 * fa * dir; armP += 0.9 * buck; twist = (seed - 0.5) * 0.8 * fa;
+      base = mul(M0, chain(rx(-dir * (1.5 * fa + bounce)), rz(fa * (seed - 0.5) * 0.6)));
+    }
+    const kick = now - (a.lastShot || -9) < 0.1 ? 1 - (now - a.lastShot) / 0.1 : 0;
+    // the hips turned towards the way walked (55% of it, the torso kept on the aim), the legs swinging along the rest; the pelvis rolling over the stance leg
+    const hy = a.alive ? (a.legYaw || 0) * 0.55 : 0; const lr = a.alive ? (a.legYaw || 0) * 0.45 : 0;
+    const pel = mul(base, chain(tr(sway, hip, 0), ry(hy + twist), rz(-sway * 2.5))); out.push([md.pelvis, pel]);
+    const tor = mul(base, chain(tr(sway * 0.6, hip + 0.07, 0), ry(-twist * 0.5), rx(lean), rz(sway * 1.5))); out.push([md.torso, tor]);
+    out.push([md.head, mul(tor, chain(tr(0, 0.52, 0), ry(twist * 0.4 + (sp < 0.15 && a.alive ? Math.sin(now * 0.31 + seed * 40) * 0.12 : 0)), rx(armP * 0.4 - lean * 0.6 + 0.12 * fl), rz(-sway * 1.5)))]); // (the head steadied against the body's sway; at rest, looking about)
+    const arms = mul(tor, chain(tr(0, 0.42 + Math.cos(2 * ph) * 0.006 * sp, 0), rx(armP - lean + Math.sin(2 * ph) * 0.03 * sp), rz(reloading ? 0.35 : 0), tr(0, 0, -0.03 * kick))); out.push([md.arms, arms]);
     const wid = a.wid; const hand = [0.06, -0.12, 0.33];
     if (wid === 'knife' && kn) { const km = knifeModel(kn); const K = mul(arms, chain(tr(...hand), rx(Math.PI / 2 - 0.9))); bladeAt = kn.colour; bladeL = km.info.L; bladeCurve = km.info.curve; bladeH = km.info.half; out.push([km.handle, K], [km.blade, K]); }
-    else if (wid && get(wid)) { const gm = get(wid); const gp = gripOf(wid); const G = mul(arms, tr(hand[0] - gp[0], hand[1] - gp[1], hand[2] - gp[2])); Object.entries(gm).forEach(([k, part]) => { if (part.P && !/hand/.test(k) && k !== 'rod') out.push([part, G]); }); }
+    else if (wid && low(wid)) { const gm = low(wid); const gp = gripOf(wid); const G = mul(arms, tr(hand[0] - gp[0], hand[1] - gp[1], hand[2] - gp[2])); Object.entries(gm).forEach(([k, part]) => { if (part.P && !/hand/.test(k) && k !== 'rod') out.push([part, G]); }); }
     if (a.hasKeg) { const kg = get('keg'); out.push([kg.body, mul(tor, chain(tr(0, 0.12, -0.24), rx(Math.PI / 2), sc(0.8)))]); }
-    [[0.1, tR, sR], [-0.1, tL, sL]].forEach(([x, t, s2]) => { const th = mul(base, chain(tr(x, hip - 0.02, 0), rx(t))); out.push([md.thigh, th], [md.shin, mul(th, chain(tr(0, -0.44, 0.02), rx(s2)))]); });
+    [[-0.1, L[0]], [0.1, L[1]]].forEach(([x, l]) => { const th = mul(base, chain(tr(sway, hip - 0.02, 0), ry(hy + twist), rz(-sway * 2.5), tr(x, 0, 0), ry(lr), rx(l.t)));
+      const sh = mul(th, chain(tr(0, -THIGH, 0.02), rx(l.s))); out.push([md.thigh, th], [md.shin, sh], [md.foot, mul(sh, chain(tr(0, -SHIN, -0.01), rx(l.f)))]); });
     return out;
   }
   /**
@@ -654,15 +907,20 @@
     const out = [];
     items.forEach((it) => {
       const f = it.flash || 0; const put = (part, m) => { if (part) out.push({ part, m, flash: f }); };
-      if (it.man) { const a = it.man; manParts(a, placeWorld(a.x, a.y, a.z, a.a, UNIT), now, kn).forEach(([part, m]) => put(part, m)); return; }
+      if (it.man) { // (the body's parts marked, and its ten bones in one record for render.js's skinned men: pelvis, torso, head, arms, then each leg's thigh, shin, foot)
+        const a = it.man; const md = manModel(a.team); const bones = []; let leg = 0;
+        manParts(a, placeWorld(a.x, a.y, a.z, a.a, UNIT), now, kn).forEach(([part, m]) => {
+          const bi = part === md.pelvis ? 0 : part === md.torso ? 1 : part === md.head ? 2 : part === md.arms ? 3 : part === md.thigh ? 4 + 3 * leg : part === md.shin ? 5 + 3 * leg : part === md.foot ? 6 + 3 * leg++ : -1;
+          if (bi < 0) put(part, m); else { bones[bi] = m; out.push({ part, m, flash: f, body: true }); } });
+        out.push({ skin: a.team, bones, flash: f }); return; }
       if (it.keg) { const kg = get('keg'); const M0 = placeWorld(it.x, it.y, it.z, it.a || 0, UNIT); put(kg.body, M0); put(kg.fuse, mul(M0, chain(tr(0, 0.34, 0), sc(1, Math.max(0.05, 1 - it.burn), 1))));
         if (it.burn < 1) put(kg.spark, mul(M0, tr(-0.03 * (1 - it.burn), 0.34 + 0.24 * (1 - it.burn), 0))); return; }
-      const md = get(it.model || it.nade); if (!md) return; let M0 = placeWorld(it.x, it.y, it.z, it.a || 0, it.k || UNIT);
+      const md = low(it.model || it.nade); if (!md) return; let M0 = placeWorld(it.x, it.y, it.z, it.a || 0, it.k || UNIT);
       if (it.lying) M0 = mul(M0, chain(tr(0, 0.025, 0), rz(Math.PI / 2))); if (it.nade) M0 = mul(M0, chain(sc(0.6), rx(it.spin || 0)));
       Object.entries(md).forEach(([k, part]) => { if (part.P && !/hand/.test(k) && k !== 'rod') put(part, M0); });
     });
     return out;
   }
 
-  window.SIEGE_MODELS = { viewRec, worldRec, icon, HOLD, knifeModel, MATN, UNIT, mat: { tr, rx, ry, rz, chain } };
+  window.SIEGE_MODELS = { viewRec, worldRec, icon, HOLD, knifeModel, knifeInfo, binV: () => binV, setBase: (v, k = '', at) => { KN_BASES[k] = chain(ry(v[0]), rx(v[1]), rz(v[2])); if (at) KN_AT[k] = at; }, MATN, UNIT, mat: { tr, rx, ry, rz, chain } };
 }());

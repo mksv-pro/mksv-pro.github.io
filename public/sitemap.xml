@@ -2,7 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://mksv-pro.github.io/about/</loc></url>
   <url><loc>https://mksv-pro.github.io/castle/</loc></url>
+  <url><loc>https://mksv-pro.github.io/emulator/</loc></url>
+  <url><loc>https://mksv-pro.github.io/games/</loc></url>
   <url><loc>https://mksv-pro.github.io/</loc></url>
+  <url><loc>https://mksv-pro.github.io/metro/</loc></url>
+  <url><loc>https://mksv-pro.github.io/planet/</loc></url>
   <url><loc>https://mksv-pro.github.io/shinbun/</loc></url>
   <url><loc>https://mksv-pro.github.io/siege/</loc></url>
 </urlset>

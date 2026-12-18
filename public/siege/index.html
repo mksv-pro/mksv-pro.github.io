@@ -13,26 +13,27 @@
   <link rel="canonical" href="https://mksv-pro.github.io/siege/">
   <meta name="theme-color" content="#000000">
   <link rel="icon" href="../assets/img/monogram.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../siege/siege.css?v=38b50d32">
+  <link rel="stylesheet" href="../siege/siege.css?v=096305fe">
 </head>
 <body>
   <p class="loading" aria-live="polite">Siege is loading&hellip;</p>
   <noscript><p class="loading">Siege needs JavaScript and a graphics card (WebGL2).</p></noscript>
 
-  <!-- the castle's colours and textures, then the game: its map, arms, models, bots, drawing, engine -->
+  <!-- the castle's colours and patterns (the banners), then the game: its map, arms, models, bots, materials, drawing, engine -->
   <script src="../castle/js/hours/palette.js?v=a6670878"></script>
   <script src="../castle/js/hours/textures.js?v=10d1f2b4"></script>
-  <script src="../siege/js/map.js?v=8663dd0f"></script>
-  <script src="../siege/js/weapons.js?v=0042a884"></script>
-  <script src="../siege/js/models.js?v=10f7dc6a"></script>
-  <script src="../siege/js/bots.js?v=219b5172"></script>
+  <script src="../siege/js/map.js?v=a7cc01ce"></script>
+  <script src="../siege/js/weapons.js?v=40b3e0af"></script>
+  <script src="../siege/js/models.js?v=b9ffc210"></script>
+  <script src="../siege/js/bots.js?v=00c0e8e8"></script>
+  <script src="../siege/js/materials.js?v=afee20b4"></script>
   <script src="../siege/js/glu.js?v=dda26ae5"></script>
-  <script src="../siege/js/render.js?v=7054c719"></script>
-  <script src="../siege/js/siege.js?v=d9ebdd99"></script>
+  <script src="../siege/js/render.js?v=735173da"></script>
+  <script src="../siege/js/siege.js?v=5bb9a976"></script>
   <script>
-    // The game, at once; its menu's "leave" goes back to the front page.
+    // The game, at once; its menu's "leave" goes back to the games.
     document.querySelector('.loading').remove();
-    window.Siege.start({ onLeave: () => { location.href = '../'; } });
+    window.Siege.start({ onLeave: () => { location.href = '../games/'; } });
   </script>
 </body>
 </html>

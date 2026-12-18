@@ -11,24 +11,28 @@
     return [side, up];
   });
   // price (crowns), damage (body), armour pierce (0..1), rate (shots/s), mag, reload (s), spread (deg, standing still),
-  // move spread (deg at full speed), speed (fraction of the knife's), auto, headshot multiplier, falloff (per 10 m), recoil
+  // move spread (deg at full speed), speed (fraction of the knife's), auto, headshot multiplier, falloff (per 10 m), recoil;
+  // ishot (deg of spread each shot adds, eased off over rec s), tag (how hard a hit slows, 0..1), apex (true at a jump's top);
+  // deploy (s to bring it up before it fires), bolt (worked after each shot: out of the glass and back), zoom2 (a second, closer zoom)
   const W = {
-    knife: { name: 'Knife', slot: 3, price: 0, dmg: 34, rate: 2.5, melee: true, speed: 1, heavy: 65, back: 180 },
-    wheellock: { name: 'Wheellock pistol', slot: 2, price: 200, dmg: 30, pierce: 0.5, rate: 5, mag: 12, reload: 2.2, spread: 0.6, mspread: 3, speed: 0.96, auto: false, head: 4, fall: 0.06, recoil: spray(12, 0.9, 0.4, 1) },
-    pepperbox: { name: 'Pepperbox', slot: 2, price: 500, dmg: 38, pierce: 0.6, rate: 4, mag: 6, reload: 2.6, spread: 0.9, mspread: 3.5, speed: 0.95, auto: false, head: 4, fall: 0.08, recoil: spray(6, 1.4, 0.5, 2) },
-    repeater: { name: 'Repeating crossbow', slot: 1, price: 1250, dmg: 24, pierce: 0.55, rate: 11, mag: 25, reload: 2.8, spread: 1.2, mspread: 2.2, speed: 0.93, auto: true, head: 3.5, fall: 0.15, recoil: spray(25, 0.45, 0.8, 3) },
-    blunderbuss: { name: 'Blunderbuss', slot: 1, price: 1100, dmg: 22, pellets: 8, pierce: 0.4, rate: 1.1, mag: 6, reload: 3.2, spread: 6, mspread: 7, speed: 0.88, auto: false, head: 2, fall: 0.5, recoil: spray(6, 3, 0.3, 4) },
-    arquebus: { name: 'Arquebus', slot: 1, price: 2700, dmg: 36, pierce: 0.78, rate: 10, mag: 30, reload: 2.5, spread: 0.35, mspread: 6, speed: 0.86, auto: true, head: 4, fall: 0.02, recoil: spray(30, 1.0, 1.4, 5) },
-    caliver: { name: 'Caliver', slot: 1, price: 3100, dmg: 32, pierce: 0.7, rate: 11, mag: 30, reload: 3.1, spread: 0.3, mspread: 5, speed: 0.9, auto: true, head: 4, fall: 0.02, recoil: spray(30, 0.75, 1.0, 6) },
-    ak47: { name: 'AK-47', slot: 1, price: 2700, dmg: 36, pierce: 0.775, rate: 10, mag: 30, reload: 2.5, spread: 0.28, mspread: 6.5, speed: 0.86, auto: true, head: 4, fall: 0.02, // (out of its century: found in the cellar)
+    knife: { name: 'Knife', slot: 3, price: 0, dmg: 34, rate: 2.5, melee: true, speed: 1, heavy: 65, back: 180, tag: 0.5 },
+    wheellock: { name: 'Wheellock pistol', slot: 2, price: 200, dmg: 30, pierce: 0.5, rate: 5, mag: 12, reload: 2.2, spread: 0.6, mspread: 3, speed: 0.96, auto: false, head: 4, fall: 0.06, ishot: 0.9, rec: 0.35, tag: 0.45, recoil: spray(12, 0.9, 0.4, 1) },
+    pepperbox: { name: 'Pepperbox', slot: 2, price: 500, dmg: 38, pierce: 0.6, rate: 4, mag: 6, reload: 2.6, spread: 0.9, mspread: 3.5, speed: 0.95, auto: false, head: 4, fall: 0.08, ishot: 1.4, rec: 0.45, tag: 0.55, recoil: spray(6, 1.4, 0.5, 2) },
+    repeater: { name: 'Repeating crossbow', slot: 1, price: 1250, dmg: 24, pierce: 0.55, rate: 11, mag: 25, reload: 2.8, spread: 1.2, mspread: 2.2, speed: 0.93, auto: true, head: 3.5, fall: 0.15, ishot: 0.3, rec: 0.4, tag: 0.4, recoil: spray(25, 0.45, 0.8, 3) },
+    blunderbuss: { name: 'Blunderbuss', slot: 1, price: 1100, dmg: 22, pellets: 8, pierce: 0.4, rate: 1.1, mag: 6, reload: 3.2, spread: 6, mspread: 7, speed: 0.88, auto: false, head: 2, fall: 0.5, ishot: 2, rec: 0.6, tag: 0.8, recoil: spray(6, 3, 0.3, 4) },
+    arquebus: { name: 'Arquebus', slot: 1, price: 2700, dmg: 36, pierce: 0.78, rate: 10, mag: 30, reload: 2.5, spread: 0.35, mspread: 6, speed: 0.86, auto: true, head: 4, fall: 0.02, ishot: 0.45, rec: 0.45, tag: 0.65, recoil: spray(30, 1.0, 1.4, 5) },
+    caliver: { name: 'Caliver', slot: 1, price: 3100, dmg: 32, pierce: 0.7, rate: 11, mag: 30, reload: 3.1, spread: 0.3, mspread: 5, speed: 0.9, auto: true, head: 4, fall: 0.02, ishot: 0.35, rec: 0.4, tag: 0.6, recoil: spray(30, 0.75, 1.0, 6) },
+    ak47: { name: 'AK-47', slot: 1, price: 2700, dmg: 36, pierce: 0.775, rate: 10, mag: 30, reload: 2.5, spread: 0.28, mspread: 6.5, speed: 0.86, auto: true, head: 4, fall: 0.02, ishot: 0.45, rec: 0.45, tag: 0.65, // (out of its century: found in the cellar)
       recoil: [[0, 0], [0.05, 0.9], [0.1, 2], [0.15, 3.2], [0.1, 4.4], [0.2, 5.5], [0.3, 6.5], [0.2, 7.3], [0.1, 8], [-0.4, 8.5], [-1.2, 8.8], [-2, 9], [-2.6, 9.2], [-2.9, 9.3], [-2.4, 9.5],
         [-1.4, 9.6], [-0.2, 9.7], [1, 9.8], [2, 9.9], [2.8, 10], [3.1, 10.1], [2.6, 10.2], [1.6, 10.2], [0.4, 10.3], [-0.8, 10.3], [-1.8, 10.4], [-2.6, 10.4], [-2.2, 10.5], [-1.2, 10.5], [0, 10.6]] }, // (up, then left, right, left: the inverted 7)
-    greatbow: { name: 'Great crossbow', slot: 1, price: 4750, dmg: 115, pierce: 0.97, rate: 0.7, mag: 5, reload: 3.6, spread: 8, mspread: 12, scoped: 0.06, speed: 0.8, auto: false, head: 1.2, fall: 0, recoil: spray(5, 2, 0, 7) },
+    greatbow: { name: 'Great crossbow', slot: 1, price: 4750, dmg: 115, pierce: 0.97, rate: 0.7, mag: 5, reload: 3.6, spread: 8, mspread: 12, scoped: 0.06, speed: 0.8, auto: false, head: 1.2, fall: 0, ishot: 1.5, rec: 0.35, tag: 1, apex: true, recoil: spray(5, 2, 0, 7) },
+    awp: { name: 'AWP', slot: 1, price: 4750, dmg: 115, pierce: 0.975, rate: 0.68, mag: 10, reload: 3.7, spread: 9, mspread: 14, scoped: 0.03, speed: 0.8, auto: false, head: 4, fall: 0.01, // (out of its century as well: the cellar's other find)
+      ishot: 2, rec: 0.4, tag: 1, bolt: true, zoom2: true, deploy: 1.0, recoil: spray(10, 3, 0, 8) },
     nade: { name: 'Throwable', slot: 4, price: 0, speed: 1, rate: 1, nade: true }, // (slot 4: whichever pot or vial is in hand)
     keg: { name: 'The keg', slot: 5, price: 0, speed: 0.95, rate: 1, keg: true }, // (slot 5: the attackers' charge)
   };
   // the buying menu's shelves, and how each weapon measures up (0..1) for its bars
-  const SHELVES = [['Pistols', ['wheellock', 'pepperbox']], ['Heavy', ['blunderbuss']], ['Light', ['repeater']], ['Rifles', ['arquebus', 'caliver', 'ak47']], ['Marksman', ['greatbow']]];
+  const SHELVES = [['Pistols', ['wheellock', 'pepperbox']], ['Heavy', ['blunderbuss']], ['Light', ['repeater']], ['Rifles', ['arquebus', 'caliver', 'ak47']], ['Marksman', ['greatbow', 'awp']]];
   const STATS = (w) => ({ Damage: Math.min(1, (w.dmg * (w.pellets || 1)) / 120), Rate: Math.min(1, w.rate / 12), Accuracy: Math.max(0.05, 1 - w.spread / 8), Mobility: (w.speed - 0.75) / 0.25, 'Armour pierce': w.pierce || 0, Magazine: Math.min(1, (w.mag || 0) / 30) });
   // the throwables and the gear (a slot of their own: 4)
   const GEAR = {
@@ -45,10 +49,10 @@
   /* The knives' shapes: the blade's half-width along it (u: 0 at the guard, 1 at the tip), its length, its
      curve; how it moves: its drawing out and its inspection as keyframes ([t 0..1, { rot, x, y, spin (turns of
      the whole knife about its pivot), roll (the blade turned to show its flat: -1..1), open (a folding blade,
-     0 shut to 1 open), twin (the dual daggers' other hand) }]), eased between. */
+     0 shut to 1 open) }]), eased between. */
   const K = (...keys) => keys;
   const SHOW = K([0, {}], [0.25, { rot: -0.35, x: -10, y: -8, roll: 0.9 }], [0.6, { rot: -0.35, x: -10, y: -8, roll: -0.9 }], [1, {}]);
-  const RISE = K([0, { y: 70, rot: 0.5 }], [1, {}]);
+  const RISE = K([0, { y: 60, rot: 0.6, spin: -0.5 }], [0.35, { y: -4, rot: -0.08 }], [0.6, { y: 1 }], [1, {}]); // (up fast, the blade flicked half round on the way)
   const SHAPES = {
     dagger: { name: 'Rondel dagger', blade: (u) => 1 - u * 0.9, len: 1, curve: 0, inspect: SHOW, draw: RISE },
     karambit: { name: 'Karambit', blade: (u) => 0.9 - u * 0.6, len: 0.55, curve: 1.5, ring: true, pivot: 'ring',
@@ -58,18 +62,12 @@
       draw: K([0, { open: 0, y: 70 }], [0.45, { open: 0 }], [0.6, { open: 1, spin: 0.5 }], [0.8, { open: 0, spin: 1 }], [1, { open: 1, spin: 1 }]) },
     bayonet: { name: 'Bayonet', blade: (u) => 0.85 - u * 0.75, len: 1.15, curve: 0, fuller: true, inspect: SHOW, draw: RISE },
     falchion: { name: 'Falchion', blade: (u) => 0.8 + u * 0.4 - (u > 0.8 ? (u - 0.8) * 5 : 0), len: 1.05, curve: 0.25, inspect: SHOW, draw: RISE },
-    misericorde: { name: 'Misericorde', blade: (u) => 0.45 - u * 0.4, len: 1.2, curve: 0, inspect: K([0, {}], [0.4, { rot: -0.6, x: -14, roll: 1 }], [0.7, { rot: 0.2, y: -14, roll: -1 }], [1, {}]), draw: RISE },
     bowie: { name: 'Bowie knife', blade: (u) => (u < 0.7 ? 1.1 : 1.1 - (u - 0.7) * 3.6) - (u > 0.75 ? (u - 0.75) * 0.8 : 0), len: 1.05, curve: 0.1, clip: true,
       inspect: K([0, {}], [0.3, { rot: -0.5, x: -16, y: -10, roll: 1 }], [0.5, { rot: -0.5, x: -16, y: -10, roll: -1 }], [0.65, { spin: 0.5, y: -20 }], [0.8, { spin: 1 }], [1, { spin: 1 }]), draw: RISE },
     kukri: { name: 'Kukri', blade: (u) => 0.7 + Math.sin(u * Math.PI) * 0.7 - (u > 0.9 ? (u - 0.9) * 8 : 0), len: 1, curve: -0.6,
       inspect: K([0, {}], [0.1, { y: 4 }], [0.3, { y: -70, spin: 1.5 }], [0.5, { y: 0, spin: 3 }], [0.7, { spin: 3, roll: 0.9, rot: -0.3 }], [1, { spin: 3 }]), draw: K([0, { y: 70, spin: 1 }], [1, {}]) }, // (tossed up and caught)
-    kris: { name: 'Kris', blade: (u) => 0.75 - u * 0.65, len: 1.05, curve: 0, wave: true, inspect: K([0, {}], [0.35, { rot: -0.6, y: -12, roll: 1 }], [0.65, { rot: 0.3, y: -6, roll: -1 }], [1, {}]), draw: RISE },
-    push: { name: 'Push daggers', blade: (u) => 0.95 - u * 0.85, len: 0.55, curve: 0, twin: true, push: true,
-      inspect: K([0, {}], [0.5, { spin: 1, x: -6 }], [1, { spin: 2 }]), draw: K([0, { y: 70 }], [1, {}]) },
     navaja: { name: 'Navaja', blade: (u) => 0.75 - u * 0.5 - (u > 0.85 ? (u - 0.85) * 2.6 : 0), len: 1.05, curve: 0.18, fold: true,
       inspect: K([0, { open: 1 }], [0.2, { open: 0, rot: -0.2 }], [0.45, { open: 1, rot: -0.2 }], [0.7, { roll: 0.9 }], [1, { open: 1 }]), draw: K([0, { open: 0, y: 60 }], [0.6, { open: 0 }], [1, { open: 1 }]) },
-    stiletto: { name: 'Stiletto', blade: (u) => 0.4 - u * 0.33, len: 1.15, curve: 0, fold: true,
-      inspect: K([0, { open: 1 }], [0.15, { open: 1, rot: -0.3 }], [0.2, { open: 0, rot: -0.3 }], [0.45, { open: 0, rot: -0.3 }], [0.5, { open: 1, rot: -0.3 }], [0.75, { roll: 1 }], [1, { open: 1 }]), draw: K([0, { open: 0, y: 60 }], [0.55, { open: 0 }], [0.62, { open: 1 }], [1, { open: 1 }]) }, // (the switch: it snaps open)
   };
   /** A keyframed pose at t (0..1): each value eased between its keys; open defaults to 1, the rest to 0. */
   const DEF = { rot: 0, x: 0, y: 0, spin: 0, roll: 0, open: 1 };

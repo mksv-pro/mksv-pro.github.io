@@ -764,6 +764,8 @@ html.still[data-theme="hours"] .plate-img { background-image: var(--still); back
 [data-theme="hours"] .links a[href*="github"] { --icon: url("../assets/img/icons/lodestone.svg"); }
 [data-theme="hours"] .links a[href*="CV"] { --icon: url("../assets/img/icons/scroll.svg"); }
 [data-theme="hours"] .links a.to-shinbun { --icon: url("../assets/img/icons/astrolabe.svg"); }
+[data-theme="hours"] .links a.to-about { --icon: url("../assets/img/icons/candle.svg"); }
+[data-theme="hours"] .links a.to-metro { --icon: url("../assets/img/icons/slate.svg"); }
 [data-theme="hours"] .loot li[data-item="about"] { --icon: url("../assets/img/icons/scroll.svg"); }
 [data-theme="hours"] .loot li[data-item="publications"] { --icon: url("../assets/img/icons/scrollbib.svg"); }
 [data-theme="hours"] .loot li[data-item="contact"] { --icon: url("../assets/img/icons/quill.svg"); }
@@ -1665,3 +1667,13 @@ canvas.twinkle { display: none; position: absolute; z-index: 1; pointer-events: 
 [data-theme="dark"] .quest-themes li .meta { font-size: .92em; }
 [data-theme="dark"] .quest-themes .box { color: var(--dim); }
 [data-theme="dark"] .quest-themes li { margin-bottom: .45rem; }
+
+/* printed: a parchment, the rooms' names in red as rubrics (after the two blocks above, which it tints) */
+@media print {
+  @page { margin: 16mm 18mm; }
+  html, body { background: #f3ead2 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "EB Garamond", Garamond, Georgia, serif !important; font-size: 10.5pt; }
+  .room { color: #8a1c12 !important; font-family: "UnifrakturMaguntia", "Fraktur fb Times", serif !important; font-size: 18pt; border-bottom: 1px solid #8a1c12; }
+  .name { font-family: "UnifrakturMaguntia", "Fraktur fb Times", serif !important; font-size: 26pt; }
+  .links.elsewhere, .to-shinbun { display: none !important; }
+}

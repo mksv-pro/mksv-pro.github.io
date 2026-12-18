@@ -13,7 +13,7 @@ Template syntax, applied in this order:
 Each page starts with a front block:  <!--page\nkey: value\n...\n-->
 Keys: path (output path), tab, title, description, msg (default: the newest news' msg),
 absolute (yes: root-absolute paths, for 404.html,
-which GitHub Pages serves at any depth).
+which GitHub Pages serves at any depth), index (no: kept out of the sitemap).
 """
 import datetime
 import functools
@@ -23,6 +23,7 @@ import re
 import struct
 import textwrap
 import tomllib
+import zlib
 from html import escape, unescape
 from pathlib import Path
 
@@ -108,7 +109,7 @@ def entries(key):
         acts = f'\n{actions(e["actions"], 14)}' if e.get("actions") else ""
         if e.get("thumb"):  # (a talk's first slide)
             body += f'\n              <img class="thumb" src="{{{{root}}}}{e["thumb"]}" alt="The first slide" loading="lazy" width="160" height="90">'
-        arms = f' data-arms="{e["arms"]}"' if e.get("arms") else ""
+        arms = f' data-arms="{e["arms"]}" data-spot="{spot_exp(e)}"' if e.get("arms") else ""
         out.append(f"""            <li class="entry"{anchor}{arms}>
               <div class="entry-head">
                 <h3>{head}</h3>
@@ -119,17 +120,22 @@ def entries(key):
     return "\n\n".join(out)
 
 
+def illum(p):
+    """A work's illuminated initial in the castle, when it has one."""
+    return f"""            <span class="illum" data-img="{p["img"].removeprefix("illum-").removesuffix(".png")}">
+              <img src="{{{{root}}}}assets/img/{p["img"]}" width="80" height="80"
+                   alt="{escape(p["alt"])}">
+            </span>""" if p.get("img") else ""
+
+
 def work():
     """Each piece of work once: its card, its outputs; where it was done (`at`) links to that experience."""
     out = []
     at = {e["arms"]: e["org"] for e in DATA["experience"] if e.get("arms")}
     for p in DATA["work"]:
         where = f' &middot; <a class="at" href="#at-{p["at"]}">{at[p["at"]]}</a>' if p.get("at") in at else ""
-        out.append(f"""          <article id="{p["id"]}" class="project">
-            <span class="illum" data-img="{p["img"].removeprefix("illum-").removesuffix(".png")}">
-              <img src="{{{{root}}}}assets/img/{p["img"]}" width="80" height="80"
-                   alt="{escape(p["alt"])}">
-            </span>
+        out.append(f"""          <article id="{p["id"]}" class="project" data-spot="{spot_work(p)}">
+{illum(p)}
             <div class="project-body">
               <div class="entry-head">
                 <h3>{p["title"]}</h3>
@@ -235,7 +241,7 @@ def quest():
 SHINBUN_WORK = {
     "nuclear-emulators": ("原子核反応の高速エミュレーター", "nucleus", "A halo nucleus, beryllium-11, sent at a lead-208 target: protons red, neutrons white"),
     "urban-morphogenesis": ("都市の形態形成", "dla", "A diffusion-limited aggregation cluster, its newest particles in red"),
-    "n-body": ("自己重力多体系", "galaxies", "Two disk galaxies after a close passage, drawing tidal tails and a bridge"),
+    "hybrid-quantum": ("古典・量子混成算法", None, ""),
 }
 KANJI = "〇一二三四五六七八九"
 SHINBUN_FIRST = datetime.date(2021, 9, 1)  # (issue 0: the first day of the physics degree)
@@ -274,13 +280,42 @@ def shinbun_quest():
           </div>"""
 
 
+def front_works():
+    """The works on the front page: a numeral, the title, what it is, its outputs."""
+    out = []
+    for n, p in enumerate(DATA["work"], 1):
+        acts = " ".join(f'<a href="{a["href"]}">{re.sub(r"<[^>]+>", "", a["label"]).strip()}</a>' for a in p.get("actions", []))
+        out.append(f"""        <article class="work w{n}">
+          <p class="num" aria-hidden="true">{n:02d}</p>
+          <h3>{p["title"]}</h3>
+          <p class="meta">{when(p["date"])} &middot; {p["role"]}</p>
+          <p class="say scan">{p["text"]}</p>{f"""
+          <p class="acts">{acts}</p>""" if acts else ""}
+        </article>""")
+    return "\n".join(out)
+
+
+def front_fields():
+    return "\n".join(f"          <li>{x}</li>" for x in DATA["person"]["drawn_to"])
+
+
+def front_seek():
+    i = DATA.get("internship")
+    return f'<p class="seek"><span class="k">seeking</span> <a href="{{{{root}}}}about/#seeking">{sought_posts(i)}</a><br><span class="k">in</span> {sought_fields(i)}</p>' if i else ""
+
+
 def shinbun_works():
     out = []
     for p in DATA["work"]:
         ja, img, alt = SHINBUN_WORK.get(p["id"], ("", None, ""))
         acts = " ".join(f'<a href="{a["href"]}">{re.sub(r"<[^>]+>", "", a["label"]).strip()}</a>' for a in p.get("actions", []))
-        fig = f'\n            <img src="{{{{root}}}}shinbun/img/{img}.png" alt="{alt}">' if img else ""
-        out.append(f"""        <article class="work" id="{p["id"]}" aria-labelledby="{p["id"]}-h">
+        fig = f'\n            <img src="{{{{root}}}}shinbun/img/{img}.png" alt="{alt}" data-live="{img}">' if img else ""  # (live: shinbun/works.js)
+        demo = next((a for a in p.get("actions", []) if a["href"].startswith("{{root}}")), None)
+        if demo:  # (a work that runs on the site: stamped 実演, demonstration, with the month it went up)
+            m = int((DATA.get("now") or DATA["news"][0])["date"].split("-")[1])
+            fig += (f'\n            <a class="hanko" href="{demo["href"]}" title="Live demonstration">'
+                    f'<span lang="ja">実演</span><small lang="ja">{kanji_number(m)}月</small></a>')
+        out.append(f"""        <article class="work" id="{p["id"]}" aria-labelledby="{p["id"]}-h" data-spot="{spot_work(p)}">
           <h3 class="midashi" lang="ja" aria-hidden="true">{ja}</h3>
           <div class="text">{fig}
             <h4 id="{p["id"]}-h">{p["title"]}</h4>
@@ -485,6 +520,76 @@ def plain_links(n):
     return f'{" " * n}<ul class="links">{lis}\n{" " * n}</ul>'
 
 
+# ---- the versions of the site, and the same place in each -----------------------------------
+# Every page that tells the record marks its entries with data-spot (space-separated keys: seeking,
+# interests, edu, contact, exp:<arms>, work:<id>); assets/js/elsewhere.js carries the one in view to
+# the version chosen, which opens on the entry with the same key.
+
+VERSIONS = [("about", "about/"), ("castle", "castle/"), ("shinbun", "shinbun/"), ("metro", "metro/")]
+
+
+# (the castle names them in its own words: its links keep their class, its icons pick them by it)
+CASTLE_NAMES = {"about": "plain", "shinbun": "新聞", "metro": "métro"}
+
+
+def elsewhere(here):
+    """The other versions, as list items: each page wraps and styles them its own way."""
+    names = CASTLE_NAMES if here == "castle" else {}
+    return "".join(f'<li><a class="to-{name}" href="{{{{root}}}}{path}" data-elsewhere="{name}">{names.get(name, name)}</a></li>'
+                   for name, path in VERSIONS if name != here)
+
+
+def spot_exp(e):
+    """An experience's keys: its own, and the work done there."""
+    return " ".join([f'exp:{e["arms"]}'] + [f'work:{w["id"]}' for w in DATA["work"] if w.get("at") == e.get("arms")])
+
+
+def spot_work(w):
+    return " ".join([f'work:{w["id"]}'] + ([f'exp:{w["at"]}'] if w.get("at") else []))
+
+
+def text_of(html):
+    """HTML of site.toml to plain text (its tokens expanded, absolute)."""
+    return " ".join(unescape(re.sub(r"<[^>]+>", "", site_tokens(html))).split())
+
+
+def first_year(d):
+    """'2026-06' -> 2026.42; '2021–2025' or '2026' -> its first year, from September (an academic year)."""
+    m = re.match(r"(\d{4})(?:-(\d{2}))?", d)
+    return int(m.group(1)) + ((int(m.group(2)) - 1) / 12 if m.group(2) else 8 / 12)
+
+
+def digest():
+    """The record as plain data, for the pages that draw it themselves (metro/: its Minitel, its cards)."""
+    s = DATA["site"]
+    i = DATA.get("internship")
+    links = lambda acts: [{"label": text_of(a["label"]).split()[0], "href": site_tokens(a["href"])}  # noqa: E731
+                          for a in acts if not a["href"].startswith("{{root}}")]
+    pub_of = {p["work"]: p for p in DATA["publications"] if p.get("work")}
+    work = [{"key": spot_work(w), "id": w["id"], "title": text_of(w["title"]), "date": w["date"], "role": text_of(w["role"]),
+             "at": w.get("at"), "text": text_of(w["text"]), "links": links(w.get("actions", [])),
+             "demo": any(a["href"].startswith("{{root}}") for a in w.get("actions", []))} for w in DATA["work"]]
+    exp = [{"key": spot_exp(e), "arms": e.get("arms"), "org": text_of(e["org"]), "role": text_of(e.get("role", "")).split(" · ")[0],
+            "with": text_of(e.get("role", "")).partition(" · ")[2].removeprefix("with "),
+            "from": e["from"], "to": e.get("to"), "span": text_of(span(e["from"], e.get("to"))),
+            "text": first_sentence(text_of(e.get("cv_text") or e.get("text", "")))} for e in DATA["experience"]]
+    edu = [{"key": "edu", "id": x.get("id"), "school": text_of(x["school"]), "degree": text_of(x["degree"]),
+            "dates": text_of(x["dates"]), "now": bool(x.get("now"))} for x in DATA["education"] if not x.get("cv_skip") or x.get("id")]
+    doc = {"name": s["name"], "role": s["role"], "place": s["place"],
+           "seeking": i and {"what": i["what"], "domain": sought_fields(i),
+                             "posts": [{"kind": q["kind"], "from": q["from"]} for q in i["posts"]]},
+           "interests": DATA["person"]["drawn_to"] and [text_of(x) for x in DATA["person"]["drawn_to"]],
+           "now": DATA.get("now") and {"date": DATA["now"]["date"], "text": text_of(DATA["now"]["text"])},
+           "experience": exp, "work": work, "education": edu,
+           "report": {"title": text_of(pub_of["nuclear-emulators"]["title"]), "href": site_tokens(pub_of["nuclear-emulators"]["href"])}
+           if "nuclear-emulators" in pub_of else None,
+           "contact": [{"label": "email", "href": "mailto:" + s["email"], "text": s["email"]},
+                       {"label": "cv", "href": SITE + "cv/Mike_Silva_CV.pdf", "text": "CV (PDF)"},
+                       {"label": "github", "href": s["github"], "text": s["github"].split("://")[1]},
+                       {"label": "linkedin", "href": s["linkedin"], "text": s["linkedin"].split("://")[1].removeprefix("www.")}]}
+    return json.dumps(doc, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+
 def first_sentence(html):
     return re.split(r"(?<=\.)\s", " ".join(html.split()), maxsplit=1)[0]
 
@@ -496,7 +601,7 @@ def plain_side():
         return ""
     posts = "".join(f'<li><b>{q["kind"]}</b><span>from {when(q["from"])}</span></li>' for q in i["posts"])
     tags = "".join(f"<li>{t}</li>" for t in DATA["person"]["drawn_to"])
-    return (f'      <aside id="seeking">\n        <h2>Looking for</h2>\n        <ul class="posts">{posts}</ul>\n'
+    return (f'      <aside id="seeking" data-spot="seeking interests">\n        <h2>Looking for</h2>\n        <ul class="posts">{posts}</ul>\n'
             f'        <p class="in">in {sought_fields(i)}</p>\n'
             f'        <h2>Interests</h2>\n        <ul class="interests">{tags}</ul>\n      </aside>')
 
@@ -531,7 +636,7 @@ def plain_studies():
     script = ("\n        <script>for (const a of document.querySelectorAll('a.unfold')) a.addEventListener('click', (e) => {"
               " e.preventDefault(); const b = document.getElementById(a.getAttribute('aria-controls'));"
               " b.hidden = !b.hidden; a.setAttribute('aria-expanded', String(!b.hidden)); });</script>") if courses else ""
-    return f'        <p id="education">{out}</p>\n' + "\n".join(c for _, c in courses.values()) + script
+    return f'        <p id="education" data-spot="edu">{out}</p>\n' + "\n".join(c for _, c in courses.values()) + script
 
 
 def plain_courses():
@@ -560,17 +665,55 @@ def plain_courses():
     return out
 
 
-def plain_entry(head, text, acts):
+def plain_entry(head, text, acts, spot=""):
     acts = f' <span class="acts">[{acts}]</span>' if acts else ""
-    return f"          <li><p>{head}<br>{text}{acts}</p></li>"
+    spot = f' data-spot="{spot}"' if spot else ""
+    return f"          <li{spot}><p>{head}<br>{text}{acts}</p></li>"
+
+
+def ink(path):
+    """Fraction of an 8-bit RGBA PNG's pixels that are drawn (alpha > 32): how much of its box a logo
+    fills. Stdlib: the IDAT stream inflated, each row unfiltered (PNG filters 0-4)."""
+    b = path.read_bytes()
+    w, h, depth, kind = struct.unpack(">IIBB", b[16:26])
+    if (depth, kind) != (8, 6):
+        return 0.3
+    data, i = b"", 8
+    while i < len(b):
+        n, t = struct.unpack(">I4s", b[i:i + 8])
+        if t == b"IDAT":
+            data += b[i + 8:i + 8 + n]
+        i += 12 + n
+    raw, stride, prev, drawn = zlib.decompress(data), 4 * w, bytearray(4 * w), 0
+    for y in range(h):
+        f, row = raw[y * (stride + 1)], bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        for x in range(stride):
+            a, up = row[x - 4] if x >= 4 else 0, prev[x]
+            c = prev[x - 4] if x >= 4 else 0
+            if f == 1:
+                row[x] = (row[x] + a) & 255
+            elif f == 2:
+                row[x] = (row[x] + up) & 255
+            elif f == 3:
+                row[x] = (row[x] + (a + up) // 2) & 255
+            elif f == 4:
+                pa, pb, pc = abs(up - c), abs(a - c), abs(a + up - 2 * c)
+                row[x] = (row[x] + (a if pa <= pb and pa <= pc else up if pb <= pc else c)) & 255
+        drawn += sum(1 for x in range(3, stride, 4) if row[x] > 32)
+        prev = row
+    return drawn / (w * h)
 
 
 def plain_logos():
-    """The places worked and studied at, as a row of logos in the banner: each once, experience first."""
+    """The places worked and studied at, as a row of logos in the banner: each once, experience first.
+    Each sized for the same visual weight: height ~ (ink area at unit height)^-0.4, the ink area being
+    the drawn fraction of the box times its aspect (a thin wordmark gets taller than a heavy one, a
+    wide one shorter than a square one); 0.4, not 0.5 (equal ink), keeps wide marks from shrinking away."""
     def height(f):
-        """rem: the same visual weight for wide wordmarks and square marks (height ~ aspect^-0.4), capped."""
-        w, h = struct.unpack(">II", (PUBLIC / "assets/img/logos" / f).read_bytes()[16:24])  # (PNG IHDR)
-        return min(2.2, max(1.1, 1.6 * (3 * h / w) ** 0.4))
+        """rem."""
+        png = PUBLIC / "assets/img/logos" / f
+        w, h = struct.unpack(">II", png.read_bytes()[16:24])  # (PNG IHDR)
+        return min(2.4, max(1.0, 1.45 * (ink(png) * w / h) ** -0.4))
 
     school = {x["logo"]: x["school"] for x in DATA["education"] if x.get("logo")}  # (a logo's name: its school's, if any)
     seen = {}
@@ -607,11 +750,12 @@ def plain_body():
     body = [plain_studies()]
     body.append(section("experience", "Experience", [
         plain_entry(f'<b>{e["org"]}</b>, {post(e.get("role", ""), first_sentence(e.get("cv_text") or e.get("text", "")))}, {span(e["from"], e.get("to"))}',
-                    first_sentence(e.get("cv_text") or e.get("text", "")), links(work_at.get(e.get("arms")), e.get("actions", [])))
+                    first_sentence(e.get("cv_text") or e.get("text", "")), links(work_at.get(e.get("arms")), e.get("actions", [])),
+                    spot_exp(e) if e.get("arms") else "")
         for e in DATA["experience"]]))
     body.append(section("projects", "Projects", [
         plain_entry(f'<b>{p["title"]}</b>, {p["role"][0].lower()}{re.sub(r" · | &middot; ", ", ", p["role"])[1:]}, {when(p["date"])}',
-                    first_sentence(p.get("cv_text") or p["text"]), links(p))
+                    first_sentence(p.get("cv_text") or p["text"]), links(p), spot_work(p))
         for p in DATA["work"] if not p.get("at")]))
     body.append(section("publications", "Publications", [
         plain_entry(f'<a href="{p["href"]}">{p["title"]}</a>', p["venue"] + ".", "")
@@ -658,6 +802,9 @@ BLOCKS = {
     "shinbun_date": shinbun_date,
     "shinbun_quest": shinbun_quest,
     "shinbun_works": shinbun_works,
+    "front_works": front_works,
+    "front_fields": front_fields,
+    "front_seek": front_seek,
     "timeline": timeline,
     "drawn_to": lambda: "\n".join(f"                <li>{x}</li>" for x in DATA["person"]["drawn_to"]),
 }
@@ -701,8 +848,10 @@ def render(src):
             return " hidden" if DATA[key[14:]] else ""
         if key.startswith("exits:"):
             return exits(key[6:], root)
-        if key == "site_json":
-            return "\0site_json\0"  # JSON may hold "}}": put in after the check below
+        if key in ("site_json", "digest"):
+            return f"\0{key}\0"  # JSON may hold "}}": put in after the check below
+        if key.startswith("elsewhere:"):
+            return elsewhere(key[10:])
         if key in BLOCKS:
             return BLOCKS[key]()
         if key not in values:
@@ -714,7 +863,7 @@ def render(src):
         text = TOKEN.sub(token, text)
     if re.search(r"\{\{|\}\}", text):
         raise SystemExit(f"{src.name}: unprocessed template syntax: {re.findall(r'.{30}(?:\{\{|\}\}).{30}', text)[:3]}")
-    text = text.replace("\0site_json\0", site_json())
+    text = text.replace("\0site_json\0", site_json()).replace("\0digest\0", digest())
     text = text.replace("<!doctype html>\n", "<!doctype html>\n" + GENERATED, 1)
     return rel, text, meta
 
@@ -728,7 +877,7 @@ def main():
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(text)
         print(f"  {rel}")
-        if meta.get("absolute") != "yes":
+        if meta.get("absolute") != "yes" and meta.get("index") != "no":
             sitemap.append(url_of(rel))
     (PUBLIC / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'

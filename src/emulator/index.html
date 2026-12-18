@@ -1,0 +1,74 @@
+<!--page
+path: emulator/index.html
+tab: none
+title: Nuclear scattering emulator · Mike Silva
+description: A reduced-basis emulator of proton–nucleus elastic scattering, run live in the browser against the full solver it replaces.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  <meta name="author" content="{{name}}">
+  <link rel="canonical" href="{{canonical}}">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="{{name}}">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:url" content="{{canonical}}">
+  <meta property="og:image" content="{{og_image}}">
+  <link rel="icon" href="{{root}}assets/img/monogram.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="{{root}}emulator/emulator.css?v={{v:emulator/emulator.css}}">
+  <link rel="modulepreload" href="{{root}}emulator/model.js?v={{v:emulator/model.js}}">
+  <script type="module" src="{{root}}emulator/app.js?v={{v:emulator/app.js}}"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="{{root}}about/">{{name}}</a>
+    <nav aria-label="Site">
+      <a class="home" href="{{root}}about/">&larr; About</a>
+      <a href="{{root}}cv/Mike_Silva_CV.pdf?v={{v:cv/Mike_Silva_CV.pdf}}">CV</a>
+    </nav>
+  </header>
+  <main data-model="{{root}}emulator/model.js?v={{v:emulator/model.js}}" data-data="{{root}}emulator/emulator.json?v={{v:emulator/emulator.json}}">
+    <h1>p + <sup>40</sup>Ca elastic scattering: solver and emulator</h1>
+    <p class="lede">The Chapel Hill (CH89) optical potential at 25&nbsp;MeV (c.m.). Each slider move runs both,
+      here in the page: the full solver (DBMM, a 60-point Lagrange mesh per partial wave) and the
+      reduced-basis emulator built from <span id="n-train">24</span> of its solutions
+      (<span id="nb">2–7</span> basis vectors per partial wave instead of 60).</p>
+
+    <div class="lab">
+      <form class="controls" id="sliders" onsubmit="return false">
+        <h2>Potential depths</h2>
+      </form>
+      <div class="plots">
+        <svg id="xs" role="img" aria-label="Elastic cross section over Rutherford against angle: solver, emulator, and the CH89 values"></svg>
+        <p class="legend"><span class="k sol"></span>solver <span class="k emu"></span>emulator <span class="k ref"></span>CH89 values</p>
+        <svg id="err" role="img" aria-label="Relative difference between emulator and solver against angle"></svg>
+      </div>
+      <dl class="read">
+        <div><dt>Solver</dt><dd id="t-sol">–</dd></div>
+        <div><dt>Emulator</dt><dd id="t-emu">–</dd></div>
+        <div><dt>Speed-up</dt><dd id="speedup">–</dd></div>
+        <div><dt>Largest error</dt><dd id="maxerr">–</dd></div>
+        <div><dt>σ<sub>R</sub> solver</dt><dd id="sr-sol">–</dd></div>
+        <div><dt>σ<sub>R</sub> emulator</dt><dd id="sr-emu">–</dd></div>
+        <button type="button" id="reset">Reset to CH89</button>
+      </dl>
+    </div>
+    <noscript><p>This page computes in the browser: it needs JavaScript.</p></noscript>
+
+    <section class="how">
+      <h2>How it works</h2>
+      <p>The depths enter the Hamiltonian linearly, M(θ) = K + Σ<sub>k</sub> θ<sub>k</sub> V<sub>k</sub>, so the
+        projection of every term onto the reduced basis is computed once, offline; a query is then one small
+        linear solve per partial wave. Times are for the S-matrix of all <span id="n-waves">49</span> partial waves,
+        both in the same JavaScript on this machine. The basis and the operators come from the
+        <a href="{{url:report_code}}">project's code</a>; the method and its coupled-channel extension are in
+        the <a href="{{url:report}}">report</a>.</p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,71 @@
+/* The emulator page (emulator/), reached from about/: the same white bar and type, then the sliders,
+   the two plots and the timings. */
+@font-face { font-family: "Lato"; src: url("../assets/fonts/Lato-Light.woff2") format("woff2"); font-weight: 300; font-display: swap; }
+@font-face { font-family: "Lato"; src: url("../assets/fonts/Lato-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Lato"; src: url("../assets/fonts/Lato-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+:root { --link: #2a4f8f; --ink: #222; --dim: #5f6368; --rule: #e4e6ea; --tint: #f2f4f7; --emu: #c2410c;
+  --lato: Lato, Arial, sans-serif; color-scheme: light; }
+* { box-sizing: border-box; }
+html { background: #fff; color: var(--ink); }
+body { margin: 0; font: 14px/1.6 var(--lato); }
+p, h1, h2, dl, dd { margin: 0; }
+a { color: var(--link); text-underline-offset: .12em; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+.top { display: flex; align-items: center; justify-content: space-between; height: 3rem; padding: 0 1.5rem;
+  box-shadow: 0 1px 3px rgb(0 0 0 / .1); }
+.brand { font-size: 1.15rem; font-weight: 300; color: #3c4043; text-decoration: none; }
+.top nav { display: flex; gap: 1.4rem; font-size: .95rem; font-weight: 300; }
+.top nav a { color: var(--dim); text-decoration: none; }
+.top nav a:hover { color: #202124; }
+.top .home { font-weight: 700; color: #202124; }
+
+main { max-width: 64rem; margin: 0 auto; padding: 1.8rem 1.25rem 2.5rem; }
+h1 { font-size: 1.5rem; font-weight: 300; line-height: 1.25; margin-bottom: .5rem; }
+h2 { font-size: 1.05rem; font-weight: 400; color: #202124; margin-bottom: .45rem; }
+.lede { max-width: 46rem; color: #3c4043; }
+
+/* sliders | plots | readings */
+.lab { display: grid; grid-template-columns: 14rem minmax(0, 1fr); grid-template-areas: "c p" "r p"; grid-template-rows: auto 1fr; gap: 1rem 2rem;
+  margin-top: 1.4rem; align-items: start; }
+.controls { grid-area: c; }
+.plots { grid-area: p; }
+.read { grid-area: r; }
+.controls label { display: grid; grid-template-columns: 1fr auto; margin-bottom: .7rem; }
+.controls label span { color: #3c4043; }
+.controls output { font-variant-numeric: tabular-nums; color: var(--dim); }
+.controls input { grid-column: 1 / -1; width: 100%; margin: .2rem 0 0; accent-color: var(--link); }
+.read { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem .8rem; padding-top: .8rem; border-top: 1px solid var(--rule); }
+.read dt { font-size: .8rem; color: var(--dim); }
+.read dd { font-variant-numeric: tabular-nums; font-size: 1rem; }
+.read button { grid-column: 1 / -1; justify-self: start; margin-top: .3rem; padding: .3rem .8rem; font: inherit;
+  color: var(--link); background: #fff; border: 1px solid var(--rule); border-radius: 3px; cursor: pointer; }
+.read button:hover { background: var(--tint); }
+
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg .grid { stroke: var(--rule); stroke-width: 1; }
+svg .tick, svg .label { font: 11px var(--lato); fill: var(--dim); }
+svg path { fill: none; stroke-linejoin: round; }
+svg .sol { stroke: var(--ink); stroke-width: 2; }
+svg .emu { stroke: var(--emu); stroke-width: 2; stroke-dasharray: 6 5; }
+svg .ref { stroke: #b9bec7; stroke-width: 1.2; }
+svg .errl { stroke: var(--emu); stroke-width: 1.5; }
+#err { margin-top: .4rem; }
+.legend { margin: .2rem 0 0 52px; font-size: .85rem; color: var(--dim); }
+.legend .k { display: inline-block; width: 1.4rem; height: 0; margin: 0 .35rem .25rem .9rem; vertical-align: middle; border-top: 2px solid; }
+.legend .k:first-child { margin-left: 0; }
+.k.sol { border-color: var(--ink); }
+.k.emu { border-color: var(--emu); border-top-style: dashed; }
+.k.ref { border-color: #b9bec7; border-top-width: 1px; }
+
+.how { max-width: 46rem; margin-top: 1.8rem; }
+
+@media (max-width: 46rem) {
+  .brand { display: none; }
+  .lab { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "p" "c" "r"; }
+}
+
+/* between the versions: the name carried from one page to the next (cross-document view transitions;
+   ignored where unsupported) */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+.brand { view-transition-name: who; }

@@ -1,0 +1,24 @@
+The front page's pictures: where they come from
+==============================================
+All from Wikimedia Commons, marked public domain there; prepared by tools/assets/front_images.py.
+
+Umberto Boccioni, Visioni simultanee, 1911, oil on canvas, 60.5 x 60.5 cm, Von der Heydt-Museum, Wuppertal
+  File:Umberto Boccioni, Visioni simultanee (Simultanvisionen), oil on canvas, 60.5 x 60.5 cm, Von der Heydt Museum.jpg
+Giovanni Battista Piranesi, Carceri d'invenzione, VII, The Drawbridge, first edition, 1750
+  File:Giovanni Battista Piranesi - Le Carceri d'Invenzione - First Edition - 1750 - 07 - The Drawbridge.jpg
+Otto von Guericke's hemispheres at Magdeburg (Experimenta nova, 1672)
+  File:Magdeburg.jpg
+Tycho Brahe's mural quadrant (Astronomiae instauratae mechanica, 1598)
+  File:Mauerquadrant.jpg
+
+Passed into, on the page (tools/assets/painting.py):
+Umberto Boccioni, La citta che sale, 1910, Museum of Modern Art, New York
+  File:The City Rises by Umberto Boccioni 1910.jpg
+Antonio Sant'Elia, Stazione d'aeroplani e treni (La Citta Nuova), 1914, retouched by WjArendshorst (CC0)
+  File:Stazione d'aeroplani e treni (La Città Nuova) 1914 ART Antonio Sant'Elia 2023 RET WjArendshorst.png
+Luigi Russolo, Lampi, 1910, Galleria Nazionale d'Arte Moderna, Rome
+  File:Luigi Russolo - Lampi 1910.jpg
+The painting's depth: Depth Anything V2 (small; Apache 2.0), corrected by hand.
+
+Computed: the trajectories (Coulomb and Woods-Saxon forces), the scattered wave (partial waves on a hard
+sphere), the volatility surface (SVI) and its price paths (Heston).

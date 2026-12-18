@@ -1,0 +1,45 @@
+<!--page
+path: planet/index.html
+tab: none
+title: Planet · Mike Silva
+description: A small hand-drawn planet made of the cities of a life, from the Minho coast and Porto to Ozoir, Paris and Shanghai: each with its own hour and real weather, the site's versions standing among them.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+{{> arrive}}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  <meta name="author" content="{{name}}">
+  <link rel="canonical" href="{{canonical}}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{name}}">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:url" content="{{canonical}}">
+  <meta property="og:image" content="{{og_image}}">
+  <link rel="icon" href="{{root}}assets/img/monogram.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="{{root}}planet/planet2d.css?v={{v:planet/planet2d.css}}">
+  <script type="module" src="{{root}}planet/planet2d.js?v={{v:planet/planet2d.js}}"></script>
+</head>
+<body>
+  <canvas class="world" tabindex="0" aria-label="A small planet turning; the places on it lead to the site's versions"></canvas>
+  <p class="wx"></p>
+  <p class="keys"><kbd>F</kbd> futurism <kbd>I</kbd> inside <kbd>C</kbd> clock <button class="sim" type="button"><kbd>S</kbd> elsewhere</button> <button class="postcard" type="button"><kbd>P</kbd> postcard</button></p>
+  <!-- the places on the rim, in order (keys 1–5, ← →); data-place names the drawing, data-title the card -->
+  <nav class="places" aria-label="Places">
+    <a data-place="home" href="{{root}}about/" data-title="Ozoir-la-Ferrière" data-note="The plain page: CV and papers.">Home</a>
+    <a data-place="kiosk" href="{{root}}shinbun/" data-title="Kiosk · Paris" data-note="The newspaper version.">Kiosk</a>
+    <a data-place="metro" href="{{root}}metro/" data-title="Métro · Paris" data-note="The metro ride.">Métro</a>
+    <a data-place="castle" href="{{root}}castle/" data-title="Castle · Viana do Castelo" data-note="The castle version.">Castle</a>
+    <a data-place="mail" href="mailto:{{email}}" data-title="Letters · Porto" data-note="Write to me." data-go="write →">Letters</a>
+  </nav>
+  <aside class="card" hidden>
+    <h2></h2>
+    <p></p>
+    <a class="go" href="#"></a>
+  </aside>
+</body>
+</html>

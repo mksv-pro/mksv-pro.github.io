@@ -46,11 +46,16 @@
       if (!best) break; if (k > 0 && !lineWalk(g, cx, cy, best[0], best[1])) break; tx = best[0]; ty = best[1]; if (tx === gx && ty === gy) break; }
     return tx === gx && ty === gy ? goal : [tx + 0.5, ty + 0.5];
   }
+  /** The point k steps from a along the walk to b (the way someone from b comes to a). */
+  function along(g, a, b, k) { const d = flow(g, Math.floor(b[0]), Math.floor(b[1])); const W = g.w; let x = Math.floor(a[0]); let y = Math.floor(a[1]);
+    for (let s = 0; s < k; s += 1) { let best = null; let bd = d[y * W + x]; if (bd <= 0) break; for (const [dx, dy] of N8) { const n = (y + dy) * W + x + dx; if (d[n] >= 0 && d[n] < bd) { bd = d[n]; best = [x + dx, y + dy]; } } if (!best) break; [x, y] = best; }
+    return [x + 0.5, y + 0.5]; }
   function lineWalk(g, x0, y0, x1, y1) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 2; let px = x0; let py = y0; for (let k = 1; k <= n; k += 1) { const x = Math.round(x0 + ((x1 - x0) * k) / n); const y = Math.round(y0 + ((y1 - y0) * k) / n); if ((x !== px || y !== py) && !g.step(px, py, x, y)) return false; px = x; py = y; } return true; }
 
   /* ---- the sides' plans, made at each round's start ---- */
   function plans(g) {
     const M = g.map; const T = g.teams || (g.teams = { att: { history: [] }, def: { history: [] } });
+    g.actors.forEach((a) => { if (a.isBot) { a.ai = {}; a.crouch = false; } }); // (a fresh head each round: a defender's crouched hold kept after the sides swapped, it crept the next half at a crouch)
     const atts = g.actors.filter((a) => a.team === 'att'); const defs = g.actors.filter((a) => a.team === 'def');
     const money = atts.reduce((s, a) => s + a.money, 0) / atts.length; const last = T.att.history.slice(-2);
     let site = Math.random() < 0.5 ? 'A' : 'B'; if (last.length === 2 && last[0].site === last[1].site && !last[1].won) site = last[1].site === 'A' ? 'B' : 'A'; // (two failures at one: the other)
@@ -76,7 +81,7 @@
     const full = avg >= 3800 || b.money >= 4700; const force = !full && avg >= 2200;
     if (!b.weapons[1] && !pistolRound) {
       const rifle = Math.random() < 0.35 ? 'ak47' : b.team === 'att' ? 'arquebus' : 'caliver';
-      if (full && b.money >= 6000 && b.idx === 2 && Math.random() < 0.5 && spend(A.greatbow.price)) g.give(b, 'greatbow'); // (one marksman, sometimes)
+      const mk = Math.random() < 0.5 ? 'awp' : 'greatbow'; if (full && b.money >= 6000 && b.idx === 2 && Math.random() < 0.5 && spend(A[mk].price)) g.give(b, mk); // (one marksman, sometimes)
       else if (full && spend(A[rifle].price)) g.give(b, rifle);
       else if ((force || full) && b.money >= 1400) { const w = Math.random() < 0.5 ? 'repeater' : 'blunderbuss'; if (spend(A[w].price)) g.give(b, w); }
     }
@@ -117,9 +122,10 @@
     const keg = g.keg; let goal = null; let look = null; let walk = false;
     if (b.team === 'att') {
       const plan = g.teams.att.plan; const site = g.sites.find((s) => s.name === ai.site) || g.sites[0];
-      if (keg.planted) { ai.guard ||= nearOpen(g, keg.x + (Math.random() - 0.5) * 6, keg.y + (Math.random() - 0.5) * 6); goal = ai.guard; look = keg.defuser ? [keg.x, keg.y] : towards(g, site.name, 8, b); walk = true; }
+      if (keg.planted) { ai.guard ||= coverNear(g, keg.x, keg.y, b.idx); goal = ai.guard; ai.watch ||= along(g, [keg.x, keg.y], g.map.SPAWNS.def[b.idx % g.map.SPAWNS.def.length], 7 + b.idx); look = keg.defuser ? [keg.x, keg.y] : ai.watch; walk = true; if (dist(goal, [b.x, b.y]) < 0.6) b.crouch = b.idx % 2 === 0; } // (held: the way the retake comes, the defenders' way from their spawn)
       else if (keg.dropped) goal = [keg.x, keg.y];
-      else if (ai.wp < (ai.way || []).length && !(ai.fake && plan.executed)) { goal = ai.way[ai.wp]; if (dist(goal, [b.x, b.y]) < 1.3) { ai.wp += 1; if (ai.wp === ai.way.length) ai.staged = now; } }
+      else if (ai.wp < (ai.way || []).length && !(ai.fake && plan.executed)) { const w = ai.way; while (ai.wp + 1 < w.length && dist([b.x, b.y], w[ai.wp + 1]) < dist(w[ai.wp], w[ai.wp + 1])) ai.wp += 1; // (past a corner after a detour: on to the next)
+        goal = w[ai.wp]; if (dist(goal, [b.x, b.y]) < 1.3) { ai.wp += 1; if (ai.wp === ai.way.length) ai.staged = now; } }
       else {
         // staged at the way's last corner: wait a little for the others (a man playing counts as ready), throw, then go in
         const staged = g.actors.filter((a) => a.alive && a.team === 'att' && (!a.isBot || a.ai.staged)).length; const alive = g.actors.filter((a) => a.alive && a.team === 'att').length;
@@ -156,13 +162,15 @@
       if (ai.lastSeen && now - ai.lastSeen.t < 4) look = [ai.lastSeen.x, ai.lastSeen.y];
     }
     const way = goal ? steer(g, b, goal) : null;
-    if (way) { const dx = way[0] - b.x; const dy = way[1] - b.y; g.move(b, dx, dy, walk ? 0.52 : 1); if (!look) look = [b.x + dx * 4, b.y + dy * 4];
-      if (Math.hypot(b.vx, b.vy) < 0.3) { ai.stuck = (ai.stuck || 0) + dt; if (ai.stuck > 1.2) { g.jump(b); ai.stuck = 0; } } else ai.stuck = 0; }
+    if (way) { let dx = way[0] - b.x; let dy = way[1] - b.y; if (now < (ai.sideUntil || 0)) { const t = dx; dx = -dy * ai.side + dx * 0.3; dy = t * ai.side + dy * 0.3; } // (stuck: a step aside)
+      g.move(b, dx, dy, walk ? 0.52 : 1); if (!look) look = [b.x + dx * 4, b.y + dy * 4];
+      // stuck: a jump only when rested (each landing tires: jumping on, a bot crawled), else a step aside
+      if (Math.hypot(b.vx, b.vy) < 0.3) { ai.stuck = (ai.stuck || 0) + dt; if (ai.stuck > 1.2) { if ((b.stam || 0) < 5 && Math.random() < 0.5) g.jump(b); else { ai.side = Math.random() < 0.5 ? -1 : 1; ai.sideUntil = now + 0.6; } ai.stuck = 0; } } else ai.stuck = 0; }
     lookAt(b, look ? Math.atan2(look[1] - b.y, look[0] - b.x) : b.a, 0, D, dt);
   }
   /** A fight: bring the sights onto the head (the error settling), stop when far, then burst or tap; strafe when close. */
   function fight(b, g, o, d, D, dt, w) {
-    const ai = b.ai; const now = g.now; const head = o.z + (o.crouch ? 0.52 : 0.76); const eye = b.z + (b.crouch ? 0.45 : 0.62);
+    const ai = b.ai; const now = g.now; const head = o.z + 0.76 - 0.24 * (o.duck || 0); const eye = b.z + 0.62 - 0.17 * (b.duck || 0);
     const settle = Math.min(1, Math.max(0, (now - ai.reactAt + D.react) / (D.react * 2.2))); const off = ai.aimOff || [0, 0];
     const yaw = Math.atan2(o.y - b.y, o.x - b.x) + off[0] * (1 - settle); const pitch = Math.atan2(head - eye - (d > 14 ? 0.14 : 0), d) + off[1] * (1 - settle); // (far: the chest)
     lookAt(b, yaw, pitch, D, dt);
@@ -184,6 +192,16 @@
   }
   const pickPt = (list, k) => { const p = list[k % list.length]; return { x: p[0], y: p[1] }; };
   /** An open cell near (x, y) (no wall, crate or big prop): somewhere to stand. */
+  /** A cell in cover within 5 of (x, y), reachable from it: the more walls and crates round it, the better; the k-th best (the side spreads out). */
+  function coverNear(g, x, y, k) {
+    const d = flow(g, Math.floor(x), Math.floor(y)); const C = [];
+    for (let yy = Math.floor(y) - 5; yy <= Math.floor(y) + 5; yy += 1) for (let xx = Math.floor(x) - 5; xx <= Math.floor(x) + 5; xx += 1) {
+      if (xx < 1 || yy < 1 || xx >= g.w - 1 || yy >= g.h - 1 || d[yy * g.w + xx] < 0 || d[yy * g.w + xx] > 8) continue;
+      let n = 0; for (const [dx, dy] of N8) if (g.wall(xx + dx, yy + dy) || g.map.MAT[yy + dy][xx + dx] === 'k') n += 1;
+      if (n > 0 && n < 6) C.push([n + Math.random() * 1.5, xx + 0.5, yy + 0.5]); }
+    C.sort((p, q) => q[0] - p[0]); const c = C[Math.min(k, C.length - 1) * 2] || C[0];
+    return c ? [c[1], c[2]] : nearOpen(g, x, y);
+  }
   function nearOpen(g, x, y) { let best = null; let bd = 1e9; for (let yy = Math.floor(y) - 4; yy <= Math.floor(y) + 4; yy += 1) for (let xx = Math.floor(x) - 4; xx <= Math.floor(x) + 4; xx += 1) { if (xx < 0 || yy < 0 || xx >= g.w || yy >= g.h || g.wall(xx, yy) || g.map.MAT[yy][xx] === 'k') continue; const d = Math.hypot(xx + 0.5 - x, yy + 0.5 - y); if (d < bd) { bd = d; best = [xx + 0.5, yy + 0.5]; } } return best || [x, y]; }
   /** A point on a way into a site, k cells out from its centre (where to gather, where to watch). */
   function towards(g, name, k = 6, b = null) { const site = g.sites.find((s) => s.name === name); const lanes = g.map.LANES[name]; const lane = lanes[b ? b.idx % lanes.length : 0]; const p = lane[lane.length - 1]; const c = site.c; const d = Math.hypot(p[0] - c[0], p[1] - c[1]) || 1; return nearOpen(g, c[0] + ((p[0] - c[0]) / d) * Math.min(k, d), c[1] + ((p[1] - c[1]) / d) * Math.min(k, d)); }
