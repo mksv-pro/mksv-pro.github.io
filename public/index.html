@@ -13,7 +13,10 @@
   <meta property="og:title" content="Mike Silva">
   <meta property="og:description" content="Mike Silva, graduate student in physics in Paris: complex systems, quantum information, stochastic processes and numerical simulation, from nuclear reactions to economies of interacting agents.">
   <meta property="og:url" content="https://mksv-pro.github.io/">
-  <meta property="og:image" content="https://mksv-pro.github.io/assets/img/og.png">
+  <meta property="og:image" content="https://mksv-pro.github.io/assets/img/og-home.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mike Silva: a pixel barn owl beside Boccioni's Visioni simultanee, dissolving into crimson.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#180b10">
   <link rel="icon" href="home/logo.svg?v=84e8a14b" type="image/svg+xml">
@@ -23,21 +26,25 @@
     if ((location.hash && !/^#(about|work|contact|misc)$/.test(location.hash)) || /[?&](theme|touch|sky|weather|at|season|perf)\b/.test(location.search)) location.replace('castle/' + location.search + location.hash);
   </script>
   <link rel="preload" href="assets/fonts/Inter-front.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/UnifrakturMaguntia-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="home/front.css?v=9e790cb7">
-  <link rel="stylesheet" href="home/xmb.css?v=5506ae40">
+  <link rel="preload" href="assets/fonts/Front-Fraktur.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="home/front.css?v=ec231dd2">
+  <link rel="stylesheet" href="home/xmb.css?v=cd740922">
   <script>
     // The film opens the first page of a visit (?film: again); never for who asked for less motion.
     try { if (/[?&]film\b/.test(location.search) || (!/[?&]act=/.test(location.search) && !sessionStorage.getItem('film') && !matchMedia('(prefers-reduced-motion: reduce)').matches)) document.documentElement.classList.add('intro'); } catch (e) {}
   </script>
 
+  <!-- the other pages, fetched as soon as a link is pointed at -->
+  <script type="speculationrules">
+    { "prefetch": [ { "where": { "and": [ { "href_matches": "/*" }, { "not": { "href_matches": "/*.*" } } ] }, "eagerness": "moderate" } ] }
+  </script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Person",
     "name": "Mike Silva",
     "url": "https://mksv-pro.github.io/",
-    "image": "https://mksv-pro.github.io/assets/img/og.png",
+    "image": "https://mksv-pro.github.io/assets/img/og-home.jpg",
     "email": "mailto:pro.mikesilva@gmail.com",
     "jobTitle": "Graduate student in physics",
     "homeLocation": {
@@ -141,7 +148,6 @@
       <div class="xmb">
       <div class="stage">
         <canvas class="xmb-gl" aria-hidden="true"></canvas>
-        <div class="xmb-icons"><button type="button" data-i="0" aria-label="about"></button><button type="button" data-i="1" aria-label="works"></button><button type="button" data-i="2" aria-label="contact"></button><button type="button" data-i="3" aria-label="experiments"></button></div>
 
       <section class="about" id="about" aria-labelledby="about-h">
         <i class="crop" aria-hidden="true"></i>
@@ -253,8 +259,11 @@
     <p class="aside"><a href="about/">about</a> <button class="sound" type="button">mute</button> <button class="skip" type="button">skip</button></p>
   </div>
   <script src="home/quench.js?v=82d7acdb" defer></script>
-  <script src="home/front.js?v=e2dfa259"></script>
-  <script src="home/ground.js?v=53f1fac2" defer></script>
-  <script src="home/xmb.js?v=17c11113" defer></script>
+  <script src="home/front.js?v=83e28df4"></script>
+  <script src="home/ground.js?v=945cb03f" defer></script>
+  <script src="home/cryostat.js?v=cd09a9b0" defer></script>
+  <script src="home/machines.js?v=dfbcfa83" defer></script>
+  <script src="home/instruments.js?v=b1866e6c" defer></script>
+  <script src="home/xmb.js?v=7f5aa643" defer></script>
 </body>
 </html>

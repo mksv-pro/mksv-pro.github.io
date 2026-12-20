@@ -1,4 +1,4 @@
-"""The link preview (assets/img/og.png, 1200 x 630): the castle at dusk under a clear sky, the
+"""The castle's link preview (assets/img/og.png, 1200 x 630): the castle at dusk under a clear sky, the
 name over it, photographed by headless Firefox from the site itself (?og hides the rest).
 
   uv run python tools/assets/og.py        (needs firefox; Pillow to reduce the palette)

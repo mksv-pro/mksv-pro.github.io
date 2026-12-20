@@ -7,7 +7,6 @@
   const stage = track.querySelector('.stage'); const cv = track.querySelector('.xmb-gl');
   const IDS = ['about', 'work', 'contact', 'misc']; const N = IDS.length;
   const secs = IDS.map((id) => document.getElementById(id));
-  const buttons = [...track.querySelectorAll('.xmb-icons button')];
   const links = IDS.map((id) => document.querySelector(`.side a[href="#${id}"]`));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; const wide = matchMedia('(min-width: 48.01rem) and (min-height: 30rem)');
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)); const smooth = (x) => x * x * (3 - 2 * x);
@@ -21,14 +20,15 @@
   ].map((r) => r.flatMap((h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16) / 255)));
 
   /* ---- layout: where the bar stands (px), from the css variables ---- */
-  let on = false, top = 0, vh = 1, L = 0, R = 0, Y = 0;
+  let on = false, top = 0, vh = 1, L = 0, R = 0, Y = 0, edge = 0;   // (L, Y, R: where the object hangs, its size; edge: where the menu begins, below it)
   const measure = () => {
     on = wide.matches; root.classList.toggle('xmb-on', on);
     for (const s of secs) if (!on) { s.style.cssText = ''; s.inert = false; }
     if (!on) { stage.style.opacity = stage.style.visibility = ''; return; }
     vh = innerHeight; top = track.getBoundingClientRect().top + scrollY;
     const cs = getComputedStyle(track); const px = (v) => { const t = document.createElement('i'); t.style.cssText = `position:absolute;width:${v}`; stage.append(t); const w = t.getBoundingClientRect().width; t.remove(); return w; };
-    L = px(cs.getPropertyValue('--L')); R = px(cs.getPropertyValue('--R')); Y = px(cs.getPropertyValue('--Y'));
+    L = px(cs.getPropertyValue('--X')); R = px(cs.getPropertyValue('--R')); Y = px(cs.getPropertyValue('--Y'));
+    edge = links[0] ? links[0].getBoundingClientRect().top : vh;
     size(); setTitles(); last = -1; update();
   };
 
@@ -56,8 +56,8 @@
 
   /* ---- where the scroll is: p runs 0 → N-1; q holds on each category, then turns quickly to the next ---- */
   let q = 0, e = 0, op = 0, last = -1, active = -1, raf = 0;
-  // (the object of where one is, large by its title; the others on a shelf above, in their order, clear of the figures)
-  const icon = (i) => { const d = i - q; const a = Math.abs(d); const k = smooth(Math.min(a, 1)); const r = Math.min(vh * 0.036, innerWidth * 0.024); const mix = (x, y) => x + (y - x) * k; return { x: mix(L + R, L + r + i * r * 3.1), y: mix(Y, vh * 0.072), s: mix(R, r), a, d }; };
+  // (the object of where one is hangs in the corner over the menu, and comes with its section)
+  const large = (i) => { const d = i - q, a = Math.abs(d); return { x: L + d * 0.16 * innerWidth, y: Y, s: R, a, d, seen: clamp(1.12 - a * 2.4) }; };
   const update = () => {
     raf = 0; if (!on) return;
     // (the track: half a screen while the painting is drawn out in rows, half while the rows settle into the first section, then a screen a category)
@@ -70,7 +70,6 @@
       s.style.opacity = clamp(1 - a * 1.9).toFixed(3); s.style.transform = `translate3d(${(d * 16).toFixed(2)}vw, 0, 0)`;
       drawTitle(titles[i], reduce ? 1 : clamp(1.15 - a * 2.6) * clamp(op * 1.6 - 0.6)); const hide = a > 0.5; if (s.inert !== hide) s.inert = hide; s.style.visibility = a > 0.9 ? 'hidden' : '';
     });
-    buttons.forEach((b, i) => { const c = icon(i); b.style.transform = `translate(${(c.x - c.s).toFixed(1)}px, ${(c.y - c.s).toFixed(1)}px)`; b.style.width = b.style.height = `${(2 * c.s).toFixed(1)}px`; });
     const now = Math.round(q); if (now !== active) { active = now; links.forEach((l, i) => l && l.classList.toggle('here', i === now && e > 0.5)); }
     else links.forEach((l, i) => l && l.classList.toggle('here', i === now && e > 0.5));
     if (scrollY > top - 1.2 * vh) fetchPens();
@@ -89,7 +88,6 @@
       const id = a.getAttribute('href').slice(1); if (go(id)) { ev.preventDefault(); return; }
       const el = id && document.getElementById(id); if (el) { ev.preventDefault(); el.scrollIntoView({ behavior: reduce ? 'instant' : 'smooth' }); bare(); return; }
     }
-    const b = ev.target.closest('.xmb-icons button'); if (b) go(IDS[+b.dataset.i]);
   });
   // the arrows: down or right to the next section, up or left to the one before, from the painting to the last; pressed
   // again on the way, one further (on the terminal, up and down go through its lines first: below)
@@ -123,120 +121,60 @@
     sky.textContent = `moon ${age < syn / 2 ? 'waxing' : 'waning'} ${lit}% \u00b7 Paris ${hm}`; };
   tell(); setInterval(tell, 30000);
 
-  /* ---- the objects: four instruments, struts lit along a thermal ramp ---- */
-  const gl = cv.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true }); let objs = [];
-  const v3 = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul: (a, s) => [a[0] * s, a[1] * s, a[2] * s],
-    cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], norm: (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; } };
-  const Mesh = () => { const V = []; const vx = (a, n) => V.push(...a, ...n);
-    const quad = (a, b, c, d, na, nb = na, nc = na, nd = na) => { vx(a, na); vx(b, nb); vx(c, nc); vx(a, na); vx(c, nc); vx(d, nd); }; return { V, quad }; };
-  // a strut: an octagonal section with smooth normals, run a little past its ends to close the joints
-  const beam = (m, a, b, w) => {
-    const d = v3.norm(v3.sub(b, a)); a = v3.sub(a, v3.mul(d, w * 0.6)); b = v3.add(b, v3.mul(d, w * 0.6));
-    const up = Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]; const n1 = v3.norm(v3.cross(d, up)), n2 = v3.cross(d, n1);
-    const R = Array.from({ length: 8 }, (_, k) => { const t = k / 8 * 2 * Math.PI; return v3.add(v3.mul(n1, Math.cos(t)), v3.mul(n2, Math.sin(t))); });
-    for (let k = 0; k < 8; k++) { const p = R[k], r = R[(k + 1) % 8]; m.quad(v3.add(a, v3.mul(p, w)), v3.add(a, v3.mul(r, w)), v3.add(b, v3.mul(r, w)), v3.add(b, v3.mul(p, w)), p, r, r, p); }
-  };
-  const torus = (m, R, r, frame, n = 128, s = 10) => {
-    const [ex, ey, ez] = frame; const P = (i, j) => { const a = i / n * 2 * Math.PI, b = j / s * 2 * Math.PI; const radial = v3.add(v3.mul(ex, Math.cos(a)), v3.mul(ez, Math.sin(a)));
-      const nrm = v3.add(v3.mul(radial, Math.cos(b)), v3.mul(ey, Math.sin(b))); return [v3.add(v3.mul(radial, R), v3.mul(nrm, r)), nrm]; };
-    for (let i = 0; i < n; i++) for (let j = 0; j < s; j++) { const A = P(i, j), B = P(i + 1, j), C = P(i + 1, j + 1), D = P(i, j + 1); m.quad(A[0], B[0], C[0], D[0], A[1], B[1], C[1], D[1]); }
-    return (i) => { const a = i * 2 * Math.PI; return v3.add(v3.mul(ex, Math.cos(a) * R), v3.mul(ez, Math.sin(a) * R)); };
-  };
-  const ball = (m, r, c = [0, 0, 0], n = 14) => { const P = (u, v) => { const t = u / n * Math.PI, f = v / n * 2 * Math.PI; return [Math.sin(t) * Math.cos(f), Math.cos(t), Math.sin(t) * Math.sin(f)]; };
-    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const q = [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)]; m.quad(...q.map((p) => v3.add(c, v3.mul(p, r))), ...q); } };
-  // graduations on a ring: a tick every 5 degrees, longer every 30
-  const ticks = (m, at, frame, R, w) => { const [ex, , ez] = frame; for (let k = 0; k < 72; k++) { const a = k / 72 * 2 * Math.PI; const u = v3.add(v3.mul(ex, Math.cos(a)), v3.mul(ez, Math.sin(a))); const l = k % 6 ? 0.022 : 0.05; beam(m, v3.mul(u, R), v3.mul(u, R + l), w); } return at; };
-  const put = (dst, src) => { for (let i = 0; i < src.length; i++) dst.push(src[i]); };
-  const rot = (ax, a) => { const c = Math.cos(a), s = Math.sin(a); return ax === 'x' ? (p) => [p[0], c * p[1] - s * p[2], s * p[1] + c * p[2]] : ax === 'z' ? (p) => [c * p[0] - s * p[1], s * p[0] + c * p[1], p[2]] : (p) => [c * p[0] + s * p[2], p[1], -s * p[0] + c * p[2]]; };
-  const fit = (P) => { const r = Math.max(...P.map((p) => Math.hypot(...p))); return P.map((p) => v3.mul(p, 1 / r)); };
-  const map = (V, f, k = 1) => { const out = new Array(V.length); for (let i = 0; i < V.length; i += 6) { const p = f([V[i], V[i + 1], V[i + 2]]), n = f([V[i + 3], V[i + 4], V[i + 5]]); out[i] = p[0] * k; out[i + 1] = p[1] * k; out[i + 2] = p[2] * k; out[i + 3] = n[0]; out[i + 4] = n[1]; out[i + 5] = n[2]; } return out; };
-  const edgesAt = (P, dist, eps = 1e-3) => { const E = []; for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) if (Math.abs(Math.hypot(...v3.sub(P[i], P[j])) - dist) < eps) E.push([i, j]); return E; };
-  const build = () => {
-    // Dürer's solid (Melencolia I, 1514): a cube drawn out along a diagonal, its two ends cut off
-    const melencolia = () => { const m = Mesh(); const u = v3.norm([1, 1, 1]); const A = (c) => v3.add(c, v3.mul(u, 0.62 * (c[0] * u[0] + c[1] * u[1] + c[2] * u[2])));
-      const T = A([1, 1, 1]), B = A([-1, -1, -1]); const up = [[1, 1, -1], [1, -1, 1], [-1, 1, 1]], dn = [[-1, -1, 1], [-1, 1, -1], [1, -1, -1]];
-      const NU = up.map(A), ND = dn.map(A), cut = 0.3; const TU = NU.map((n) => v3.add(T, v3.mul(v3.sub(n, T), cut))), TD = ND.map((n) => v3.add(B, v3.mul(v3.sub(n, B), cut)));
-      const all = fit([...NU, ...ND, ...TU, ...TD]).map((p) => v3.mul(p, 0.92)); const nu = all.slice(0, 3), nd = all.slice(3, 6), tu = all.slice(6, 9), td = all.slice(9, 12); const w = 0.032;
-      for (let i = 0; i < 3; i++) { beam(m, tu[i], nu[i], w); beam(m, td[i], nd[i], w); beam(m, tu[i], tu[(i + 1) % 3], w); beam(m, td[i], td[(i + 1) % 3], w); }
-      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const d = up[i].reduce((s, x, k) => s + (x !== dn[j][k] ? 1 : 0), 0); if (d === 1) beam(m, nu[i], nd[j], w); }
-      for (const p of all) ball(m, 0.062, p); return m.V; };
-    // an armillary sphere on its stand: horizon and meridian fixed, inside them the equator, colures,
-    // ecliptic (graduated) and tropics about the axis, the earth at the centre
-    const armillary = () => { const m = Mesh(), e = 23.44 * Math.PI / 180, X = [1, 0, 0], Yv = [0, 1, 0], Z = [0, 0, 1]; const inner = Mesh();
-      const EQ = [X, Yv, Z]; torus(inner, 1, 0.022, EQ); torus(inner, 1, 0.018, [Yv, X, Z]); torus(inner, 1, 0.018, [Yv, Z, X]);
-      const tz = rot('z', e); const EC = [tz(X), tz(Yv), Z]; torus(inner, 1, 0.03, EC); ticks(inner, 0, EC, 1.02, 0.006);
-      for (const sg of [-1, 1]) { const m2 = Mesh(); torus(m2, Math.cos(e), 0.012, EQ, 96, 6); for (let i = 0; i < m2.V.length; i += 6) m2.V[i + 1] += sg * Math.sin(e); put(inner.V, m2.V); }
-      for (const sg of [-1, 1]) { const m2 = Mesh(); torus(m2, Math.cos(1.16), 0.01, EQ, 64, 6); for (let i = 0; i < m2.V.length; i += 6) m2.V[i + 1] += sg * Math.sin(1.16); put(inner.V, m2.V); }
-      beam(inner, [0, -1.32, 0], [0, 1.32, 0], 0.016); ball(inner, 0.19, [0, 0, 0], 22); for (const y of [-1.32, 1.32]) ball(inner, 0.04, [0, y, 0]);
-      put(m.V, map(inner.V, rot('z', 0.5)));
-      torus(m, 1.12, 0.03, EQ); ticks(m, 0, EQ, 1.15, 0.006); torus(m, 1.17, 0.026, [Yv, Z, X]);
-      beam(m, [0, -1.19, 0], [0, -1.62, 0], 0.045); ball(m, 0.07, [0, -1.42, 0]); { const f = Mesh(); torus(f, 0.36, 0.035, EQ, 64, 8); for (let i = 0; i < f.V.length; i += 6) f.V[i + 1] -= 1.62; put(m.V, f.V); }
-      for (let k = 0; k < 3; k++) { const a = k / 3 * 2 * Math.PI; beam(m, [0, -1.62, 0], [0.36 * Math.cos(a), -1.62, 0.36 * Math.sin(a)], 0.02); }
-      return map(m.V, (p) => p, 1 / 1.45).map((x, i) => (i % 6 === 1 ? x + 0.18 : x)); };
-    // Leonardo's icosahedron for Pacioli (De divina proportione, 1509): the solid as struts, empty
-    const icosa = () => { const m = Mesh(), g = (1 + Math.sqrt(5)) / 2, k = 0.92 / Math.hypot(1, g); const P = []; for (const a of [-1, 1]) for (const b of [-g, g]) P.push([0, a, b], [a, b, 0], [b, 0, a]);
-      for (const [i, j] of edgesAt(P, 2)) beam(m, v3.mul(P[i], k), v3.mul(P[j], k), 0.04); for (const p of P) ball(m, 0.07, v3.mul(p, k)); return m.V; };
-    // Kepler's nesting (Mysterium cosmographicum, 1596): a sphere, the cube in it, a sphere, the tetrahedron, a sphere
-    const kepler = () => { const m = Mesh(), s = 0.95 / Math.sqrt(3); const C = []; for (const x of [-s, s]) for (const y of [-s, s]) for (const z of [-s, s]) C.push([x, y, z]);
-      for (const [i, j] of edgesAt(C, 2 * s)) beam(m, C[i], C[j], 0.026); const T = C.filter((p) => p[0] * p[1] * p[2] > 0); for (const [i, j] of edgesAt(T, 2 * s * Math.SQRT2)) beam(m, T[i], T[j], 0.02);
-      for (const p of C) ball(m, 0.05, p); const F = [[[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[0, 1, 0], [1, 0, 0], [0, 0, 1]], [[1, 0, 0], [0, 0, 1], [0, 1, 0]]];
-      for (const f of F) { torus(m, 0.95, 0.011, f); torus(m, s, 0.009, f, 96, 6); torus(m, s / 3, 0.008, f, 64, 6); } ball(m, 0.07); return m.V; };
-    return [melencolia(), armillary(), icosa(), kepler()];
-  };
-
-  let prog = null, U = {};
+  /* ---- the objects (instruments.js): one a section, and its page's colours. ?about=hopf (work, contact, misc) tries another ---- */
+  const gl = cv.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true });
+  const asked0 = new URLSearchParams(location.search); const WANT = ['city', 'cryostat', 'pulsar', 'tokamak'].map((k, i) => { const v = asked0.get(IDS[i]); return [window.Instruments && v && Object.hasOwn(Instruments.KINDS, v) ? v : k, i]; });
+  let tools = null, penProg = null, cellProg = null;
+  // (asked for, then left to the driver; finish() once it is done: ground.js, the same)
+  const later = gl && gl.getExtension('KHR_parallel_shader_compile'); const half = gl && (gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
+  const begin = (v, f, names = []) => { const p = gl.createProgram(); for (const [k, src] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const x = gl.createShader(k); gl.shaderSource(x, src); gl.compileShader(x); gl.attachShader(p, x); } names.forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); return p; };
+  const places = (p) => { if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getAttachedShaders(p).map((x) => gl.getShaderInfoLog(x)).join('') + gl.getProgramInfoLog(p)); const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i).name.replace('[0]', ''); u[a] = gl.getUniformLocation(p, a); } return u; };
+  const done = () => !later || [penProg, cellProg, ...(tools ? tools.programs : [])].every((p) => !p || gl.getProgramParameter(p, later.COMPLETION_STATUS_KHR));
   const setup = () => {
-    if (!gl) return false;
-    const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
-    penProg = gl.createProgram();
-    gl.attachShader(penProg, sh(gl.VERTEX_SHADER, `#version 300 es
-      uniform vec4 box; uniform vec2 res; uniform float shift; out vec2 uv; void main() { uv = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0 - 0.5; vec2 s = (box.xy + vec2(shift, 0.0) + uv * box.zw) * res.y / res * 2.0 - 1.0; gl_Position = vec4(s.x, -s.y, 0.0, 1.0); }`));
     // The stone is painted by the ground itself (ground.js, STONE: the same folds at the same moment); over it, here at
     // the screen's own pixels, the pen's lines, then a raster: square dots on an ordered 8 x 8 screen, in the heat's
     // colours, dense in its lights, and going on past it, thinner, into the glow around.
-    const G = window.Ground; if (G) gl.attachShader(penProg, sh(gl.FRAGMENT_SHADER, `#version 300 es
-      precision highp float; precision highp int; in vec2 uv; uniform sampler2D tex; uniform float go, lev, fill, t, px, turned, shift; uniform vec4 box; uniform vec2 res; uniform vec3 hand, core; uniform int k; out vec4 o; ${G.HEAT} ${G.STONE}
+    // Twice: a pixel for each cell of the raster, with all that holds for the whole cell (CELL); then the screen's pixels (DOTS).
+    const G = window.Ground; const BOX = `#version 300 es
+      uniform vec4 box; uniform vec2 res, cells; uniform float shift, px; void main() { vec2 k = vec2(gl_VertexID & 1, gl_VertexID >> 1); vec2 s = (box.xy + vec2(shift, 0.0) + (k * 2.0 - 0.5) * box.zw) * res.y;`;
+    const PEN = G && `#version 300 es
+      precision highp float; precision highp int; uniform sampler2D tex; uniform float go, lev, fill, t, px, turned, shift; uniform vec4 box; uniform vec2 res; uniform vec3 hand, core; uniform int k; ${G.HEAT} ${G.STONE}
+      vec2 bent(vec2 P) { return melt(P, box, core, lean(t), warpAt(P, t), drift(P, t)); }`;
+    if (G) {
+      cellProg = begin(`${BOX} s = s / px + (k * 2.0 - 1.0); gl_Position = vec4(s / cells * 2.0 - 1.0, 0.0, 1.0); }`, `${PEN}
+      layout(location = 0) out vec4 o0; layout(location = 1) out vec4 o1;   // (o0: the dot's colour and strength; o1: there and its size, the paint held back, laid, whether the pen may be here)
       float bayer(ivec2 p) { int v = 0; for (int i = 0; i < 3; i++) { int x = (p.x >> i) & 1, y = (p.y >> i) & 1; v |= ((x ^ y) * 2 + y) << (2 * (2 - i)); } return (float(v) + 0.5) / 64.0; }
       void main() {
-        vec2 f = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y), s = f / px; ivec2 cell = ivec2(floor(s)); float by = bayer(cell & 7); vec2 in_ = floor(fract(s) * px + 0.01); float sq = max(in_.x, in_.y);   // (whole pixels: a dot and its gap)
-        vec2 Pf = f / res.y - vec2(shift, 0.0), P = (vec2(cell) + 0.5) * px / res.y - vec2(shift, 0.0); vec2 cu = melt(P, box, core, t, lean(t)); float away = loose(cu, box, core);
+        ivec2 cell = ivec2(gl_FragCoord.xy); float by = bayer(cell & 7); vec2 P = (vec2(cell) + 0.5) * px / res.y - vec2(shift, 0.0); vec2 cu = bent(P); float away = loose(cu, box, core);
         float T = marble(tex, turned, cu, away, 0.6), broad = marble(tex, turned, cu, away, 4.6), h = heat(k, P / vec2(aspect, 1.0), warpAt(P, t) * 0.30);
         // (its tones come up behind the pen: sparse dots, then closer, along a wide uneven front)
-        float when = part(tex, turned, 1, cu, 5.0) * 0.75 + 0.25 * fbm(cu * 3.5), laid = smoothstep(0.0, 0.42, fill * 1.42 - when);
+        float pen = part(tex, turned, 1, cu, 5.0), when = pen * 0.75 + 0.25 * fbm(cu * 3.5), laid = smoothstep(0.0, 0.42, fill * 1.42 - when);
         vec2 hd = P - hand.xy; float near = exp(-dot(hd, hd) * 22.0) * hand.z; vec2 L = vec2(cos(t * 0.37), 0.6 * sin(t * 0.37) - 0.35) - 1.2 * hand.z * hd / (length(hd) + 0.1); vec2 e = vec2(0.012, 0.0);
         vec2 gr = vec2(part(tex, turned, 2, cu + e, 2.5) - part(tex, turned, 2, cu - e, 2.5), part(tex, turned, 2, cu + e.yx, 2.5) - part(tex, turned, 2, cu - e.yx, 2.5));   // (a light that goes round it, drawn by the pointer)
         float v = T * (0.96 + 0.07 * sin(cu.y * 9.0 + cu.x * 3.0 - t * 0.8) + 0.8 * clamp(dot(gr, -L), -0.5, 0.6)) + 0.25 * near * T * sin(length(hd) * 46.0 - t * 5.0);
         float stone = pow(clamp((v - 0.10) / 0.95, 0.0, 1.0), 1.15) * mix(1.0, 0.72, away);
-        float haze = smoothstep(0.0, 0.30, broad) * 0.5 + 0.5 * exp(-dot(cu - core.xy, cu - core.xy) * 3.2); float glow = h * 0.62 * haze * smoothstep(0.25, 0.75, fbm(P * 2.6 + 3.0)) * (1.0 - smoothstep(0.05, 0.4, T)) * smoothstep(0.56, 0.70, gl_FragCoord.x / res.x); // (the same dots in the glow)
-        float a = step(sq, px - (max(stone, glow) > 0.16 ? 1.9 : 2.9)) * step(by, max(stone, glow) * laid) * step(0.001, laid);
-        vec3 c = mix(ramp(k, 0.26 + 0.58 * v), vec3(0.96, 0.88, 0.80), 0.30 * smoothstep(0.55, 1.0, v)); c = mix(ramp(k, min(h + 0.16, 0.95)), c, smoothstep(0.02, 0.16, stone)); a *= mix(0.50, 0.94, smoothstep(0.05, 0.5, stone));
-        vec2 u = melt(Pf, box, core, t, lean(t)); float ink = part(tex, turned, 0, u, 0.0) * keep(u), tm = part(tex, turned, 1, u, 0.0), on = smoothstep(tm - 0.02, tm + 0.05, go), wet = on * (1.0 - smoothstep(tm + 0.03, tm + 0.22, go)); float line = smoothstep(0.10, 0.8, ink) * mix(0.75 * on * (1.0 - smoothstep(0.0, 0.8, laid)), 1.0, wet);
-        c = mix(c, mix(vec3(0.93, 0.84, 0.77), ramp(k, 0.74), wet), line); a = max(a, line); float gap = 0.34 * smoothstep(0.03, 0.25, T) * laid * (1.0 - away) * smoothstep(0.12, 0.40, broad); o = vec4(mix(ramp(k, 0.10) * gap, c, a), a + gap * (1.0 - a)) * lev;   // (between the dots, the paint held back)
-      }`));
-    gl.linkProgram(penProg); for (const k of ['box', 'res', 'go', 'lev', 'fill', 't', 'px', 'hand', 'k', 'turned', 'core', 'shift', 'aspect', 'c', 'pal']) PU[k] = gl.getUniformLocation(penProg, k);
-    prog = gl.createProgram();
-    // (ol > 0: the hull, pushed out along the normals and drawn first under the object: its contour, a pale line)
-    gl.attachShader(prog, sh(gl.VERTEX_SHADER, `#version 300 es
-      in vec3 p; in vec3 n; uniform mat3 rot; uniform vec3 at; uniform vec2 res; uniform float ol; out vec3 vn; out float vz;
-      void main() { vec3 q = rot * (p + n * ol); vn = rot * n; vz = q.z; float f = 1.0 / (1.0 - q.z * 0.2);
-        vec2 s = at.xy + vec2(q.x, -q.y) * at.z * f; gl_Position = vec4(s / res * 2.0 - 1.0, -q.z * 0.4, 1.0); gl_Position.y *= -1.0; }`));
-    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `#version 300 es
-      precision highp float; in vec3 vn; in float vz; uniform vec3 ramp[5]; uniform float lev; uniform float ol; out vec4 o;
-      vec3 heat(float t) { t = clamp(t, 0.0, 1.0) * 4.0; return t < 1.0 ? mix(ramp[0], ramp[1], t) : t < 2.0 ? mix(ramp[1], ramp[2], t - 1.0) : t < 3.0 ? mix(ramp[2], ramp[3], t - 2.0) : mix(ramp[3], ramp[4], t - 3.0); }
+        float haze = smoothstep(0.0, 0.30, broad) * 0.5 + 0.5 * exp(-dot(cu - core.xy, cu - core.xy) * 3.2); float glow = h * 0.62 * haze * smoothstep(0.25, 0.75, fbm(P * 2.6 + 3.0)) * (1.0 - smoothstep(0.05, 0.4, T)) * smoothstep(0.56, 0.70, (float(cell.x) + 0.5) * px / res.x); // (the same dots in the glow)
+        float there = step(by, max(stone, glow) * laid) * step(0.001, laid) * (max(stone, glow) > 0.16 ? 1.0 : 0.5);
+        vec3 c = mix(ramp(k, 0.26 + 0.58 * v), vec3(0.96, 0.88, 0.80), 0.30 * smoothstep(0.55, 1.0, v)); c = mix(ramp(k, min(h + 0.16, 0.95)), c, smoothstep(0.02, 0.16, stone));
+        float gap = 0.34 * smoothstep(0.03, 0.25, T) * laid * (1.0 - away) * smoothstep(0.12, 0.40, broad);
+        bool pens = go < 1.219 && go > pen - 0.20 && (laid < 0.85 || go < pen + 0.40); o0 = vec4(c, mix(0.50, 0.94, smoothstep(0.05, 0.5, stone))); o1 = vec4(there, gap, laid, pens ? 1.0 : 0.0);
+      }`);
+      penProg = begin(`${BOX} s = s / res * 2.0 - 1.0; gl_Position = vec4(s.x, -s.y, 0.0, 1.0); }`, `${PEN}
+      uniform sampler2D cell0, cell1; out vec4 o;
       void main() {
-        if (ol > 0.0) { o = vec4(vec3(0.9, 0.84, 0.78) * 0.5 * lev, 0.5 * lev); return; }
-        vec3 n = normalize(vn); if (!gl_FrontFacing) n = -n; vec3 V = vec3(0.0, 0.0, 1.0);
-        vec3 L1 = normalize(vec3(-0.5, 0.65, 0.6)), L2 = normalize(vec3(0.7, -0.3, 0.35));
-        float d1 = max(dot(n, L1), 0.0), d2 = max(dot(n, L2), 0.0); float sp = pow(max(dot(n, normalize(L1 + V)), 0.0), 48.0);
-        float rim = pow(1.0 - max(dot(n, V), 0.0), 3.0); float fog = clamp(0.55 + 0.45 * vz, 0.0, 1.0);
-        float t = (0.08 + 0.58 * d1 + 0.18 * d2 + 0.32 * rim) * fog;
-        vec3 c = heat(t * lev) + vec3(1.0, 0.95, 0.88) * sp * 0.55 * lev;
-        o = vec4(c, 1.0); }`));
-    gl.bindAttribLocation(prog, 0, 'p'); gl.bindAttribLocation(prog, 1, 'n'); gl.linkProgram(prog);
-    for (const k of ['rot', 'at', 'res', 'ramp', 'lev', 'ol']) U[k] = gl.getUniformLocation(prog, k);
-    objs = build().map((V) => { const vao = gl.createVertexArray(); gl.bindVertexArray(vao); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(V), gl.STATIC_DRAW);
-      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12); return { vao, n: V.length / 6 }; });
-    gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0); return true;
+        vec2 f = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y), s = f / px; ivec2 cell = ivec2(floor(s)); vec2 in_ = floor(fract(s) * px + 0.01); float sq = max(in_.x, in_.y);   // (whole pixels: a dot and its gap)
+        vec4 A = texelFetch(cell0, cell, 0), B = texelFetch(cell1, cell, 0); float laid = B.z, a = step(sq, px - (B.x > 0.75 ? 1.9 : 2.9)) * step(0.25, B.x) * A.a; vec3 c = A.rgb;
+        if (B.w > 0.5) { vec2 Pf = f / res.y - vec2(shift, 0.0);
+          vec2 u = bent(Pf); float ink = part(tex, turned, 0, u, 0.0) * keep(u), tm = part(tex, turned, 1, u, 0.0), on = smoothstep(tm - 0.02, tm + 0.05, go), wet = on * (1.0 - smoothstep(tm + 0.03, tm + 0.22, go)); float line = smoothstep(0.10, 0.8, ink) * mix(0.75 * on * (1.0 - smoothstep(0.0, 0.8, laid)), 1.0, wet);
+          c = mix(c, mix(vec3(0.93, 0.84, 0.77), ramp(k, 0.74), wet), line); a = max(a, line); }
+        o = vec4(mix(ramp(k, 0.10) * B.y, c, a), a + B.y * (1.0 - a)) * lev;   // (between the dots, the paint held back)
+      }`);
+    }
+    if (G && window.Instruments && window.Cryostat) tools = Instruments.open(gl, { begin, places, noise: G.NOISE, half, want: WANT });
+  };
+  const finish = () => {
+    if (tools) tools.finish(); if (penProg) { PU = places(penProg); CU = places(cellProg); cellTex = [1, 2].map((i) => { const x = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST); return x; }); cellFbo = gl.createFramebuffer(); gl.activeTexture(gl.TEXTURE0); }
+    gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
   };
 
   /* ---- the figures: two marbles of the Metropolitan Museum, four views, looking to the text or past it, whole: where a
@@ -244,51 +182,60 @@
      and the marble's tones (tools/assets/figures.py). tall: at most, in heights of the screen; from, to: the part of its
      width that shows, fitted between the text and the edge; foot: how far below the screen, in its own height;
      core: its face, which holds. box: where it is, in heights of the screen; laid: how far its tones have come (ground.js reads them) ---- */
-  const HEART = [0.79, 0.42]; const PEN_S = 4.5; let penProg = null, PU = {}, asked = false;
+  const HEART = [0.79, 0.42]; const PEN_S = 4.5; let PU = {}, CU = {}, cellTex = [], cellFbo = null, cellKey = '', asked = false;
   const PENS = [['perseus', 1.22, 0.08, 0.86, 0.20, 0, [0.35, 0.22, 0.17]], ['ugolino', 1.06, 0.05, 0.92, 0.07, 1, [0.43, 0.22, 0.24]], ['son', 1.12, 0.14, 0.93, 0.06, 1, [0.58, 0.29, 0.25]], ['medusa', 0.88, 0.04, 0.96, -0.08, 1, [0.37, 0.45, 0.30]]]
     .map(([n, tall, from, to, foot, turned, core]) => ({ src: `home/img/fig-${n}.webp`, tall, from, to, foot, turned, core, box: [0, 0, 1, 1], laid: 0, tex: null, w: 0, h: 0, t: -1 }));
   let hand = [0, 0, 0], over = 0; addEventListener('pointermove', (ev) => { if (ev.pointerType === 'touch') return; hand[0] = ev.clientX / innerHeight; hand[1] = ev.clientY / innerHeight; over = 1; }, { passive: true });
   const fetchPens = () => {
     if (asked || !ready || !window.Ground) return; asked = true;
-    for (const d of PENS) { const im = new Image(); im.src = d.src; im.decode().then(() => {
-      d.w = im.naturalWidth; d.h = im.naturalHeight / 3; d.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, d.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+    for (const d of PENS) { fetch(d.src).then((x) => x.blob()).then((b) => createImageBitmap(b, { premultiplyAlpha: 'none' })).then((im) => {
+      d.w = im.width; d.h = im.height / 3; d.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, d.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
       for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-      gl.generateMipmap(gl.TEXTURE_2D); if (reduce) wake(); }).catch(() => {}); }
+      gl.generateMipmap(gl.TEXTURE_2D); im.close(); if (reduce) wake(); }).catch(() => {}); }
   };
   const drawPens = (now) => {
-    const G = window.Ground; if (!G) return; hand[2] += (over - hand[2]) * 0.06; over *= 0.985; gl.useProgram(penProg); gl.disable(gl.DEPTH_TEST); gl.uniform2f(PU.res, cv.width, cv.height); gl.bindVertexArray(null);
-    gl.uniform1f(PU.aspect, innerWidth / vh); gl.uniform2f(PU.c, ...HEART); gl.uniform3fv(PU.pal, G.PAL); gl.uniform1f(PU.t, G.clock(now)); gl.uniform1f(PU.px, Math.max(3, Math.round(3.5 * dpr))); gl.uniform3f(PU.hand, ...hand);
+    const G = window.Ground; if (!G || !penProg) return; hand[2] += (over - hand[2]) * 0.06; over *= 0.985; gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(null);
+    const px = Math.max(3, Math.round(3.5 * dpr)), W = Math.ceil(cv.width / px), H = Math.ceil(cv.height / px);
+    if (cellKey !== `${W} ${H}`) { cellKey = `${W} ${H}`; gl.bindFramebuffer(gl.FRAMEBUFFER, cellFbo); cellTex.forEach((x, i) => { gl.activeTexture(gl.TEXTURE1 + i); gl.texImage2D(gl.TEXTURE_2D, 0, half ? gl.RGBA16F : gl.RGBA8, W, H, 0, gl.RGBA, half ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, x, 0); }); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.activeTexture(gl.TEXTURE0); }
+    for (const [p, u] of [[cellProg, CU], [penProg, PU]]) { gl.useProgram(p); gl.uniform2f(u.res, cv.width, cv.height); gl.uniform2f(u.cells, W, H); gl.uniform1f(u.aspect, innerWidth / vh); gl.uniform2f(u.c, ...HEART); gl.uniform3fv(u.pal, G.PAL); gl.uniform1f(u.t, G.clock(now)); gl.uniform1f(u.px, px); gl.uniform3f(u.hand, ...hand); gl.uniform1i(u.cell0, 1); gl.uniform1i(u.cell1, 2); }
     PENS.forEach((d, i) => {
       const off = i - q; const a = Math.abs(off); if (a > 0.9) { d.t = -1; d.laid = 0; } if (!d.tex || a > 0.9 || e < 0.3) return; if (d.t < 0) { if (a > 0.55) return; d.t = now; }
       const room = innerWidth * 0.40, w = Math.min(vh * d.tall * d.w / d.h, room / (d.to - d.from)), h = w * d.h / d.w; const x = innerWidth - w * d.to - (room - w * (d.to - d.from)) * 0.4, y = vh - h * (1 - d.foot); const at = (now - d.t) / 1000;
-      d.box = [x / vh, y / vh, w / vh, h / vh]; d.laid = reduce ? 1.1 : clamp((at - 0.7) / 5.3) * 1.05; const g = reduce ? 1.1 : clamp(at / PEN_S); gl.uniform4f(PU.box, ...d.box); gl.uniform1f(PU.shift, off * 0.16 * innerWidth / vh); gl.uniform1f(PU.go, (g * 0.55 + smooth(g) * 0.45) * 1.24 - 0.02); gl.uniform1i(PU.k, i); gl.uniform1f(PU.turned, d.turned); gl.uniform3f(PU.core, ...d.core);
-      gl.uniform1f(PU.lev, clamp(1 - a * 1.9) * clamp(e * 1.4 - 0.4)); gl.uniform1f(PU.fill, d.laid); gl.bindTexture(gl.TEXTURE_2D, d.tex); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      d.box = [x / vh, y / vh, w / vh, h / vh]; d.laid = reduce ? 1.1 : clamp((at - 0.7) / 5.3) * 1.05; const g = reduce ? 1.1 : clamp(at / PEN_S); gl.bindTexture(gl.TEXTURE_2D, d.tex);
+      for (const [p, u, to] of [[cellProg, CU, cellFbo], [penProg, PU, null]]) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, to); gl.viewport(0, 0, to ? W : cv.width, to ? H : cv.height); if (to) gl.disable(gl.BLEND); else gl.enable(gl.BLEND); gl.useProgram(p);
+        gl.uniform4f(u.box, ...d.box); gl.uniform1f(u.shift, off * 0.16 * innerWidth / vh); gl.uniform1f(u.go, (g * 0.55 + smooth(g) * 0.45) * 1.24 - 0.02); gl.uniform1i(u.k, i); gl.uniform1f(u.turned, d.turned); gl.uniform3f(u.core, ...d.core);
+        gl.uniform1f(u.lev, clamp(1 - a * 1.9) * clamp(e * 1.4 - 0.4)); gl.uniform1f(u.fill, d.laid); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
     });
     gl.enable(gl.DEPTH_TEST);
   };
   let dpr = 1;
   const size = () => { dpr = Math.min(2, devicePixelRatio || 1); const w = Math.round(stage.clientWidth * dpr), h = Math.round(stage.clientHeight * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } };
-  const mat = (ay, ax, az) => { const [cy, sy, cx, sx, cz, sz] = [Math.cos(ay), Math.sin(ay), Math.cos(ax), Math.sin(ax), Math.cos(az), Math.sin(az)];
-    const Ry = [cy, 0, -sy, 0, 1, 0, sy, 0, cy], Rx = [1, 0, 0, 0, cx, sx, 0, -sx, cx], Rz = [cz, sz, 0, -sz, cz, 0, 0, 0, 1];
-    const m3 = (a, b) => { const r = []; for (let c = 0; c < 3; c++) for (let rr = 0; rr < 3; rr++) r[c * 3 + rr] = a[rr] * b[c * 3] + a[3 + rr] * b[c * 3 + 1] + a[6 + rr] * b[c * 3 + 2]; return r; };
-    return m3(Rz, m3(Rx, Ry)); };
   let ready = false, loop = 0, t0 = performance.now();
   const frame = (now) => {
     loop = 0; if (!ready || !on || e <= 0 || document.hidden) return;
-    const t = reduce ? 0 : (now - t0) / 1000; gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(prog);
-    gl.uniform2f(U.res, cv.width, cv.height);
-    objs.forEach((o, i) => { const c = icon(i); 
-      gl.uniformMatrix3fv(U.rot, false, mat(t * 0.32 + i * 1.7 + c.d * 1.4, 0.38 + 0.1 * Math.sin(t * 0.4 + i), 0.08 * Math.sin(t * 0.3 + i)));
-      const sc = c.s * 0.92 * dpr; gl.uniform3f(U.at, c.x * dpr, c.y * dpr, sc); gl.uniform3fv(U.ramp, RAMPS[i]); gl.uniform1f(U.lev, (0.5 + 0.5 * (1 - Math.min(c.a, 1))) * e); gl.bindVertexArray(o.vao);
-      gl.depthMask(false); gl.uniform1f(U.ol, 1.1 * dpr / sc); gl.drawArrays(gl.TRIANGLES, 0, o.n); gl.depthMask(true); gl.uniform1f(U.ol, 0); gl.drawArrays(gl.TRIANGLES, 0, o.n); });
+    const t = reduce ? 12 : (now - t0) / 1000 + 12; gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    if (tools) { tools.fit(cv.width, cv.height, dpr); for (let i = 0; i < N; i++) { const c = large(i), lev = c.seen * clamp(op * 1.6 - 0.6) * e; if (lev > 0.002) tools.draw(i, { x: c.x, y: c.y, size: c.s, lev, t, now, edge, still: reduce }); else tools.rest(i); } }
+    gl.enable(gl.BLEND); gl.enable(gl.DEPTH_TEST);
     drawPens(now);
     if (!reduce) loop = requestAnimationFrame(frame);
   };
   const wake = () => { if (!loop && ready && on && e > 0) loop = requestAnimationFrame(frame); };
   document.addEventListener('visibilitychange', wake);
-  try { ready = setup(); } catch (err) { console.warn('xmb: no objects', err); ready = false; }
+  // made while one looks at the painting, a piece at a time: the programs by the driver, then the objects one by one
+  if (gl) { const t1 = performance.now(); const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 400 }) : (f) => setTimeout(f, 16); let asked_ = false;
+    const make = () => {
+      try {
+        if (!asked_) { const f = window.Front && Front.field; if (f && !f.ready && performance.now() - t1 < 4000) { setTimeout(make, 60); return; } setup(); asked_ = true; }
+        if (tools && tools.jobs.length) { tools.jobs.shift()(); idle(make); return; }
+        if (!done()) { setTimeout(make, 30); return; }
+        finish(); ready = true; last = -1; update(); fetchPens();
+      } catch (err) { console.warn('xmb: no objects', err); ready = false; }
+    }; setTimeout(make, 0); }
 
-  window.Xmb = { go, figures: PENS, get q() { return q; }, get open() { return op; }, get fade() { return op > 0 ? (on ? clamp(1 - (scrollY - top - N * vh) / vh) : 0) : 1; }, get gone() { return on && scrollY > top + (N + 1) * vh; }, get at() { return HEART; } };
+  window.Xmb = { go, figures: PENS, get q() { return q; }, get open() { return op; }, get fade() { return op > 0 ? (on ? clamp(1 - (scrollY - top - N * vh) / vh) : 0) : 1; }, get gone() { return on && scrollY > top + (N + 1) * vh; }, get at() { return HEART; },
+    /** The light of what the refrigerator sheds, on the ground under it: where, how large (heights of the screen), how strong. */ get lamp() { const c = large(1); return ready && tools && WANT[1][0] === 'cryostat' ? [c.x / vh, c.y / vh, c.s / vh, 0.28 * smooth(clamp(c.seen)) * op] : [0, 0, 1, 0]; } };
   measure(); wide.addEventListener('change', measure); addEventListener('load', measure);
   const id = location.hash.slice(1); if (IDS.includes(id)) addEventListener('load', () => setTimeout(() => go(id, 'instant'), 50));
 })();

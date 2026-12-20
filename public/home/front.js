@@ -26,15 +26,10 @@ float whole(vec2 q) {
   float left = smoothstep(box.w, box.w + .42, q.x + n.x * .5 - .24 * smoothstep(.55, .95, q.y)), foot = (1. - smoothstep(.93, 1.16, q.y + n.y * .34)) * smoothstep(1.02, .95, q.y);
   return left * foot * smoothstep(.0, .15, q.x + n.x * .2) * step(q.x, 1.2); // (nothing past the canvas's own edge)
 }`;
-  // what both the page and its points and fragments know of the painting: maps (tools/assets/painting.py), worlds (worlds.py)
+  // what both the page and its points and fragments know of the painting: maps (tools/assets/painting.py)
   const LIVING = `
-uniform sampler2D maps, worlds; uniform float live; uniform vec2 cam; uniform vec4 acts, seeds; // (acts: nuclear, quantum, finance, fusion, one at a time; seeds: where the fusion spreads from)
-vec3 map(int i, vec2 q) { return textureLod(maps, vec2((clamp(q.x, .004, .996) + float(i)) / 3., clamp(q.y, .004, .996)), 0.).rgb; }
-/** The worlds' zones at q, as far as each has spread now: patches that open where the noise is lowest first. */
-vec3 zone(vec2 q) { float n = textureLod(noise, q * .55, 2.).g; return map(0, q) * smoothstep(vec3(n * .7), vec3(n * .7 + .3), acts.xyz * 1.3 - .15); }
-/** A world's light at w (its tile, 0 to 1); lod: its glow. */
-float world(int i, vec2 w, float lod) { vec2 e = smoothstep(vec2(0.), vec2(.06), w) * smoothstep(vec2(1.), vec2(.94), w); return textureLod(worlds, vec2((clamp(w.x, .01, .99) + float(i)) / 3., w.y), lod).r * e.x * e.y * live; }
-vec2 nuc(vec2 q) { return (q - vec2(.665, .475)) / .46 + .5; } vec2 qua(vec2 q) { return (q - vec2(.66, .835)) / .74 + .5; } vec2 fin(vec2 q) { return (q - vec2(-.02, .50)) / .86 + .5; }`;
+uniform sampler2D maps; uniform vec2 cam;
+vec3 map(int i, vec2 q) { return textureLod(maps, vec2((clamp(q.x, .004, .996) + float(i)) / 3., clamp(q.y, .004, .996)), 0.).rgb; }`;
   const FLOW = `${COMMON}
 ${LIVING}
 uniform sampler2D dye; uniform float dt, dscroll; uniform vec4 hand;
@@ -49,7 +44,6 @@ void main() {
   vec2 q = inPaint(p); float a = q.x < 1.15 && q.y > -.1 ? whole(q) : 0.;
   float edge = smoothstep(.03, .4, a); vec3 k = textureLod(paint, clamp(q, 0., 1.), 4.).rgb; float l = dot(k, vec3(.5, .4, .1)); // (a warm eye: the reds burn, the blues hardly)
   c = mix(c, vec4(k, .25 + 1.15 * l), edge * (1. - exp(-dt * 1.6)));
-  if (q.x > -.5 && q.x < 1. && q.y < 1.1 && q.y > -.1) { vec3 z = q.x < 0. ? vec3(0.) : zone(q); float a = world(0, nuc(q), 4.) * z.r, g = world(1, qua(q), 4.) * z.g, f = world(2, fin(q), 3.) * z.b; c = mix(c, vec4(mix(vec3(.91, .40, .22), vec3(.62, .22, .50), g / (a + g + .001)), 1.15), (1. - exp(-dt * 1.4)) * clamp(a + g * .7 + f * .5, 0., 1.)); }
   for (int i = 0; i < 4; i++) { // the other sources, down the page
     float f = float(i); vec2 s = vec2((i % 2 == 0 ? .16 : .80) * res.x / res.y + .10 * sin(t * (.05 + .013 * f) + f), 1.35 + .95 * f + .08 * cos(t * .041 + 2. * f)) - vec2(0., scroll);
     vec2 r = (p - s) * vec2(1., 1.5); float g = exp(-dot(r, r) * (18. + 9. * f)) * (.7 + .3 * sin(t * .23 + f * 1.7));
@@ -119,21 +113,22 @@ void main() {
   const gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance', preserveDrawingBuffer: /[?&]glshot/.test(location.search) });
   let field = null;
   if (gl && gl.getExtension('EXT_color_buffer_float')) {
-    const shader = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; };
-    const program = (src) => { const p = gl.createProgram(); gl.attachShader(p, shader(gl.VERTEX_SHADER, VERT)); gl.attachShader(p, shader(gl.FRAGMENT_SHADER, src)); gl.linkProgram(p); const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i += 1) { const x = gl.getActiveUniform(p, i).name; u[x] = gl.getUniformLocation(p, x); } return { p, u }; };
+    const shader = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }; gl.getExtension('KHR_parallel_shader_compile');
+    const program = (src) => { const p = gl.createProgram(); gl.attachShader(p, shader(gl.VERTEX_SHADER, VERT)); gl.attachShader(p, shader(gl.FRAGMENT_SHADER, src)); gl.linkProgram(p); let u = null;
+      return { p, get u() { if (u) return u; u = {}; if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getAttachedShaders(p).map((x) => gl.getShaderInfoLog(x)).join('')); const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i += 1) { const x = gl.getActiveUniform(p, i).name; u[x] = gl.getUniformLocation(p, x); } return u; } }; }; // (asked about at its first use only, when the driver has long made it)
     const flow = program(FLOW); const bake = program(BAKE); const draw = program(DRAW.replace('DOT', (2.1 / Math.min(1.5, devicePixelRatio || 1) / 1.35).toFixed(3)));
     const tex = (unit, filter, wrap) => { const x = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, x); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap); return x; };
     tex(0, gl.LINEAR_MIPMAP_LINEAR, gl.REPEAT); tex(1, gl.LINEAR_MIPMAP_LINEAR, gl.CLAMP_TO_EDGE); const dot = () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([24, 11, 16, 0]));
-    tex(2, gl.LINEAR, gl.CLAMP_TO_EDGE); dot(); tex(4, gl.LINEAR, gl.CLAMP_TO_EDGE); dot(); tex(5, gl.LINEAR, gl.CLAMP_TO_EDGE); dot(); tex(6, gl.LINEAR_MIPMAP_LINEAR, gl.CLAMP_TO_EDGE); dot();
+    tex(2, gl.LINEAR, gl.CLAMP_TO_EDGE); dot(); tex(4, gl.LINEAR, gl.CLAMP_TO_EDGE); dot(); tex(5, gl.LINEAR, gl.CLAMP_TO_EDGE); dot(); 
     const SH = 160; let SW = 284; const dyes = [0, 1].map(() => ({ x: tex(3, gl.LINEAR, gl.CLAMP_TO_EDGE), f: gl.createFramebuffer() })); let k = 0;
-    const S = { burn: 1, t: 40 + Math.random() * 200, scale: 1, box: [0, 0, 1, 0], hand: [0, 0, 0, 0], last: 0, sy: 0, ready: false, live: 0, cam: [0, 0], lean: [0, 0], quench: null, zoom: 1, ms: [] };
+    const S = { burn: 1, t: 40 + Math.random() * 200, scale: 1, box: [0, 0, 1, 0], hand: [0, 0, 0, 0], last: 0, sy: 0, ready: false, covered: false, cam: [0, 0], lean: [0, 0], quench: null, zoom: 1, ms: [] };
     const size = () => {
       const w = innerWidth; const h = cv.clientHeight || innerHeight; const d = Math.min(1, devicePixelRatio || 1, Math.sqrt((S.quench ? 1.3e6 : 0.8e6) / (w * h))) * S.scale; // (a budget of pixels)
       cv.width = Math.round(w * d); cv.height = Math.round(h * d);
       const phone = w < 768; const s = phone ? 1.28 * w : Math.max(0.6 * w, 1.04 * h); S.base = [(w * (phone ? 1.16 : 1.03) - s) / h, (phone ? 0 : -0.05 * s) / h, s / h, phone ? -0.34 : -0.2]; S.box = S.base.slice();
       const n = Math.max(80, Math.min(300, Math.round((SH * w) / h))); if (n !== SW || !S.sized) { SW = n; S.sized = true; dyes.forEach((q) => { gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, q.x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, SW, SH, 0, gl.RGBA, gl.HALF_FLOAT, null); gl.bindFramebuffer(gl.FRAMEBUFFER, q.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, q.x, 0); }); if (S.ready) warm(); }
     };
-    const set = (g, w, h, sy) => { gl.useProgram(g.p); gl.viewport(0, 0, w, h); gl.uniform2f(g.u.res, w, h); gl.uniform1f(g.u.t, S.t); gl.uniform1f(g.u.scroll, sy); gl.uniform4f(g.u.box, S.box[0], S.box[1] - sy, S.box[2], S.box[3]); gl.uniform1i(g.u.noise, 0); gl.uniform1i(g.u.paint, 1); gl.uniform1i(g.u.dye, 3); gl.uniform1i(g.u.maps, 5); gl.uniform1i(g.u.worlds, 6); gl.uniform1f(g.u.live, S.live); gl.uniform2f(g.u.cam, ...S.cam); const [a, sd, vr] = [[0, 0, 0, 0], [0, 0, 0, 0], 0]; gl.uniform4f(g.u.acts, ...a); gl.uniform4f(g.u.seeds, ...sd); gl.uniform1f(g.u.variant, vr); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, dyes[k].x); };
+    const set = (g, w, h, sy) => { gl.useProgram(g.p); gl.viewport(0, 0, w, h); gl.uniform2f(g.u.res, w, h); gl.uniform1f(g.u.t, S.t); gl.uniform1f(g.u.scroll, sy); gl.uniform4f(g.u.box, S.box[0], S.box[1] - sy, S.box[2], S.box[3]); gl.uniform1i(g.u.noise, 0); gl.uniform1i(g.u.paint, 1); gl.uniform1i(g.u.dye, 3); gl.uniform1i(g.u.maps, 5); gl.uniform2f(g.u.cam, ...S.cam); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, dyes[k].x); };
     const step = (dt, sy, ds) => { set(flow, SW, SH, sy); gl.bindFramebuffer(gl.FRAMEBUFFER, dyes[1 - k].f); gl.uniform1f(flow.u.dt, dt); gl.uniform1f(flow.u.dscroll, ds); gl.uniform4f(flow.u.hand, ...S.hand); gl.drawArrays(gl.TRIANGLES, 0, 3); k = 1 - k; };
     const reelIn = () => { if (video.readyState >= 2) { gl.activeTexture(gl.TEXTURE2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video); gl.activeTexture(gl.TEXTURE3); } };
     const show = (sy, to = null) => { set(draw, cv.width, cv.height, sy); gl.bindFramebuffer(gl.FRAMEBUFFER, to); gl.uniform1f(draw.u.burn, S.burn); gl.uniform1i(draw.u.film, 2); gl.uniform1i(draw.u.slopes, 8); gl.uniform1f(draw.u.filmAspect, 16 / 9); gl.uniform1f(draw.u.zoomed, S.zoom); gl.uniform4f(draw.u.hand, ...S.hand);
@@ -141,7 +136,7 @@ void main() {
       if (S.burn < 1) reelIn(); gl.drawArrays(gl.TRIANGLES, 0, 3); };
     const warm = () => { const sy = 0 /* (held: the head stays put in its frame) */; for (let i = 0; i < 150; i += 1) { S.t += 0.1; step(0.1, sy, 0); } }; // (15 s run ahead: the page opens on a field already spread)
     const tick = (now) => {
-      requestAnimationFrame(tick); if (document.hidden || !S.ready || S.still) { S.last = now; return; }
+      requestAnimationFrame(tick); if (document.hidden || !S.ready || S.still || S.covered) { S.last = now; return; }
       // the painting moves slowly: drawn every other frame outside the opening (the GPU halved, scrolling keeps its sixty)
       if (!S.quench && S.burn >= 1 && (S.skip = !S.skip)) return;
       const gap = now - S.last; S.last = now; const dt = Math.min(0.05, gap / 1000); const sy = 0 /* (held: the head stays put in its frame) */; S.t += dt; S.hand[2] *= 0.94; S.hand[3] *= 0.94;
@@ -238,8 +233,9 @@ void main() {
   sound.addEventListener('click', () => { video.muted = !video.muted; hushed = video.muted; label(); });
 
   async function open() {
-    const id = cue += 1; const on = () => id === cue && mode === 'open'; mode = 'open'; if (field) field.wake(); hushed = false; try { sessionStorage.setItem('film', '1'); } catch { /* (it will play again) */ }
-    scrollTo(0, 0); root.classList.remove('set', 'quenched'); root.classList.add('intro'); reel.className = 'reel'; reel.hidden = false; frame.style.clipPath = ''; for (const x of frame.getAnimations()) x.cancel();
+    const id = cue += 1; const on = () => id === cue && mode === 'open'; mode = 'open'; if (field) { field.covered = true; field.wake(); } hushed = false; try { sessionStorage.setItem('film', '1'); } catch { /* (it will play again) */ }
+    scrollTo({ top: 0, behavior: 'instant' }); root.classList.remove('set', 'quenched'); root.classList.add('intro'); dispatchEvent(new Event('scroll')); // (said here: Firefox, its scroll locked by .intro, goes up without an event)
+    reel.className = 'reel'; reel.hidden = false; frame.style.clipPath = ''; for (const x of frame.getAnimations()) x.cancel();
     if (navigator.connection && navigator.connection.saveData) { mode = 'page'; reveal(); return; }
     const kind = video.canPlayType('video/webm; codecs="av01.0.08M.08, opus"') ? 'webm' : 'mp4'; video.src = `${video.dataset.src}.${kind}?v=${video.dataset.v || 0}`; video.load(); // (v: which cut, so that a browser holding another one fetches this one)
     const can = new Promise((r) => { video.oncanplay = () => r(true); video.onerror = () => r(false); });
@@ -261,7 +257,7 @@ void main() {
   }
   /** From the explosion to the page: the quench, on the film's own clock (its sound goes on under it). */
   let rush = 1; function quench() {
-    mode = 'quench'; const id = cue; const base = video.duration - AFTER + FROM; const M = field.matter; let last = performance.now(); let set = false; rush = 1; M.reset(); field.quench = { t: 0 }; field.size();
+    mode = 'quench'; field.covered = false; const id = cue; const base = video.duration - AFTER + FROM; const M = field.matter; let last = performance.now(); let set = false; rush = 1; M.reset(); field.quench = { t: 0 }; field.size();
     const next = (now) => {
       if (id !== cue) return; const dt = Math.min(0.1, (now - last) / 1000); last = now; let t = field.quench.t + dt * rush; if (rush === 1 && !video.paused && !video.ended) t += (video.currentTime - base - t) * 0.06; field.quench.t = Math.max(field.quench.t, t);
       if (t > 0.05) reel.classList.add('burn'); if (rush > 1) video.volume = Math.max(0, video.volume - dt * 1.2);
@@ -270,7 +266,7 @@ void main() {
   }
   /** The film burns away in `ms`, and the page sets itself behind. */
   function burn(ms) {
-    if (mode !== 'open') return; mode = 'burn'; const id = cue; const t0 = performance.now(); const v0 = video.volume;
+    if (mode !== 'open') return; mode = 'burn'; if (field) field.covered = false; const id = cue; const t0 = performance.now(); const v0 = video.volume;
     if (!field || !field.ready || !video.videoWidth) { reel.animate([{ opacity: 1 }, { opacity: 0 }], ms * 0.6).finished.then(() => end(), () => {}); reveal(); return; }
     field.burn = 0; let set = false;
     const next = (now) => {
@@ -279,7 +275,7 @@ void main() {
     }; requestAnimationFrame(next);
   }
   function reveal() { root.classList.add('set'); root.classList.remove('intro'); if (mode === 'page') end(); }
-  function end() { mode = 'page'; if (field) { const was = field.quench; field.quench = null; if (was) field.size(); field.zoom = 1; field.held = 1; field.rest(); } reel.hidden = true; video.pause(); video.volume = 1; }
+  function end() { mode = 'page'; if (field) { field.covered = false; const was = field.quench; field.quench = null; if (was) field.size(); field.zoom = 1; field.held = 1; field.rest(); } reel.hidden = true; video.pause(); video.volume = 1; }
   function skip() { if (mode === 'page' && root.classList.contains('intro')) { reveal(); return; } if (mode === 'open') { cue += 1; burn(1100); } else if (mode === 'quench') rush = 4; }
   reel.querySelector('.skip').addEventListener('click', skip); for (const b of document.querySelectorAll('.again')) b.addEventListener('click', open);
   window.Front = { skip, field, get mode() { return mode; } }; // (the tests')

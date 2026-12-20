@@ -1,18 +1,16 @@
 /* ---- the sections as a cross bar (xmb.js), over ground.js's colours ---- */
 
-/* ---- the cross bar: one screen held while the scroll goes through four categories ---- */
-.xmb-on .xmb { --L: 27vw; --R: 10svh; --Y: 23svh; --T: calc(var(--Y) + var(--R) + 8svh); height: 500svh; margin-top: -100svh; position: relative; }
+/* ---- the cross bar: one screen held while the scroll goes through four categories. The object hangs in the corner over the
+   menu (--X, --Y, its size --R); the title (--H) and what it names (--T) stand on one edge (--L), the numbers out in the margin ---- */
+.xmb-on .xmb { --L: 27vw; --X: 13vw; --R: min(15svh, 10.5vw); --Y: 19.5svh; --H: 25svh; --T: 36svh; height: 500svh; margin-top: -100svh; position: relative; }
 .xmb-on .stage { position: sticky; top: 0; height: 100svh; overflow: clip; }
-.xmb-gl { display: none; } .xmb-icons { display: none; }
+.xmb-gl { display: none; }
 .xmb-on .xmb-gl { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.xmb-on .xmb-icons { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 2; }
-.xmb-icons button { position: absolute; left: 0; top: 0; width: 1px; height: 1px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; pointer-events: auto; transform-origin: 0 0; }
-.xmb-icons button:focus-visible { outline: 1px solid var(--cream); outline-offset: 4px; }
 
 .xmb-on .stage > section { position: absolute; inset: 0; margin: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch; gap: 0;
   padding: var(--T) calc(100vw - var(--L) - min(34vw, 40rem)) 0 var(--L); background: none; will-change: transform, opacity; }
 .xmb-on .stage > section > :is(.crop, .tag) { display: none; }
-.xmb-on .stage > section > h2 { position: absolute; left: calc(var(--L) + 2 * var(--R) + 2.2vw); top: var(--Y); translate: 0 -50%; margin: 0; grid-area: auto; font-size: clamp(2.8rem, 5.4vw, 6.4rem); line-height: 1; }
+.xmb-on .stage > section > h2 { position: absolute; left: var(--L); top: var(--H); translate: 0 -50%; margin: 0; grid-area: auto; font-size: clamp(3rem, 6.6vw, 7.6rem); line-height: 1; }
 .xmb-on .stage .eng { position: absolute; left: 10vw; right: auto; top: 20svh; bottom: auto; width: 62vw; height: 84svh; aspect-ratio: auto; transform: none !important; opacity: .075; background-size: cover; background-position: center;
   mask: radial-gradient(closest-side, #000, rgb(0 0 0 / .8) 35%, rgb(0 0 0 / .3) 65%, transparent 95%); }
 /* (hung askew, each its own way) */
@@ -22,7 +20,7 @@ html:not(.xmb-on) .atlantis { display: none; }
 .xmb-on .about .lead { display: block; margin: 0; }
 .xmb-on .about .intro { font-size: clamp(1.25rem, 1.75vw, 1.9rem); line-height: 1.3; max-width: none; margin: 0 0 1.4rem; }
 .xmb-on .about .seek, .xmb-on .about .more { margin: 0 0 .9rem; grid-area: auto; }
-.xmb-on .works .work { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); column-gap: .4rem; margin: 0; padding: .75rem 0 .8rem; border: 0; border-top: 1px solid var(--hair); grid-area: auto; cursor: default; }
+.xmb-on .works .work { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); column-gap: .4rem; margin: 0 0 0 -3rem; padding: .75rem 0 .8rem; border: 0; border-top: 1px solid var(--hair); grid-area: auto; cursor: default; }
 .xmb-on .works .work::before, .xmb-on .works .work::after { content: none; }
 .xmb-on .work > * { grid-column: 2; grid-row: auto; margin: 0; }
 .xmb-on .work .num { grid-column: 1; grid-row: 1 / span 2; align-self: start; padding-top: .45rem; }
